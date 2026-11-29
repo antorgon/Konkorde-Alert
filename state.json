@@ -3615,7 +3615,10 @@
     "afd7455ced071aadb8bffc4d",
     "a0c60089d190ace6d53901dc",
     "5d817874cfde8ec16827b869",
-    "38a50cbf0b0b95d4a0ab8acd"
+    "38a50cbf0b0b95d4a0ab8acd",
+    "c8fd1821a884b0b505c46277",
+    "2fd28b5d8ae659c71be338db",
+    "758ec810663a0b612a07822b"
   ],
   "ml_rsi_live_signal_1d": "gris",
   "ml_rsi_last_closed_candle_1d": "1793836799999",
@@ -3844,7 +3847,7 @@
       "telegram_sent_at_ms": 1794225659367
     }
   },
-  "last_cycle_ms": 1795987859333,
+  "last_cycle_ms": 1795988163561,
   "bitman_last_closed_1h": "1795985999999",
   "bitman_live_signal_1h": "ESPERAR",
   "bitman_live_candle_1h": "1795989599999",
@@ -3864,16 +3867,16 @@
   "koncorde_live_position_15m": "baja",
   "daily_summary_sent": "2026-11-29",
   "last_data_ok_15m": 1794389137831,
-  "last_data_ok_1h": 1795987859333,
-  "last_data_ok_4h": 1795987859333,
-  "last_data_ok_1d": 1795987859333,
-  "last_data_ok_1w": 1795987859333,
+  "last_data_ok_1h": 1795988163561,
+  "last_data_ok_4h": 1795988163561,
+  "last_data_ok_1d": 1795988163561,
+  "last_data_ok_1w": 1795988163561,
   "bitman_last_closed_1w": "1795391999999",
   "bitman_live_signal_1w": "ESPERAR",
   "bitman_live_candle_1w": "1795996799999",
   "koncorde_last_closed_1w": "1795391999999",
   "koncorde_live_position_1w": "baja",
-  "koncorde_live_volume_position_1h": "dentro",
+  "koncorde_live_volume_position_1h": "fuera_arriba",
   "koncorde_live_marron_sign_1h": 1,
   "koncorde_live_volume_position_4h": "dentro",
   "koncorde_live_marron_sign_4h": 1,
@@ -3888,5 +3891,16 @@
   "koncorde_live_green_volume_position_1d": "fuera_abajo",
   "koncorde_live_green_marron_sign_1d": -1,
   "koncorde_live_green_volume_position_1w": "dentro",
-  "koncorde_live_green_marron_sign_1w": 1
+  "koncorde_live_green_marron_sign_1w": 1,
+  "pending_koncorde_1h": {
+    "candle": "1795989599999",
+    "candidate": {
+      "signal": "fuera_arriba",
+      "event": "salida",
+      "side": "por arriba",
+      "direction": "alza",
+      "event_id": "2fd28b5d8ae659c71be338db",
+      "detected_ms": 1795988166146
+    }
+  }
 }
