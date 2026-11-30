@@ -9710,3 +9710,4 @@
 {"record_type":"bot_cycle","event_time_ms":1796049266468}
 {"record_type":"signal","event_id":"a7ef1af98fbb6f466b413597","symbol":"BTCUSDT","system":"bitman","interval":"1h","kind":"signal_withdrawn","signal":"ESPERAR","status":"withdrawn","event_time_ms":1796049268969,"event_time_utc":"2026-11-30T14:34:28.969000+00:00","detected_time_ms":1796049268969,"sent_time_ms":1796049268969,"candle_time_ms":null,"price":59356.01,"telegram_sent":true,"indicators":{"source_event_id":"8fd3077f8907f9027f314ee5"}}
 {"record_type":"bot_cycle","event_time_ms":1796049571108}
+{"record_type":"bot_cycle","event_time_ms":1796049875157}
