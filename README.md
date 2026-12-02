@@ -1,6 +1,6 @@
 # Bot de alertas BTCUSDT — BitMan, Koncorde y ML RSI
 
-**Documento reconstruido a partir del script vigente `koncorde_alert_limpio.py` y de las versiones anteriores del README disponibles.** Cuando una especificación histórica contradice el código actual, prevalece el comportamiento implementado en el script vigente y la contradicción queda señalada en este documento.
+**Documento de operación y referencia del bot BTCUSDT. Esta edición se actualiza para acompañar la versión corregida `koncorde_alert.py`, manteniendo la estructura completa del README de referencia.** Cuando una especificación histórica contradice el código actual, prevalece el comportamiento implementado en el script vigente y la contradicción queda señalada en este documento.
 
 > Este bot genera avisos informativos. No ejecuta órdenes de compra ni de venta.
 
@@ -30,7 +30,7 @@ Estructura esperada documentada en las versiones anteriores:
 └── signals_history.jsonl          # histórico append-only
 ```
 
-En este paquete el script se entrega como `koncorde_alert_limpio.py`. Si el workflow del repositorio sigue invocando `koncorde_alert.py`, renombra el archivo al nombre esperado o actualiza la ruta del workflow de forma coherente.
+En este paquete el script corregido se entrega como `koncorde_alert.py`, que coincide con el nombre esperado por la estructura documentada. Comprueba que el workflow del repositorio invoca exactamente esa ruta.
 
 - **Script Python:** descarga velas, calcula indicadores, procesa BitMan/Koncorde/ML RSI, gestiona candidaturas y envía mensajes.
 - **Workflow:** ejecuta el script, sincroniza y persiste los ficheros de estado/histórico y, según la documentación previa, relanza ciclos.
@@ -234,7 +234,11 @@ ML RSI se ejecuta solo en H1:
 - RSI por debajo del centroide inferior: `rojo`.
 - Entre ambos centroides: `gris`.
 
-La clasificación dinámica se calcula para la última vela disponible en producción, no como reclustering histórico completo de cada barra. La implementación Python corrige una inicialización defectuosa de arrays descrita en el Pine aportado anteriormente; por tanto, no se debe afirmar identidad bit a bit con ese Pine sin una comparación específica.
+La clasificación se calcula únicamente para las dos últimas filas que consume el procesador: la última vela cerrada y la vela viva. Cada fila se clasifica con una ventana histórica que termina en esa misma fila; por tanto, la clasificación de la vela cerrada no utiliza información de la vela viva posterior (sin *lookahead*). No se reclasifica todo el histórico.
+
+Esta corrección evita que la fila cerrada llegue al procesador con `ml_señal = None` por haber clasificado únicamente la vela viva. También permite resolver una candidatura pendiente buscando la vela exacta asociada a ella, en lugar de compararla indiscriminadamente con la última vela cerrada disponible. Si no se puede recuperar la vela exacta o su clasificación válida, la resolución se registra como no verificable en vez de convertir `None` en una señal.
+
+Los centroides y la clasificación conservan el algoritmo y los parámetros existentes. La implementación Python corrige una inicialización defectuosa de arrays descrita en el Pine aportado anteriormente; por tanto, no se debe afirmar identidad bit a bit con ese Pine sin una comparación específica.
 
 ## 7. Resumen diario Telegram
 
@@ -270,7 +274,7 @@ El script carga y guarda este archivo para mantener continuidad entre ejecucione
 
 Es un histórico append-only. El código añade registros de ciclos, eventos, transiciones, envíos Telegram, posiciones de velas cerradas, invalidaciones, resoluciones, interrupciones, errores/recuperaciones y seguimiento de resultados cuando corresponde. No debe editarse ni regenerarse como parte de una actualización normal.
 
-El seguimiento de resultados registra variaciones observadas a 1, 3, 6, 12 y 24 horas para eventos incluidos en ese seguimiento. Son datos históricos, no una predicción ni garantía de resultados futuros.
+El seguimiento de resultados registra variaciones observadas a 1, 3, 6, 12 y 24 horas para eventos incluidos en ese seguimiento. Son datos históricos, no una predicción ni garantía de resultados futuros. ML RSI añade además un registro `closed_bar_classification` por cada nueva vela H1 cerrada procesada, con el color (`verde`, `rojo`, `gris` o `sin_clasificar`), precio, hora, RSI suavizado y umbrales/centroides disponibles. No se genera un registro repetido para la misma vela cerrada.
 
 **No borres ni sustituyas los dos archivos persistentes.** Borrarlos puede reiniciar líneas base/candidaturas, provocar avisos repetidos o perder continuidad histórica. La versión actual utiliza las claves `koncorde_live_volume_position_*` y `koncorde_live_marron_sign_*`; referencias a claves antiguas `koncorde_live_green_*` pertenecen a una iteración previa y no describen el código vigente.
 
@@ -329,6 +333,8 @@ Este apartado conserva la evolución relevante y aclara qué especificación pre
 6. **Mensajes:** se retiraron valores de media amarilla, línea marrón y posición detallada de los avisos Telegram; se simplificó ADX/DI a una explicación textual.
 7. **Precio:** provisional = precio disponible al detectar el evento; resolución = precio de cierre de la vela correspondiente. Ambos se muestran en negrita.
 8. **Persistencia:** `state.json` y `signals_history.jsonl` deben conservarse entre versiones.
+9. **ML RSI – clasificación de velas:** se corrige el cálculo para clasificar tanto la última vela cerrada como la vela viva, usando en cada caso únicamente datos hasta esa vela. La vela cerrada deja de quedar sin clasificación por depender de un cálculo limitado a la fila viva.
+10. **ML RSI – resolución e histórico:** las candidaturas pendientes se resuelven contra la vela exacta asociada. Se registra una clasificación por cada nueva vela H1 cerrada procesada y se evita interpretar un valor ausente (`None`) como un color válido.
 
 ## 13. Lista de comprobación de actualización
 
@@ -346,4 +352,4 @@ Este apartado conserva la evolución relevante y aclara qué especificación pre
 
 ## Nota de alcance de esta reconstrucción
 
-Se contrastó este documento con `koncorde_alert_limpio.py`, el README breve más reciente y los README históricos `README_koncorde_tradingview_corregido.md` y `README_koncorde_alert_corregido.md`. No se dispuso del YAML de GitHub Actions ni del Pine Script original en esta revisión; por eso, los detalles del workflow se identifican como históricos pendientes de comprobación y las fórmulas Pine se describen en la medida en que están reflejadas en el código y en la documentación técnica anterior.
+Esta edición conserva la organización y el contenido técnico del README completo facilitado como referencia y actualiza la descripción de ML RSI para que coincida con la corrección incluida en `koncorde_alert.py`. No se dispuso del YAML de GitHub Actions ni del Pine Script original en esta revisión; por eso, los detalles del workflow se identifican como históricos pendientes de comprobación y las fórmulas Pine se describen en la medida en que están reflejadas en el código y en la documentación técnica anterior.
