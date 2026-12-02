@@ -3910,7 +3910,10 @@
     "c9087f064de95d43e8539f03",
     "e1a84047d65f5502d22f70e1",
     "a598d70cd2f2f3d6a468aebe",
-    "dee06c789e3c013660b65ddd"
+    "dee06c789e3c013660b65ddd",
+    "24e084b6c11886f559989903",
+    "5d05d28b441aa5a1880519de",
+    "f1c7cdcd619880658ddd00c8"
   ],
   "ml_rsi_live_signal_1d": "gris",
   "ml_rsi_last_closed_candle_1d": "1793836799999",
@@ -4139,7 +4142,7 @@
       "telegram_sent_at_ms": 1794225659367
     }
   },
-  "last_cycle_ms": 1796185140981,
+  "last_cycle_ms": 1796185446511,
   "bitman_last_closed_1h": "1796183999999",
   "bitman_live_signal_1h": "ESPERAR",
   "bitman_live_candle_1h": "1796187599999",
@@ -4159,10 +4162,10 @@
   "koncorde_live_position_15m": "baja",
   "daily_summary_sent": "2026-12-01",
   "last_data_ok_15m": 1794389137831,
-  "last_data_ok_1h": 1796185140981,
-  "last_data_ok_4h": 1796185140981,
-  "last_data_ok_1d": 1796185140981,
-  "last_data_ok_1w": 1796185140981,
+  "last_data_ok_1h": 1796185446511,
+  "last_data_ok_4h": 1796185446511,
+  "last_data_ok_1d": 1796185446511,
+  "last_data_ok_1w": 1796185446511,
   "bitman_last_closed_1w": "1795996799999",
   "bitman_live_signal_1w": "ESPERAR",
   "bitman_live_candle_1w": "1796601599999",
@@ -4170,7 +4173,7 @@
   "koncorde_live_position_1w": "baja",
   "koncorde_live_volume_position_1h": "fuera_arriba",
   "koncorde_live_marron_sign_1h": 1,
-  "koncorde_live_volume_position_4h": "fuera_arriba",
+  "koncorde_live_volume_position_4h": "dentro",
   "koncorde_live_marron_sign_4h": 1,
   "koncorde_live_volume_position_1d": "fuera_abajo",
   "koncorde_live_marron_sign_1d": 1,
@@ -4183,5 +4186,16 @@
   "koncorde_live_green_volume_position_1d": "fuera_abajo",
   "koncorde_live_green_marron_sign_1d": -1,
   "koncorde_live_green_volume_position_1w": "dentro",
-  "koncorde_live_green_marron_sign_1w": 1
+  "koncorde_live_green_marron_sign_1w": 1,
+  "pending_koncorde_4h": {
+    "candle": "1796198399999",
+    "candidate": {
+      "signal": "dentro",
+      "event": "entrada",
+      "side": "desde arriba",
+      "direction": "baja",
+      "event_id": "5d05d28b441aa5a1880519de",
+      "detected_ms": 1796185450005
+    }
+  }
 }
