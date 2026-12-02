@@ -39,7 +39,7 @@
   "koncorde_last_candle_15m": "1794243599999",
   "koncorde_last_position_15m": "baja",
   "ml_rsi_live_signal_1h": "gris",
-  "ml_rsi_last_closed_candle_1h": "1796219999999",
+  "ml_rsi_last_closed_candle_1h": "1796223599999",
   "history_event_ids": [
     "54bffd50e882ed49327044b1",
     "7eb501fa103fcd46ab01d7f5",
@@ -3968,7 +3968,11 @@
     "6f81a12f7c64671a5588b76c",
     "c1463357968ec7f595b9cd25",
     "35f6359cb07f072a3dab94c1",
-    "fc40848376a72bee1243ce83"
+    "fc40848376a72bee1243ce83",
+    "3080bb9eed07892c28cd9c05",
+    "1e42967ca6b57dcaa037ce07",
+    "77440593d229e2f4b0542a21",
+    "ee428aac52582f6268f8611d"
   ],
   "ml_rsi_live_signal_1d": "gris",
   "ml_rsi_last_closed_candle_1d": "1793836799999",
@@ -4197,17 +4201,17 @@
       "telegram_sent_at_ms": 1794225659367
     }
   },
-  "last_cycle_ms": 1796223306128,
-  "bitman_last_closed_1h": "1796219999999",
+  "last_cycle_ms": 1796223610474,
+  "bitman_last_closed_1h": "1796223599999",
   "bitman_live_signal_1h": "ESPERAR",
-  "bitman_live_candle_1h": "1796223599999",
+  "bitman_live_candle_1h": "1796227199999",
   "bitman_last_closed_4h": "1796212799999",
   "bitman_live_signal_4h": "ESPERAR",
   "bitman_live_candle_4h": "1796227199999",
   "bitman_last_closed_1d": "1796169599999",
   "bitman_live_signal_1d": "ESPERAR",
   "bitman_live_candle_1d": "1796255999999",
-  "koncorde_last_closed_1h": "1796219999999",
+  "koncorde_last_closed_1h": "1796223599999",
   "koncorde_live_position_1h": "alza",
   "koncorde_last_closed_4h": "1796212799999",
   "koncorde_live_position_4h": "alza",
@@ -4217,10 +4221,10 @@
   "koncorde_live_position_15m": "baja",
   "daily_summary_sent": "2026-12-02",
   "last_data_ok_15m": 1794389137831,
-  "last_data_ok_1h": 1796223306128,
-  "last_data_ok_4h": 1796223306128,
-  "last_data_ok_1d": 1796223306128,
-  "last_data_ok_1w": 1796223306128,
+  "last_data_ok_1h": 1796223610474,
+  "last_data_ok_4h": 1796223610474,
+  "last_data_ok_1d": 1796223610474,
+  "last_data_ok_1w": 1796223610474,
   "bitman_last_closed_1w": "1795996799999",
   "bitman_live_signal_1w": "ESPERAR",
   "bitman_live_candle_1w": "1796601599999",
@@ -4252,17 +4256,6 @@
       "event_id": "371a7434ff0ab8324ac34bd1",
       "detected_ms": 1796212950621,
       "invalidated": true
-    }
-  },
-  "pending_koncorde_1h": {
-    "candle": "1796223599999",
-    "candidate": {
-      "signal": "fuera_arriba",
-      "event": "salida",
-      "side": "por arriba",
-      "direction": "alza",
-      "event_id": "c1463357968ec7f595b9cd25",
-      "detected_ms": 1796220261478
     }
   }
 }
