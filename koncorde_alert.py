@@ -425,23 +425,46 @@ ML_RSI_MAX_ITER = 1000
 
 
 def _kmeans_1d_3(values: np.ndarray, max_iter: int = ML_RSI_MAX_ITER) -> np.ndarray | None:
-    """K-means 1D de 3 grupos: semilla percentiles 25/50/75 y hasta 1001
-    iteraciones, como el bucle Pine. Se corrige la inicialización defectuosa
-    de arrays del código Pine adjunto (que inserta ceros antes de distancias
-    y medias); se implementa la asignación prevista por el algoritmo."""
-    if len(values) < 4:
+    """
+    K-means unidimensional de BackQuant, con 3 grupos.
+
+    Adaptación de la lógica del Pine:
+    - centroides iniciales en los percentiles lineales 25, 50 y 75;
+    - asignación al centroide de menor distancia absoluta;
+    - los empates se asignan al primer centroide (como array.indexof);
+    - actualización mediante la media de cada grupo;
+    - parada cuando los centroides dejan de cambiar;
+    - el bucle Pine '0 to maxIter' es inclusivo: max_iter + 1 iteraciones.
+
+    Corrección necesaria del Pine pegado: sus arrays de distancias y de
+    nuevos centroides se crean con 3 elementos cero y después reciben otros
+    3 valores. Eso introduce ceros artificiales y rompe el agrupamiento.
+    Aquí se crean únicamente los valores calculados. Si un grupo queda vacío,
+    se conserva su centroide anterior para evitar propagar NaN.
+    """
+    values = np.asarray(values, dtype=float)
+    values = values[np.isfinite(values)]
+    if values.size < 4:
         return None
-    centroids = np.percentile(values, [25, 50, 75])
-    for _ in range(max_iter + 1):
-        dist = np.abs(values[:, None] - centroids[None, :])
-        idx = np.argmin(dist, axis=1)
-        nuevos = np.array([
-            values[idx == k].mean() if np.any(idx == k) else centroids[k]
-            for k in range(3)
-        ])
-        if np.array_equal(nuevos, centroids):
+
+    # Pine: array.percentile_linear_interpolation(..., 25/50/75).
+    centroids = np.percentile(values, [25, 50, 75], method="linear")
+
+    for _ in range(int(max_iter) + 1):
+        distances = np.abs(values[:, None] - centroids[None, :])
+        assignments = np.argmin(distances, axis=1)
+
+        updated = centroids.copy()
+        for cluster in range(3):
+            members = values[assignments == cluster]
+            if members.size:
+                updated[cluster] = members.mean()
+
+        # Igualdad exacta, equivalente a la comparación del Pine.
+        if np.array_equal(updated, centroids):
             break
-        centroids = nuevos
+        centroids = updated
+
     return centroids
 
 
@@ -460,14 +483,16 @@ def compute_ml_rsi(df: pd.DataFrame, rsi_length: int = ML_RSI_LENGTH,
     # sistema de avisos en vivo -- no hace falta reclusterizar bar a bar
     # como en un backtest, ahorra muchisimo calculo en produccion.
     rsi_arr = rsi.to_numpy()
+    # El Pine acumula los RSI de las últimas maxData velas.
+    # Se excluyen valores no finitos antes del percentil y del clustering.
     ventana = rsi_arr[-max_data:]
-    ventana = ventana[~np.isnan(ventana)]
+    ventana = ventana[np.isfinite(ventana)]
 
     df["ml_long_s"] = np.nan
     df["ml_short_s"] = np.nan
     df["ml_señal"] = None
 
-    if len(ventana) < 4 or np.isnan(rsi_arr[-1]):
+    if len(ventana) < 4 or not np.isfinite(rsi_arr[-1]):
         return df
 
     centroids = _kmeans_1d_3(ventana, max_iter)
@@ -1188,6 +1213,25 @@ def _process_ml_rsi(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFram
 
     previous = state.get(live_key)
     if previous is None:
+        # Primera lectura (arranque o estado aún no inicializado):
+        # no se debe silenciar una señal activa verde/roja. Se notifica
+        # una sola vez y se guarda como candidata provisional para resolverla
+        # al cierre, igual que cualquier transición intravela.
+        if signal in ("verde", "rojo"):
+            event_ms = _utc_now_ms()
+            indicators = {
+                "RSI(27, mínimo, SMA4)": _safe_float(row.get("ml_rsi")),
+                "Umbral rojo": _safe_float(row.get("ml_short_s")),
+                "Umbral verde": _safe_float(row.get("ml_long_s")),
+            }
+            eid = _send_transition(
+                "ml_rsi", interval, "ML RSI", "INICIO",
+                signal.upper(), row, indicators, state,
+                "initial_classification", "provisional", event_ms,
+            )
+            state[key] = {"candle": candle, "candidate": {
+                "signal": signal, "event_id": eid, "detected_ms": event_ms
+            }}
         state[live_key] = signal
         return
     if previous != signal:
@@ -1195,6 +1239,8 @@ def _process_ml_rsi(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFram
         if signal in ("verde", "rojo"):
             indicators = {
                 "RSI(27, mínimo, SMA4)": _safe_float(row.get("ml_rsi")),
+                "Umbral rojo": _safe_float(row.get("ml_short_s")),
+                "Umbral verde": _safe_float(row.get("ml_long_s")),
             }
             eid = _send_transition(
                 "ml_rsi", interval, "ML RSI", previous,
