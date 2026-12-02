@@ -473,47 +473,58 @@ def compute_ml_rsi(df: pd.DataFrame, rsi_length: int = ML_RSI_LENGTH,
                     smooth_period: int = ML_RSI_SMOOTH_PERIOD,
                     max_data: int = ML_RSI_MAX_DATA, max_iter: int = ML_RSI_MAX_ITER,
                     copy: bool = True) -> pd.DataFrame:
+    """Calcula RSI suavizado y clasifica por separado la última vela cerrada
+    y la vela viva con los centroides disponibles hasta cada una.
+
+    No se clasifica todo el histórico: solo las dos filas que consume el
+    procesador de señales. Así la clasificación de una vela cerrada no queda
+    en None ni utiliza datos de la vela posterior.
+    """
     if copy:
         df = df.copy()
-    rsi = _rsi_wilder(df["low"], rsi_length)  # Calculation Source = Minimo
-    rsi = rsi.rolling(smooth_period).mean()   # Smooth RSI, SMA(4)
+    rsi = _rsi_wilder(df["low"], rsi_length)
+    rsi = rsi.rolling(smooth_period).mean()
     df["ml_rsi"] = rsi
-
-    # Solo hace falta clasificar la vela EN CURSO (iloc[-1]) para el
-    # sistema de avisos en vivo -- no hace falta reclusterizar bar a bar
-    # como en un backtest, ahorra muchisimo calculo en produccion.
-    rsi_arr = rsi.to_numpy()
-    # El Pine acumula los RSI de las últimas maxData velas.
-    # Se excluyen valores no finitos antes del percentil y del clustering.
-    ventana = rsi_arr[-max_data:]
-    ventana = ventana[np.isfinite(ventana)]
 
     df["ml_long_s"] = np.nan
     df["ml_short_s"] = np.nan
     df["ml_señal"] = None
 
-    if len(ventana) < 4 or not np.isfinite(rsi_arr[-1]):
+    rsi_arr = rsi.to_numpy(dtype=float)
+    if len(rsi_arr) == 0:
         return df
 
-    centroids = _kmeans_1d_3(ventana, max_iter)
-    short_s, long_s = centroids[0], centroids[2]
+    # Clasificar como máximo las dos últimas filas: cierre más reciente y
+    # vela viva. Cada clasificación usa exclusivamente datos hasta esa fila.
+    first_target = max(0, len(rsi_arr) - 2)
+    for target_idx in range(first_target, len(rsi_arr)):
+        current_rsi = rsi_arr[target_idx]
+        if not np.isfinite(current_rsi):
+            continue
 
-    ultimo_rsi = rsi_arr[-1]
-    if ultimo_rsi > long_s:
-        señal = "verde"
-    elif ultimo_rsi < short_s:
-        señal = "rojo"
-    else:
-        señal = "gris"
+        window_start = max(0, target_idx + 1 - max_data)
+        window = rsi_arr[window_start:target_idx + 1]
+        window = window[np.isfinite(window)]
+        if len(window) < 4:
+            continue
 
-    df.iloc[-1, df.columns.get_loc("ml_long_s")] = long_s
-    df.iloc[-1, df.columns.get_loc("ml_short_s")] = short_s
-    df.iloc[-1, df.columns.get_loc("ml_señal")] = señal
+        centroids = _kmeans_1d_3(window, max_iter)
+        if centroids is None or len(centroids) != 3:
+            continue
+
+        short_s, long_s = float(centroids[0]), float(centroids[2])
+        if current_rsi > long_s:
+            signal = "verde"
+        elif current_rsi < short_s:
+            signal = "rojo"
+        else:
+            signal = "gris"
+
+        df.iloc[target_idx, df.columns.get_loc("ml_long_s")] = long_s
+        df.iloc[target_idx, df.columns.get_loc("ml_short_s")] = short_s
+        df.iloc[target_idx, df.columns.get_loc("ml_señal")] = signal
+
     return df
-
-
-
-
 
 
 # --------------------------- ESTADO (anti-duplicados) ---------------------------
@@ -1182,41 +1193,80 @@ def _process_ml_rsi(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFram
                     state: dict, is_provisional: bool = True):
     if df_live.empty or len(df_live) < 5:
         return
+
     row = df_live.iloc[-1]
     signal = row.get("ml_señal")
     if signal not in ("verde", "rojo", "gris"):
+        print(f"[ML RSI {interval}] Clasificación viva no disponible; se omite esta pasada.")
         return
     if any(_safe_float(row.get(name)) is None
            for name in ("ml_rsi", "ml_long_s", "ml_short_s", "close")):
         print(f"[ML RSI {interval}] Indicadores incompletos; se omite esta pasada.")
         return
+
     candle = _candle_id(row)
     key = f"pending_ml_rsi_{interval}"
     live_key = f"ml_rsi_live_signal_{interval}"
 
+    # Resolver la candidatura de la vela que realmente estaba pendiente.
+    # Si el bot perdió varias ejecuciones, no se debe comparar una candidatura
+    # antigua con la última vela cerrada de forma indiscriminada.
     if not df_closed.empty:
+        pending_close, pending_valid = _pending_close_row(
+            "ml_rsi", interval, df_closed, state
+        )
+        if pending_close is not None:
+            closed_signal_value = pending_close.get("ml_señal")
+            closed_signal = (
+                str(closed_signal_value)
+                if closed_signal_value in ("verde", "rojo", "gris") else None
+            )
+            _resolve_pending(
+                "ml_rsi", interval, pending_close, state,
+                closed_signal, pending_valid and closed_signal is not None
+            )
+
+        # Registrar la última vela cerrada una sola vez, con su clasificación
+        # calculada usando exclusivamente el histórico disponible hasta ella.
         closed_row = df_closed.iloc[-1]
-        closed_signal = str(closed_row.get("ml_señal"))
-        _resolve_pending("ml_rsi", interval, closed_row, state, closed_signal, True)
+        closed_signal_value = closed_row.get("ml_señal")
+        closed_signal = (
+            str(closed_signal_value)
+            if closed_signal_value in ("verde", "rojo", "gris") else None
+        )
         closed_key = f"ml_rsi_last_closed_candle_{interval}"
         closed_candle = _candle_id(closed_row)
         if state.get(closed_key) != closed_candle:
             state[closed_key] = closed_candle
             _record_event(
                 state, system="ml_rsi", interval=interval,
-                kind="closed_bar_classification", signal=closed_signal,
+                kind="closed_bar_classification",
+                signal=closed_signal or "sin_clasificar",
                 price=float(closed_row["close"]),
                 event_time_ms=int(pd.Timestamp(closed_row["close_time"]).timestamp()*1000),
-                status="closed", indicators=_indicators_for_history(closed_row),
+                status="closed" if closed_signal else "classification_unavailable",
+                indicators=_indicators_for_history(closed_row),
                 telegram_sent=False,
             )
+            print(
+                f"[ML RSI {interval}] Vela cerrada {_iso_utc(int(pd.Timestamp(closed_row['close_time']).timestamp()*1000))}: "
+                f"{closed_signal or 'SIN CLASIFICAR'} · "
+                f"RSI={_safe_float(closed_row.get('ml_rsi'))} · "
+                f"umbral_rojo={_safe_float(closed_row.get('ml_short_s'))} · "
+                f"umbral_verde={_safe_float(closed_row.get('ml_long_s'))}"
+            )
+
+    print(
+        f"[ML RSI {interval}] Vela viva: {signal.upper()} · "
+        f"RSI={_safe_float(row.get('ml_rsi')):.2f} · "
+        f"umbral_rojo={_safe_float(row.get('ml_short_s')):.2f} · "
+        f"umbral_verde={_safe_float(row.get('ml_long_s')):.2f}"
+    )
 
     previous = state.get(live_key)
     if previous is None:
-        # Primera lectura (arranque o estado aún no inicializado):
-        # no se debe silenciar una señal activa verde/roja. Se notifica
-        # una sola vez y se guarda como candidata provisional para resolverla
-        # al cierre, igual que cualquier transición intravela.
+        # Primera lectura: si ya existe una señal activa, se notifica una vez;
+        # no se pierde un verde/rojo por inicializar el estado en ese momento.
         if signal in ("verde", "rojo"):
             event_ms = _utc_now_ms()
             indicators = {
@@ -1234,6 +1284,7 @@ def _process_ml_rsi(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFram
             }}
         state[live_key] = signal
         return
+
     if previous != signal:
         event_ms = _utc_now_ms()
         if signal in ("verde", "rojo"):
@@ -1266,8 +1317,8 @@ def _process_ml_rsi(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFram
             eid = pending.get("event_id", "") if pending else ""
             title = "SEÑAL PROVISIONAL RETIRADA" if pending else "CAMBIO DE ESTADO"
             send_telegram(
-                f"<b>ML RSI {SYMBOL} {interval.upper()}</b>\n"
-                f"<b>{title}</b> · {previous} → GRIS\n"
+                f"<b>ML RSI {SYMBOL} {interval.upper()}</b>\\n"
+                f"<b>{title}</b> · {previous} → GRIS\\n"
                 f"RSI(27, mínimo, SMA4): {float(row['ml_rsi']):.1f} · "
                 f"Precio: <b>{float(row['close']):.2f}</b>"
             )
@@ -1281,8 +1332,6 @@ def _process_ml_rsi(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFram
                 indicators={"source_event_id": eid or None}, telegram_sent=True,
             )
         state[live_key] = signal
-
-
 
 
 def _log_data_error(state: dict, interval: str, exc: Exception, now_ms: int):
