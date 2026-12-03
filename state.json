@@ -39,7 +39,7 @@
   "koncorde_last_candle_15m": "1794243599999",
   "koncorde_last_position_15m": "baja",
   "ml_rsi_live_signal_1h": "gris",
-  "ml_rsi_last_closed_candle_1h": "1796270399999",
+  "ml_rsi_last_closed_candle_1h": "1796273999999",
   "history_event_ids": [
     "54bffd50e882ed49327044b1",
     "7eb501fa103fcd46ab01d7f5",
@@ -4059,7 +4059,14 @@
     "c23f9457070761fa769b4f06",
     "b1a95ec240efb619f7261f48",
     "1ccc19fdd1edde2afa8b6b36",
-    "75ea2a70d432ff17f107ecfb"
+    "75ea2a70d432ff17f107ecfb",
+    "2a6561adfc41697826dab220",
+    "e632928e2bbcf4ce333d25f3",
+    "40c92d50aedbaa012a62ee1f",
+    "f12f998e41647bc040a6ec33",
+    "ff4c70234c2412e71c1db2b9",
+    "dab019b83ca1b1c1f8bf9cda",
+    "e29a8ef3767147b8ea44d9a2"
   ],
   "ml_rsi_live_signal_1d": "gris",
   "ml_rsi_last_closed_candle_1d": "1793836799999",
@@ -4288,17 +4295,17 @@
       "telegram_sent_at_ms": 1794225659367
     }
   },
-  "last_cycle_ms": 1796273758175,
-  "bitman_last_closed_1h": "1796270399999",
-  "bitman_live_signal_1h": "COMPRAR",
-  "bitman_live_candle_1h": "1796273999999",
+  "last_cycle_ms": 1796274062460,
+  "bitman_last_closed_1h": "1796273999999",
+  "bitman_live_signal_1h": "VENDER",
+  "bitman_live_candle_1h": "1796277599999",
   "bitman_last_closed_4h": "1796270399999",
   "bitman_live_signal_4h": "ESPERAR",
   "bitman_live_candle_4h": "1796284799999",
   "bitman_last_closed_1d": "1796255999999",
   "bitman_live_signal_1d": "ESPERAR",
   "bitman_live_candle_1d": "1796342399999",
-  "koncorde_last_closed_1h": "1796270399999",
+  "koncorde_last_closed_1h": "1796273999999",
   "koncorde_live_position_1h": "alza",
   "koncorde_last_closed_4h": "1796270399999",
   "koncorde_live_position_4h": "alza",
@@ -4308,17 +4315,17 @@
   "koncorde_live_position_15m": "baja",
   "daily_summary_sent": "2026-12-02",
   "last_data_ok_15m": 1794389137831,
-  "last_data_ok_1h": 1796273758175,
-  "last_data_ok_4h": 1796273758175,
-  "last_data_ok_1d": 1796273758175,
-  "last_data_ok_1w": 1796273758175,
+  "last_data_ok_1h": 1796274062460,
+  "last_data_ok_4h": 1796274062460,
+  "last_data_ok_1d": 1796274062460,
+  "last_data_ok_1w": 1796274062460,
   "bitman_last_closed_1w": "1795996799999",
   "bitman_live_signal_1w": "ESPERAR",
   "bitman_live_candle_1w": "1796601599999",
   "koncorde_last_closed_1w": "1795996799999",
   "koncorde_live_position_1w": "baja",
   "koncorde_live_volume_position_1h": "fuera_arriba",
-  "koncorde_live_marron_sign_1h": 1,
+  "koncorde_live_marron_sign_1h": -1,
   "koncorde_live_volume_position_4h": "fuera_arriba",
   "koncorde_live_marron_sign_4h": 1,
   "koncorde_live_volume_position_1d": "dentro",
@@ -4345,23 +4352,12 @@
     }
   },
   "pending_bitman_1h": {
-    "candle": "1796273999999",
+    "candle": "1796277599999",
     "candidate": {
-      "signal": "COMPRAR",
-      "event_id": "dc75f199838a8cfb6171d4ac",
-      "detected_ms": 1796271630781
+      "signal": "VENDER",
+      "event_id": "40c92d50aedbaa012a62ee1f",
+      "detected_ms": 1796274067637
     },
     "final_filter_count": 3
-  },
-  "pending_koncorde_1h": {
-    "candle": "1796273999999",
-    "candidate": {
-      "signal": "fuera_arriba",
-      "event": "salida",
-      "side": "por arriba",
-      "direction": "alza",
-      "event_id": "1ccc19fdd1edde2afa8b6b36",
-      "detected_ms": 1796272542946
-    }
   }
 }
