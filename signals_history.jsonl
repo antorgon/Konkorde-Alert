@@ -11109,3 +11109,4 @@
 {"record_type":"signal","event_id":"4d7d0e2f107cab40247301df","symbol":"BTCUSDT","system":"koncorde","interval":"1h","kind":"candidate_invalidated","signal":"reversion_fuera_abajo","status":"invalidated","event_time_ms":1796337305407,"event_time_utc":"2026-12-03T22:35:05.407000+00:00","detected_time_ms":1796337305407,"sent_time_ms":null,"candle_time_ms":null,"price":54174.79,"telegram_sent":false,"indicators":{"previous_event_id":"f80fea1dcdc543ba0196ad33","candidate_position":"dentro","current_position":"fuera_abajo","reason":"La posición intravela volvió al estado contrario antes del cierre."}}
 {"record_type":"bot_cycle","event_time_ms":1796337607343}
 {"record_type":"bot_cycle","event_time_ms":1796337912045}
+{"record_type":"bot_cycle","event_time_ms":1796338216998}
