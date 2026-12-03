@@ -4066,7 +4066,9 @@
     "f12f998e41647bc040a6ec33",
     "ff4c70234c2412e71c1db2b9",
     "dab019b83ca1b1c1f8bf9cda",
-    "e29a8ef3767147b8ea44d9a2"
+    "e29a8ef3767147b8ea44d9a2",
+    "38beb84492c35d570ebce32e",
+    "169365b06eb553dddd924984"
   ],
   "ml_rsi_live_signal_1d": "gris",
   "ml_rsi_last_closed_candle_1d": "1793836799999",
@@ -4295,12 +4297,12 @@
       "telegram_sent_at_ms": 1794225659367
     }
   },
-  "last_cycle_ms": 1796275891049,
+  "last_cycle_ms": 1796276195625,
   "bitman_last_closed_1h": "1796273999999",
   "bitman_live_signal_1h": "VENDER",
   "bitman_live_candle_1h": "1796277599999",
   "bitman_last_closed_4h": "1796270399999",
-  "bitman_live_signal_4h": "ESPERAR",
+  "bitman_live_signal_4h": "VENDER",
   "bitman_live_candle_4h": "1796284799999",
   "bitman_last_closed_1d": "1796255999999",
   "bitman_live_signal_1d": "ESPERAR",
@@ -4315,10 +4317,10 @@
   "koncorde_live_position_15m": "baja",
   "daily_summary_sent": "2026-12-02",
   "last_data_ok_15m": 1794389137831,
-  "last_data_ok_1h": 1796275891049,
-  "last_data_ok_4h": 1796275891049,
-  "last_data_ok_1d": 1796275891049,
-  "last_data_ok_1w": 1796275891049,
+  "last_data_ok_1h": 1796276195625,
+  "last_data_ok_4h": 1796276195625,
+  "last_data_ok_1d": 1796276195625,
+  "last_data_ok_1w": 1796276195625,
   "bitman_last_closed_1w": "1795996799999",
   "bitman_live_signal_1w": "ESPERAR",
   "bitman_live_candle_1w": "1796601599999",
@@ -4327,7 +4329,7 @@
   "koncorde_live_volume_position_1h": "fuera_arriba",
   "koncorde_live_marron_sign_1h": -1,
   "koncorde_live_volume_position_4h": "fuera_arriba",
-  "koncorde_live_marron_sign_4h": 1,
+  "koncorde_live_marron_sign_4h": -1,
   "koncorde_live_volume_position_1d": "dentro",
   "koncorde_live_marron_sign_1d": 1,
   "koncorde_live_volume_position_1w": "fuera_arriba",
@@ -4357,6 +4359,15 @@
       "signal": "VENDER",
       "event_id": "40c92d50aedbaa012a62ee1f",
       "detected_ms": 1796274067637
+    },
+    "final_filter_count": 3
+  },
+  "pending_bitman_4h": {
+    "candle": "1796284799999",
+    "candidate": {
+      "signal": "VENDER",
+      "event_id": "38beb84492c35d570ebce32e",
+      "detected_ms": 1796276198813
     },
     "final_filter_count": 3
   }
