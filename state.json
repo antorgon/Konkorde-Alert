@@ -4131,7 +4131,9 @@
     "2b573cfc6510eeb05f7b8f9d",
     "589aa2e5732dac6f3aa14b85",
     "2410be792da178167779e96e",
-    "7c367a1676875b238a861bdf"
+    "7c367a1676875b238a861bdf",
+    "ee5d081713be88ceae24fbfd",
+    "887290b7b3e7df205087ee74"
   ],
   "ml_rsi_live_signal_1d": "gris",
   "ml_rsi_last_closed_candle_1d": "1793836799999",
@@ -4360,9 +4362,9 @@
       "telegram_sent_at_ms": 1794225659367
     }
   },
-  "last_cycle_ms": 1796311975610,
+  "last_cycle_ms": 1796312281003,
   "bitman_last_closed_1h": "1796309999999",
-  "bitman_live_signal_1h": "ESPERAR",
+  "bitman_live_signal_1h": "COMPRAR",
   "bitman_live_candle_1h": "1796313599999",
   "bitman_last_closed_4h": "1796299199999",
   "bitman_live_signal_4h": "VENDER",
@@ -4380,17 +4382,17 @@
   "koncorde_live_position_15m": "baja",
   "daily_summary_sent": "2026-12-03",
   "last_data_ok_15m": 1794389137831,
-  "last_data_ok_1h": 1796311975610,
-  "last_data_ok_4h": 1796311975610,
-  "last_data_ok_1d": 1796311975610,
-  "last_data_ok_1w": 1796311975610,
+  "last_data_ok_1h": 1796312281003,
+  "last_data_ok_4h": 1796312281003,
+  "last_data_ok_1d": 1796312281003,
+  "last_data_ok_1w": 1796312281003,
   "bitman_last_closed_1w": "1795996799999",
   "bitman_live_signal_1w": "VENDER",
   "bitman_live_candle_1w": "1796601599999",
   "koncorde_last_closed_1w": "1795996799999",
   "koncorde_live_position_1w": "baja",
   "koncorde_live_volume_position_1h": "fuera_abajo",
-  "koncorde_live_marron_sign_1h": -1,
+  "koncorde_live_marron_sign_1h": 1,
   "koncorde_live_volume_position_4h": "fuera_arriba",
   "koncorde_live_marron_sign_4h": -1,
   "koncorde_live_volume_position_1d": "dentro",
@@ -4432,6 +4434,15 @@
       "signal": "VENDER",
       "event_id": "f63ab5ee85183dd2d1e98119",
       "detected_ms": 1796282291321
+    },
+    "final_filter_count": 3
+  },
+  "pending_bitman_1h": {
+    "candle": "1796313599999",
+    "candidate": {
+      "signal": "COMPRAR",
+      "event_id": "ee5d081713be88ceae24fbfd",
+      "detected_ms": 1796312284088
     },
     "final_filter_count": 3
   }
