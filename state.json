@@ -4080,7 +4080,10 @@
     "54a1fb4b851766b94b57a437",
     "404445d93a246f19a2b6a0e4",
     "d397d7f033bd13e8d4a845bb",
-    "0172bc480d4b7d079ba2cbf2"
+    "0172bc480d4b7d079ba2cbf2",
+    "59ba6a36746127eebd224653",
+    "aa03967f3c8eaee3bd5a21d4",
+    "eca2be24ec88501b8e8cdaf1"
   ],
   "ml_rsi_live_signal_1d": "gris",
   "ml_rsi_last_closed_candle_1d": "1793836799999",
@@ -4309,7 +4312,7 @@
       "telegram_sent_at_ms": 1794225659367
     }
   },
-  "last_cycle_ms": 1796278329578,
+  "last_cycle_ms": 1796278633846,
   "bitman_last_closed_1h": "1796277599999",
   "bitman_live_signal_1h": "VENDER",
   "bitman_live_candle_1h": "1796281199999",
@@ -4317,7 +4320,7 @@
   "bitman_live_signal_4h": "VENDER",
   "bitman_live_candle_4h": "1796284799999",
   "bitman_last_closed_1d": "1796255999999",
-  "bitman_live_signal_1d": "COMPRAR",
+  "bitman_live_signal_1d": "ESPERAR",
   "bitman_live_candle_1d": "1796342399999",
   "koncorde_last_closed_1h": "1796277599999",
   "koncorde_live_position_1h": "alza",
@@ -4329,12 +4332,12 @@
   "koncorde_live_position_15m": "baja",
   "daily_summary_sent": "2026-12-02",
   "last_data_ok_15m": 1794389137831,
-  "last_data_ok_1h": 1796278329578,
-  "last_data_ok_4h": 1796278329578,
-  "last_data_ok_1d": 1796278329578,
-  "last_data_ok_1w": 1796278329578,
+  "last_data_ok_1h": 1796278633846,
+  "last_data_ok_4h": 1796278633846,
+  "last_data_ok_1d": 1796278633846,
+  "last_data_ok_1w": 1796278633846,
   "bitman_last_closed_1w": "1795996799999",
-  "bitman_live_signal_1w": "ESPERAR",
+  "bitman_live_signal_1w": "VENDER",
   "bitman_live_candle_1w": "1796601599999",
   "koncorde_last_closed_1w": "1795996799999",
   "koncorde_live_position_1w": "baja",
@@ -4345,7 +4348,7 @@
   "koncorde_live_volume_position_1d": "fuera_abajo",
   "koncorde_live_marron_sign_1d": 1,
   "koncorde_live_volume_position_1w": "fuera_arriba",
-  "koncorde_live_marron_sign_1w": 1,
+  "koncorde_live_marron_sign_1w": -1,
   "koncorde_live_green_volume_position_1h": "fuera_abajo",
   "koncorde_live_green_marron_sign_1h": -1,
   "koncorde_live_green_volume_position_4h": "fuera_abajo",
@@ -4377,11 +4380,7 @@
   },
   "pending_bitman_1d": {
     "candle": "1796342399999",
-    "candidate": {
-      "signal": "COMPRAR",
-      "event_id": "d98645de2352097a631e18ef",
-      "detected_ms": 1796277722686
-    },
+    "candidate": null,
     "final_filter_count": 3
   },
   "pending_koncorde_1h": {
@@ -4402,5 +4401,14 @@
       "event_id": "d397d7f033bd13e8d4a845bb",
       "detected_ms": 1796277722838
     }
+  },
+  "pending_bitman_1w": {
+    "candle": "1796601599999",
+    "candidate": {
+      "signal": "VENDER",
+      "event_id": "aa03967f3c8eaee3bd5a21d4",
+      "detected_ms": 1796278636915
+    },
+    "final_filter_count": 3
   }
 }
