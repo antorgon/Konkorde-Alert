@@ -4361,7 +4361,9 @@
     "3fc690fcd4b5f46ad09d6a0c",
     "307dec67fde85e938a4b7182",
     "ffaa18023aabf5e2264ecfc4",
-    "dd7edbbca4d12195c441c3fb"
+    "dd7edbbca4d12195c441c3fb",
+    "32bdc797f992e6ee5e6fac58",
+    "43f8e51bef319a3294852d36"
   ],
   "ml_rsi_live_signal_1d": "gris",
   "ml_rsi_last_closed_candle_1d": "1793836799999",
@@ -4590,9 +4592,9 @@
       "telegram_sent_at_ms": 1794225659367
     }
   },
-  "last_cycle_ms": 1796471640913,
+  "last_cycle_ms": 1796471945732,
   "bitman_last_closed_1h": "1796468399999",
-  "bitman_live_signal_1h": "ESPERAR",
+  "bitman_live_signal_1h": "COMPRAR",
   "bitman_live_candle_1h": "1796471999999",
   "bitman_last_closed_4h": "1796457599999",
   "bitman_live_signal_4h": "VENDER",
@@ -4610,17 +4612,17 @@
   "koncorde_live_position_15m": "baja",
   "daily_summary_sent": "2026-12-05",
   "last_data_ok_15m": 1794389137831,
-  "last_data_ok_1h": 1796471640913,
-  "last_data_ok_4h": 1796471640913,
-  "last_data_ok_1d": 1796471640913,
-  "last_data_ok_1w": 1796471640913,
+  "last_data_ok_1h": 1796471945732,
+  "last_data_ok_4h": 1796471945732,
+  "last_data_ok_1d": 1796471945732,
+  "last_data_ok_1w": 1796471945732,
   "bitman_last_closed_1w": "1795996799999",
   "bitman_live_signal_1w": "VENDER",
   "bitman_live_candle_1w": "1796601599999",
   "koncorde_last_closed_1w": "1795996799999",
   "koncorde_live_position_1w": "baja",
   "koncorde_live_volume_position_1h": "fuera_abajo",
-  "koncorde_live_marron_sign_1h": -1,
+  "koncorde_live_marron_sign_1h": 1,
   "koncorde_live_volume_position_4h": "dentro",
   "koncorde_live_marron_sign_4h": -1,
   "koncorde_live_volume_position_1d": "dentro",
@@ -4641,6 +4643,15 @@
       "signal": "VENDER",
       "event_id": "f63ab5ee85183dd2d1e98119",
       "detected_ms": 1796282291321
+    },
+    "final_filter_count": 3
+  },
+  "pending_bitman_1h": {
+    "candle": "1796471999999",
+    "candidate": {
+      "signal": "COMPRAR",
+      "event_id": "32bdc797f992e6ee5e6fac58",
+      "detected_ms": 1796471948684
     },
     "final_filter_count": 3
   }
