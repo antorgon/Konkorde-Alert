@@ -11719,3 +11719,5 @@
 {"record_type":"signal","event_id":"959b24a4f9b2ad5b097f2485","symbol":"BTCUSDT","system":"bitman","interval":"1h","kind":"telegram_sent","signal":"COMPRAR:b23dd6df104ec882524532cb","status":"provisional","event_time_ms":1796467073346,"event_time_utc":"2026-12-05T10:37:53.346000+00:00","detected_time_ms":1796467073952,"sent_time_ms":1796467073952,"candle_time_ms":null,"price":44554.46,"telegram_sent":true,"indicators":{"source_event_id":"b23dd6df104ec882524532cb"}}
 {"record_type":"bot_cycle","event_time_ms":1796467376183}
 {"record_type":"bot_cycle","event_time_ms":1796467680445}
+{"record_type":"bot_cycle","event_time_ms":1796467984797}
+{"record_type":"signal","event_id":"48056af6ab2bc1d5b18a9a90","symbol":"BTCUSDT","system":"bitman","interval":"1h","kind":"signal_withdrawn","signal":"ESPERAR","status":"withdrawn","event_time_ms":1796467987477,"event_time_utc":"2026-12-05T10:53:07.477000+00:00","detected_time_ms":1796467987477,"sent_time_ms":1796467987477,"candle_time_ms":null,"price":43273.37,"telegram_sent":true,"indicators":{"source_event_id":"b23dd6df104ec882524532cb"}}
