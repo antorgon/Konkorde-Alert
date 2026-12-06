@@ -12110,3 +12110,6 @@
 {"record_type":"bot_cycle","event_time_ms":1796550125477}
 {"record_type":"bot_cycle","event_time_ms":1796550430128}
 {"record_type":"bot_cycle","event_time_ms":1796550734850}
+{"record_type":"bot_cycle","event_time_ms":1796551039632}
+{"record_type":"signal","event_id":"9a8033a2e39a7847dd5fa30b","symbol":"BTCUSDT","system":"bitman","interval":"4h","kind":"intrabar_transition","signal":"COMPRAR","status":"provisional","event_time_ms":1796551042415,"event_time_utc":"2026-12-06T09:57:22.415000+00:00","detected_time_ms":1796551042415,"sent_time_ms":null,"candle_time_ms":1796558399999,"price":44638.74,"telegram_sent":false,"indicators":{"AO":-9407.39488235295,"AO estado":"alcista","Koncorde":0.4675894657716264,"ADX":56.6632855299556,"BBWP":"95% (alta -- volatilidad ya elevada antes de la señal, posible entrada tardia)"}}
+{"record_type":"signal","event_id":"163550578cf95333df4f0677","symbol":"BTCUSDT","system":"bitman","interval":"4h","kind":"telegram_sent","signal":"COMPRAR:9a8033a2e39a7847dd5fa30b","status":"provisional","event_time_ms":1796551042415,"event_time_utc":"2026-12-06T09:57:22.415000+00:00","detected_time_ms":1796551042972,"sent_time_ms":1796551042972,"candle_time_ms":null,"price":44638.74,"telegram_sent":true,"indicators":{"source_event_id":"9a8033a2e39a7847dd5fa30b"}}
