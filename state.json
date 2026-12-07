@@ -4628,7 +4628,12 @@
     "8fc885582dc3f58af54636e8",
     "ac5f3856ef7f2901409a38d0",
     "9d875ef8ce062330945ab4ae",
-    "e782fd0f837cfd7d13dfec50"
+    "e782fd0f837cfd7d13dfec50",
+    "c1ce2a50990d527fc009365a",
+    "644fe198189a3885fb17048e",
+    "07ae153322f7122880929fe6",
+    "d7b03b2c27ad8373464056a6",
+    "18b05881cee13c02db32a3e6"
   ],
   "ml_rsi_live_signal_1d": "gris",
   "ml_rsi_last_closed_candle_1d": "1793836799999",
@@ -4857,9 +4862,9 @@
       "telegram_sent_at_ms": 1794225659367
     }
   },
-  "last_cycle_ms": 1796667415183,
+  "last_cycle_ms": 1796667719865,
   "bitman_last_closed_1h": "1796666399999",
-  "bitman_live_signal_1h": "ESPERAR",
+  "bitman_live_signal_1h": "COMPRAR",
   "bitman_live_candle_1h": "1796669999999",
   "bitman_last_closed_4h": "1796659199999",
   "bitman_live_signal_4h": "ESPERAR",
@@ -4877,16 +4882,16 @@
   "koncorde_live_position_15m": "baja",
   "daily_summary_sent": "2026-12-07",
   "last_data_ok_15m": 1794389137831,
-  "last_data_ok_1h": 1796667415183,
-  "last_data_ok_4h": 1796667415183,
-  "last_data_ok_1d": 1796667415183,
-  "last_data_ok_1w": 1796667415183,
+  "last_data_ok_1h": 1796667719865,
+  "last_data_ok_4h": 1796667719865,
+  "last_data_ok_1d": 1796667719865,
+  "last_data_ok_1w": 1796667719865,
   "bitman_last_closed_1w": "1796601599999",
   "bitman_live_signal_1w": "VENDER",
   "bitman_live_candle_1w": "1797206399999",
   "koncorde_last_closed_1w": "1796601599999",
   "koncorde_live_position_1w": "baja",
-  "koncorde_live_volume_position_1h": "fuera_arriba",
+  "koncorde_live_volume_position_1h": "dentro",
   "koncorde_live_marron_sign_1h": 1,
   "koncorde_live_volume_position_4h": "dentro",
   "koncorde_live_marron_sign_4h": 1,
@@ -4901,5 +4906,25 @@
   "koncorde_live_green_volume_position_1d": "fuera_abajo",
   "koncorde_live_green_marron_sign_1d": -1,
   "koncorde_live_green_volume_position_1w": "dentro",
-  "koncorde_live_green_marron_sign_1w": 1
+  "koncorde_live_green_marron_sign_1w": 1,
+  "pending_bitman_1h": {
+    "candle": "1796669999999",
+    "candidate": {
+      "signal": "COMPRAR",
+      "event_id": "c1ce2a50990d527fc009365a",
+      "detected_ms": 1796667723185
+    },
+    "final_filter_count": 3
+  },
+  "pending_koncorde_1h": {
+    "candle": "1796669999999",
+    "candidate": {
+      "signal": "dentro",
+      "event": "entrada",
+      "side": "desde arriba",
+      "direction": "baja",
+      "event_id": "d7b03b2c27ad8373464056a6",
+      "detected_ms": 1796667723186
+    }
+  }
 }
