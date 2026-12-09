@@ -4872,7 +4872,10 @@
     "baaa31606ad78eb70716b793",
     "c2c46610f2b760d9030bba12",
     "85da2ca20f03a1ef0e656feb",
-    "77f05fbe3665c25a756439c3"
+    "77f05fbe3665c25a756439c3",
+    "565444e1d8c8ab499b00fa1c",
+    "2a04164d4a92d43eefc6f5e9",
+    "d08f1d79c34e6a27d4b53dfc"
   ],
   "ml_rsi_live_signal_1d": "gris",
   "ml_rsi_last_closed_candle_1d": "1793836799999",
@@ -5101,7 +5104,7 @@
       "telegram_sent_at_ms": 1794225659367
     }
   },
-  "last_cycle_ms": 1796834336865,
+  "last_cycle_ms": 1796834642260,
   "bitman_last_closed_1h": "1796831999999",
   "bitman_live_signal_1h": "COMPRAR",
   "bitman_live_candle_1h": "1796835599999",
@@ -5121,10 +5124,10 @@
   "koncorde_live_position_15m": "baja",
   "daily_summary_sent": "2026-12-09",
   "last_data_ok_15m": 1794389137831,
-  "last_data_ok_1h": 1796834336865,
-  "last_data_ok_4h": 1796834336865,
-  "last_data_ok_1d": 1796834336865,
-  "last_data_ok_1w": 1796834336865,
+  "last_data_ok_1h": 1796834642260,
+  "last_data_ok_4h": 1796834642260,
+  "last_data_ok_1d": 1796834642260,
+  "last_data_ok_1w": 1796834642260,
   "bitman_last_closed_1w": "1796601599999",
   "bitman_live_signal_1w": "VENDER",
   "bitman_live_candle_1w": "1797206399999",
@@ -5142,7 +5145,7 @@
   "koncorde_live_green_marron_sign_1h": -1,
   "koncorde_live_green_volume_position_4h": "fuera_arriba",
   "koncorde_live_green_marron_sign_4h": -1,
-  "koncorde_live_green_volume_position_1d": "fuera_abajo",
+  "koncorde_live_green_volume_position_1d": "dentro",
   "koncorde_live_green_marron_sign_1d": -1,
   "koncorde_live_green_volume_position_1w": "fuera_abajo",
   "koncorde_live_green_marron_sign_1w": 1,
@@ -5155,6 +5158,17 @@
       "direction": "baja",
       "event_id": "85da2ca20f03a1ef0e656feb",
       "detected_ms": 1796833116871
+    }
+  },
+  "pending_koncorde_1d": {
+    "candle": "1796860799999",
+    "candidate": {
+      "signal": "dentro",
+      "event": "entrada",
+      "side": "desde abajo",
+      "direction": "alza",
+      "event_id": "2a04164d4a92d43eefc6f5e9",
+      "detected_ms": 1796834645422
     }
   }
 }
