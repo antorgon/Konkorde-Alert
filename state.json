@@ -4869,7 +4869,10 @@
     "b4e98408e13a4456f60f3d15",
     "81c7c8d0654eb853d2dbde68",
     "4521cd988ec996cb46938303",
-    "baaa31606ad78eb70716b793"
+    "baaa31606ad78eb70716b793",
+    "c2c46610f2b760d9030bba12",
+    "85da2ca20f03a1ef0e656feb",
+    "77f05fbe3665c25a756439c3"
   ],
   "ml_rsi_live_signal_1d": "gris",
   "ml_rsi_last_closed_candle_1d": "1793836799999",
@@ -5098,7 +5101,7 @@
       "telegram_sent_at_ms": 1794225659367
     }
   },
-  "last_cycle_ms": 1796832808357,
+  "last_cycle_ms": 1796833113902,
   "bitman_last_closed_1h": "1796831999999",
   "bitman_live_signal_1h": "COMPRAR",
   "bitman_live_candle_1h": "1796835599999",
@@ -5118,10 +5121,10 @@
   "koncorde_live_position_15m": "baja",
   "daily_summary_sent": "2026-12-09",
   "last_data_ok_15m": 1794389137831,
-  "last_data_ok_1h": 1796832808357,
-  "last_data_ok_4h": 1796832808357,
-  "last_data_ok_1d": 1796832808357,
-  "last_data_ok_1w": 1796832808357,
+  "last_data_ok_1h": 1796833113902,
+  "last_data_ok_4h": 1796833113902,
+  "last_data_ok_1d": 1796833113902,
+  "last_data_ok_1w": 1796833113902,
   "bitman_last_closed_1w": "1796601599999",
   "bitman_live_signal_1w": "VENDER",
   "bitman_live_candle_1w": "1797206399999",
@@ -5135,12 +5138,23 @@
   "koncorde_live_marron_sign_1d": 1,
   "koncorde_live_volume_position_1w": "fuera_arriba",
   "koncorde_live_marron_sign_1w": -1,
-  "koncorde_live_green_volume_position_1h": "fuera_abajo",
+  "koncorde_live_green_volume_position_1h": "fuera_arriba",
   "koncorde_live_green_marron_sign_1h": -1,
-  "koncorde_live_green_volume_position_4h": "fuera_abajo",
+  "koncorde_live_green_volume_position_4h": "fuera_arriba",
   "koncorde_live_green_marron_sign_4h": -1,
   "koncorde_live_green_volume_position_1d": "fuera_abajo",
   "koncorde_live_green_marron_sign_1d": -1,
-  "koncorde_live_green_volume_position_1w": "dentro",
-  "koncorde_live_green_marron_sign_1w": 1
+  "koncorde_live_green_volume_position_1w": "fuera_abajo",
+  "koncorde_live_green_marron_sign_1w": 1,
+  "pending_koncorde_1w": {
+    "candle": "1797206399999",
+    "candidate": {
+      "signal": "fuera_abajo",
+      "event": "salida",
+      "side": "por abajo",
+      "direction": "baja",
+      "event_id": "85da2ca20f03a1ef0e656feb",
+      "detected_ms": 1796833116871
+    }
+  }
 }
