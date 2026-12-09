@@ -38,7 +38,7 @@
   "koncorde_last_position_1d": "baja",
   "koncorde_last_candle_15m": "1794243599999",
   "koncorde_last_position_15m": "baja",
-  "ml_rsi_live_signal_1h": "verde",
+  "ml_rsi_live_signal_1h": "gris",
   "ml_rsi_last_closed_candle_1h": "1796842799999",
   "history_event_ids": [
     "54bffd50e882ed49327044b1",
@@ -4887,7 +4887,10 @@
     "1135bd33a0b792ff01d292c5",
     "768ca7498d51b28cd2ff8e40",
     "16acd0b2aa3ce95d22c31d74",
-    "434834f2de7e3563b269084f"
+    "434834f2de7e3563b269084f",
+    "e0abdc92a90bd97b88354899",
+    "3f63a393086dfec191aa7e4f",
+    "f6a76461e02f06f4273e98c1"
   ],
   "ml_rsi_live_signal_1d": "gris",
   "ml_rsi_last_closed_candle_1d": "1793836799999",
@@ -5116,9 +5119,9 @@
       "telegram_sent_at_ms": 1794225659367
     }
   },
-  "last_cycle_ms": 1796842928587,
+  "last_cycle_ms": 1796843234040,
   "bitman_last_closed_1h": "1796842799999",
-  "bitman_live_signal_1h": "COMPRAR",
+  "bitman_live_signal_1h": "ESPERAR",
   "bitman_live_candle_1h": "1796846399999",
   "bitman_last_closed_4h": "1796831999999",
   "bitman_live_signal_4h": "ESPERAR",
@@ -5136,10 +5139,10 @@
   "koncorde_live_position_15m": "baja",
   "daily_summary_sent": "2026-12-09",
   "last_data_ok_15m": 1794389137831,
-  "last_data_ok_1h": 1796842928587,
-  "last_data_ok_4h": 1796842928587,
-  "last_data_ok_1d": 1796842928587,
-  "last_data_ok_1w": 1796842928587,
+  "last_data_ok_1h": 1796843234040,
+  "last_data_ok_4h": 1796843234040,
+  "last_data_ok_1d": 1796843234040,
+  "last_data_ok_1w": 1796843234040,
   "bitman_last_closed_1w": "1796601599999",
   "bitman_live_signal_1w": "VENDER",
   "bitman_live_candle_1w": "1797206399999",
@@ -5157,7 +5160,7 @@
   "koncorde_live_green_marron_sign_1h": -1,
   "koncorde_live_green_volume_position_4h": "fuera_arriba",
   "koncorde_live_green_marron_sign_4h": -1,
-  "koncorde_live_green_volume_position_1d": "dentro",
+  "koncorde_live_green_volume_position_1d": "fuera_abajo",
   "koncorde_live_green_marron_sign_1d": -1,
   "koncorde_live_green_volume_position_1w": "fuera_abajo",
   "koncorde_live_green_marron_sign_1w": 1,
@@ -5180,7 +5183,8 @@
       "side": "desde abajo",
       "direction": "alza",
       "event_id": "2a04164d4a92d43eefc6f5e9",
-      "detected_ms": 1796834645422
+      "detected_ms": 1796834645422,
+      "invalidated": true
     }
   }
 }
