@@ -13209,3 +13209,5 @@
 {"record_type":"bot_cycle","event_time_ms":1796782658976}
 {"record_type":"bot_cycle","event_time_ms":1796782964207}
 {"record_type":"bot_cycle","event_time_ms":1796783269394}
+{"record_type":"bot_cycle","event_time_ms":1796783574506}
+{"record_type":"signal","event_id":"15908f3e4a850521f052e390","symbol":"BTCUSDT","system":"bitman","interval":"1h","kind":"signal_withdrawn","signal":"ESPERAR","status":"withdrawn","event_time_ms":1796783577959,"event_time_utc":"2026-12-09T02:32:57.959000+00:00","detected_time_ms":1796783577959,"sent_time_ms":1796783577959,"candle_time_ms":null,"price":47145.91,"telegram_sent":true,"indicators":{"source_event_id":"0eede0f82a276d4684896df7"}}
