@@ -411,14 +411,15 @@ def motivo_espera(row) -> str:
 
 
 # --------------------------- SISTEMA 3: ML RSI (BackQuant) ---------------------------
-# Replica fiel de "Machine Learning RSI [BackQuant]" (codigo Pine v5,
-# licencia MPL 2.0). RSI(27) sobre el precio MINIMO (no el cierre),
-# suavizado con SMA(4), con umbrales dinamicos de compra/venta ajustados
-# por k-means 1D (3 grupos, semilla en percentiles 25/50/75 de los ultimos
-# 3001 valores como máximo por la condición inclusiva de Pine).
+# Reproducción de la lógica de "Machine Learning RSI [BackQuant]" (Pine v5,
+# licencia MPL 2.0), con los parámetros elegidos para este bot:
+# RSI(27) sobre low, SMA(4), K-means 1D de 3 grupos y ventana inclusiva
+# de hasta 3001 valores RSI. Se corrigen las matrices temporales del Pine
+# que se inicializaban con 3 elementos NA antes de añadir las distancias/
+# centroides calculados. Los grupos vacíos conservan su centroide anterior.
 #
-# NOTA: el sistema se evalua solo sobre la ultima vela disponible para
-# reducir calculo en produccion; esto no equivale a un backtest historico.
+# La clasificación se calcula para la última vela cerrada y la vela viva,
+# cada una usando únicamente los datos disponibles hasta esa misma vela.
 ML_RSI_LENGTH = 27
 ML_RSI_SMOOTH_PERIOD = 4
 ML_RSI_MAX_DATA = 3000  # Pine: ventana inclusiva de hasta 3001 valores RSI.
@@ -431,49 +432,49 @@ ML_RSI_FETCH_LIMIT = ML_RSI_MAX_DATA + 1 + ML_RSI_LENGTH + ML_RSI_SMOOTH_PERIOD 
 
 def _kmeans_1d_3(values: np.ndarray, max_iter: int = ML_RSI_MAX_ITER) -> np.ndarray | None:
     """
-    K-means unidimensional de BackQuant, con 3 grupos.
+    K-means 1D de tres grupos, siguiendo la lógica prevista por BackQuant.
 
-    Adaptación de la lógica del Pine:
-    - centroides iniciales en los percentiles lineales 25, 50 y 75;
-    - asignación al centroide de menor distancia absoluta;
-    - los empates se asignan al primer centroide (como array.indexof);
-    - actualización mediante la media de cada grupo;
-    - parada cuando los centroides dejan de cambiar;
-    - el bucle Pine '0 to maxIter' es inclusivo: max_iter + 1 iteraciones.
+    - Semillas: percentiles lineales 25/50/75.
+    - Distancia absoluta y desempate a favor del primer centroide.
+    - Centroide nuevo: media de los miembros del grupo.
+    - Grupo vacío: conserva su centroide previo (protección frente a NaN).
+    - Comparación exacta de centroides y bucle inclusivo 0..max_iter.
 
-    Nota sobre el Pine compartido: array.new_float(3) crea tres ceros y los
-    posteriores array.push añaden elementos; leído literalmente, el código
-    deja ceros artificiales en distancias/centroides y puede colapsar el
-    clustering. Aquí se implementa el K-means funcional que corresponde a la
-    intención visible del indicador (percentiles, asignación, medias y parada),
-    no ese artefacto de inicialización. Si un grupo queda vacío, se conserva
-    su centroide anterior para evitar propagar NaN.
+    En el Pine recibido, `array.new_float(3)` seguido de `array.push()`
+    crea primero tres elementos NA y después añade los valores calculados.
+    Aquí se usan listas/arrays vacíos para que los índices 0, 1 y 2
+    correspondan realmente a los tres centroides/distancias.
     """
-    values = np.asarray(values, dtype=float)
+    values = np.asarray(values, dtype=np.float64)
     values = values[np.isfinite(values)]
     if values.size < 4:
         return None
 
-    # Pine: array.percentile_linear_interpolation(..., 25/50/75).
-    centroids = np.percentile(values, [25, 50, 75], method="linear")
+    centroids = np.percentile(values, [25.0, 50.0, 75.0], method="linear")
+    if centroids.size != 3 or not np.isfinite(centroids).all():
+        return None
 
     for _ in range(int(max_iter) + 1):
+        # np.argmin devuelve la primera posición en caso de empate,
+        # igual que array.indexof(array.min(...)) en Pine.
         distances = np.abs(values[:, None] - centroids[None, :])
         assignments = np.argmin(distances, axis=1)
 
         updated = centroids.copy()
-        for cluster in range(3):
-            members = values[assignments == cluster]
+        for cluster_idx in range(3):
+            members = values[assignments == cluster_idx]
             if members.size:
-                updated[cluster] = members.mean()
+                updated[cluster_idx] = float(np.mean(members))
 
-        # Igualdad exacta, equivalente a la comparación del Pine.
+        if not np.isfinite(updated).all():
+            return None
         if np.array_equal(updated, centroids):
             break
         centroids = updated
 
-    return centroids
-
+    # Los centroides permanecen ordenados al estar los grupos definidos
+    # por semillas ordenadas y asignación por distancia en una dimensión.
+    return np.sort(centroids)
 
 
 def compute_ml_rsi(df: pd.DataFrame, rsi_length: int = ML_RSI_LENGTH,
@@ -495,6 +496,7 @@ def compute_ml_rsi(df: pd.DataFrame, rsi_length: int = ML_RSI_LENGTH,
 
     df["ml_long_s"] = np.nan
     df["ml_short_s"] = np.nan
+    df["ml_mid_s"] = np.nan
     df["ml_señal"] = None
 
     rsi_arr = rsi.to_numpy(dtype=float)
@@ -521,7 +523,7 @@ def compute_ml_rsi(df: pd.DataFrame, rsi_length: int = ML_RSI_LENGTH,
         if centroids is None or len(centroids) != 3:
             continue
 
-        short_s, long_s = float(centroids[0]), float(centroids[2])
+        short_s, mid_s, long_s = map(float, centroids)
         if current_rsi > long_s:
             signal = "verde"
         elif current_rsi < short_s:
@@ -531,6 +533,7 @@ def compute_ml_rsi(df: pd.DataFrame, rsi_length: int = ML_RSI_LENGTH,
 
         df.iloc[target_idx, df.columns.get_loc("ml_long_s")] = long_s
         df.iloc[target_idx, df.columns.get_loc("ml_short_s")] = short_s
+        df.iloc[target_idx, df.columns.get_loc("ml_mid_s")] = mid_s
         df.iloc[target_idx, df.columns.get_loc("ml_señal")] = signal
 
     return df
@@ -739,7 +742,7 @@ def _track_outcomes(state: dict, current_price: float, now_ms: int):
 def _indicators_for_history(row):
     fields = ("close", "verde", "marron", "media", "tsa_bullish",
               "adx", "di_plus", "di_minus", "ao", "ao_estado",
-              "kon_val", "bbwp", "ml_rsi", "ml_long_s", "ml_short_s",
+              "kon_val", "bbwp", "ml_rsi", "ml_long_s", "ml_mid_s", "ml_short_s",
               "ml_señal")
     result = {}
     for key in fields:
@@ -1280,6 +1283,7 @@ def _process_ml_rsi(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFram
                 "RSI(27, mínimo, SMA4)": _safe_float(row.get("ml_rsi")),
                 "Umbral rojo": _safe_float(row.get("ml_short_s")),
                 "Umbral verde": _safe_float(row.get("ml_long_s")),
+                "Centroide medio": _safe_float(row.get("ml_mid_s")),
             }
             eid = _send_transition(
                 "ml_rsi", interval, "ML RSI", "INICIO",
@@ -1299,6 +1303,7 @@ def _process_ml_rsi(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFram
                 "RSI(27, mínimo, SMA4)": _safe_float(row.get("ml_rsi")),
                 "Umbral rojo": _safe_float(row.get("ml_short_s")),
                 "Umbral verde": _safe_float(row.get("ml_long_s")),
+                "Centroide medio": _safe_float(row.get("ml_mid_s")),
             }
             eid = _send_transition(
                 "ml_rsi", interval, "ML RSI", previous,
@@ -1322,21 +1327,34 @@ def _process_ml_rsi(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFram
         elif signal == "gris":
             pending = state.get(key, {}).get("candidate")
             eid = pending.get("event_id", "") if pending else ""
-            title = "SEÑAL PROVISIONAL RETIRADA" if pending else "CAMBIO DE ESTADO"
-            send_telegram(
-                f"<b>ML RSI {SYMBOL} {interval.upper()}</b>\\n"
-                f"<b>{title}</b> · {previous} → GRIS\\n"
-                f"RSI(27, mínimo, SMA4): {float(row['ml_rsi']):.1f} · "
-                f"Precio: <b>{float(row['close']):.2f}</b>"
-            )
+            indicators = {
+                "RSI(27, mínimo, SMA4)": _safe_float(row.get("ml_rsi")),
+                "Umbral rojo": _safe_float(row.get("ml_short_s")),
+                "Umbral verde": _safe_float(row.get("ml_long_s")),
+                "source_event_id": eid or None,
+                "previous_signal": previous,
+                "new_signal": "gris",
+            }
+
+            # Gris es un estado neutral, no una señal operativa.
+            # Solo se avisa si retira una candidatura verde/roja provisional.
             if pending:
+                send_telegram(
+                    f"<b>ML RSI {SYMBOL} {interval.upper()}</b>\\n"
+                    f"<b>SEÑAL PROVISIONAL RETIRADA</b> · {previous} → GRIS\\n"
+                    f"RSI(27, mínimo, SMA4): {float(row['ml_rsi']):.2f} · "
+                    f"Umbral rojo: {float(row['ml_short_s']):.2f} · "
+                    f"Umbral verde: {float(row['ml_long_s']):.2f} · "
+                    f"Precio: <b>{float(row['close']):.2f}</b>"
+                )
                 state[key]["candidate"] = None
+
             _record_event(
                 state, system="ml_rsi", interval=interval,
-                kind="signal_withdrawn" if pending else "state_transition",
+                kind="signal_withdrawn" if pending else "neutral_state_change",
                 signal="gris", price=float(row["close"]), event_time_ms=event_ms,
-                status="withdrawn" if pending else "state_change",
-                indicators={"source_event_id": eid or None}, telegram_sent=True,
+                status="withdrawn" if pending else "neutral",
+                indicators=indicators, telegram_sent=bool(pending),
             )
         state[live_key] = signal
 
