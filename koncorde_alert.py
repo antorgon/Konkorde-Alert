@@ -7,8 +7,9 @@ independiente H1, H4, D1 y 1W para BitMan/Koncorde y H1 para ML RSI.
 Los cambios detectados en la vela viva se notifican como provisionales y
 se resuelven al cierre. Los candidatos pendientes y los avisos enviados
 se conservan en state.json; signals_history.jsonl es un histórico append-only.
-Las alertas Koncorde se disparan exclusivamente por entrada/salida de la media
-amarilla en el área de volumen. TS y ADX/DI son datos informativos, no filtros.
+Las alertas Koncorde vigilan las entradas/salidas de la línea verde respecto
+al área de volumen delimitada por cero y la línea marrón. TS y ADX/DI son
+informativos, no filtros de esas alertas.
 
 Variables de entorno: TELEGRAM_TOKEN y TELEGRAM_CHAT_ID.
 """
@@ -27,7 +28,7 @@ import pandas as pd
 import numpy as np
 
 SYMBOL = "BTCUSDT"
-LOOKBACK = 400
+MARKET_LOOKBACK = 1000
 
 
 
@@ -48,7 +49,7 @@ _session = requests.Session()
 
 
 # --------------------------- DATOS DE MERCADO ---------------------------
-def get_klines(symbol=SYMBOL, interval="1h", limit=LOOKBACK) -> pd.DataFrame:
+def get_klines(symbol=SYMBOL, interval="1h", limit=MARKET_LOOKBACK) -> pd.DataFrame:
     if limit <= 1000:
         params = {"symbol": symbol, "interval": interval, "limit": limit}
         resp = _session.get(BINANCE_KLINES_URL, params=params, timeout=15)
@@ -201,22 +202,13 @@ def compute_koncorde(df: pd.DataFrame, m: int = 15, copy: bool = True) -> pd.Dat
 # Replica fiel del indicador "Trend Speed Analyzer (Zeiierman)" (codigo Pine
 # abierto, licencia CC BY-NC-SA 4.0), usado como confirmacion de tendencia:
 # verde/alcista cuando wma(close,2) > dyn_ema, rojo/bajista en caso contrario.
-TSA_MAX_LENGTH = 118       # 'Maximum Length' -- ajustado a la config real del indicador
-                           # en el grafico del usuario (no es el valor por defecto, que es 50)
+TSA_MAX_LENGTH = 118       # Maximum Length configurado en el bot
 TSA_ACCEL_MULT = 2.8       # 'Accelerator Multiplier' -- idem, valor por defecto es 5.0
 
 
-def _wma(series: pd.Series, length: int) -> pd.Series:
-    """Media movil ponderada linealmente, sin rolling().apply()."""
-    if length == 2:
-        return (series.shift(1) + 2.0 * series) / 3.0
-
-    weights = np.arange(1, length + 1, dtype=float)
-    weighted_sum = sum(
-        series.shift(length - 1 - i) * weight
-        for i, weight in enumerate(weights)
-    )
-    return weighted_sum / weights.sum()
+def _wma2(series: pd.Series) -> pd.Series:
+    """WMA(2) usada por Trend Speed: pesos 1 y 2."""
+    return (series.shift(1) + 2.0 * series) / 3.0
 
 
 def compute_trend_speed(df: pd.DataFrame, max_length: int = TSA_MAX_LENGTH,
@@ -250,7 +242,7 @@ def compute_trend_speed(df: pd.DataFrame, max_length: int = TSA_MAX_LENGTH,
         dyn_ema[i] = alpha[i] * close_arr[i] + (1 - alpha[i]) * dyn_ema[i - 1]
     df["dyn_ema"] = dyn_ema
 
-    df["tsa_bullish"] = _wma(close, 2) > df["dyn_ema"]
+    df["tsa_bullish"] = _wma2(close) > df["dyn_ema"]
     return df
 
 
@@ -258,8 +250,6 @@ def compute_trend_speed(df: pd.DataFrame, max_length: int = TSA_MAX_LENGTH,
 # DI Length 14 y ADX Smoothing 14; suavizado Wilder/RMA, sin EMA adicional.
 ADX_DI_LENGTH = 14
 ADX_SMOOTHING = 14
-ADX_EMA_SMOOTH = 0  # El Pine no aplica una EMA adicional al ADX.
-ADX_MEDIO = 20.0   # umbral minimo para considerar que hay tendencia
 
 
 def compute_adx(df: pd.DataFrame, di_length: int = ADX_DI_LENGTH,
@@ -431,8 +421,12 @@ def motivo_espera(row) -> str:
 # reducir calculo en produccion; esto no equivale a un backtest historico.
 ML_RSI_LENGTH = 27
 ML_RSI_SMOOTH_PERIOD = 4
-ML_RSI_MAX_DATA = 3000  # Pine: last_bar_index - bar_index <= maxData (hasta 3001 barras)
+ML_RSI_MAX_DATA = 3000  # Pine: ventana inclusiva de hasta 3001 valores RSI.
 ML_RSI_MAX_ITER = 1000
+# Velas extra para inicializar RSI(27) y SMA(4) antes de la ventana de clustering.
+ML_RSI_FETCH_LIMIT = ML_RSI_MAX_DATA + 1 + ML_RSI_LENGTH + ML_RSI_SMOOTH_PERIOD - 1
+# perfAlpha (10 en la configuración del gráfico) no interviene en el Pine
+# compartido: está declarado como input, pero no se consume en el algoritmo.
 
 
 def _kmeans_1d_3(values: np.ndarray, max_iter: int = ML_RSI_MAX_ITER) -> np.ndarray | None:
@@ -587,20 +581,14 @@ def send_telegram(message: str):
     r.raise_for_status()
 
 
-# --------------------------- MAIN (revisa varias temporalidades) ---------------------------
-
-# En Koncorde el evento depende exclusivamente de la media amarilla y el área
-# de volumen. TS y ADX/DI se muestran como contexto, nunca como filtros.
-
+# --------------------------- PROCESAMIENTO MULTITEMPORALIDAD ---------------------------
 
 # ============================================================================
 # NUEVA ARQUITECTURA INDEPENDIENTE (BitMan / Koncorde / ML RSI)
 # ============================================================================
-# Se conservan las funciones de cálculo existentes. Esta sección sustituye
-# el main anterior y separa temporalidades, cierres de vela e histórico.
+# Separa temporalidades, cierres de vela e histórico.
 STATE_FILE = "state.json"
 HISTORY_FILE = "signals_history.jsonl"
-LOOKBACK = 1000
 
 BITMAN_INTERVALS = ("1h", "4h", "1d", "1w")
 KONCORDE_INTERVALS = ("1h", "4h", "1d", "1w")
@@ -748,7 +736,7 @@ def _track_outcomes(state: dict, current_price: float, now_ms: int):
 
 
 
-def _indicators_for_history(row, include_koncorde=True):
+def _indicators_for_history(row):
     fields = ("close", "verde", "marron", "media", "tsa_bullish",
               "adx", "di_plus", "di_minus", "ao", "ao_estado",
               "kon_val", "bbwp", "ml_rsi", "ml_long_s", "ml_short_s",
@@ -854,7 +842,7 @@ def _resolve_pending(system: str, interval: str, row, state: dict,
     if candidate:
         if candidate.get("invalidated") or (valid and final_signal != candidate.get("signal")):
             outcome = "INVALIDADA"
-            detail = ("El evento provisional se revirtió antes del cierre o la línea amarilla "
+            detail = ("El evento provisional se revirtió antes del cierre o la línea verde "
                       "no terminó en la posición esperada." if system == "koncorde" else
                       "La señal provisional dejó de cumplirse antes del cierre.")
         elif not valid:
@@ -863,7 +851,7 @@ def _resolve_pending(system: str, interval: str, row, state: dict,
                       "no es posible determinar si se mantuvo al cierre.")
         else:
             outcome = "CONFIRMADA"
-            detail = ("La línea amarilla mantuvo la posición del evento respecto al área de volumen al cierre."
+            detail = ("La línea verde mantuvo la posición del evento respecto al área de volumen al cierre."
                       if system == "koncorde" else
                       "La señal se mantuvo al cierre." if system == "bitman" else
                       "El estado se mantuvo al cierre.")
@@ -1033,15 +1021,16 @@ def _process_bitman(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFram
 
 def _process_koncorde(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFrame,
                       state: dict):
-    """Detecta entradas/salidas de la línea amarilla (media) en el área entre cero y marrón."""
+    """Detecta entradas/salidas de la línea verde respecto al área entre cero y marrón."""
     if len(df_live) < 3:
         return
 
     row = df_live.iloc[-1]
     candle = _candle_id(row)
     key = f"pending_koncorde_{interval}"
-    # Claves de posición de la línea amarilla; coinciden con el estado persistente existente.
-    pos_key = f"koncorde_live_volume_position_{interval}"
+    # Estado separado del seguimiento anterior de la media amarilla.
+    # Así no se compara una posición amarilla antigua con la nueva línea verde.
+    pos_key = f"koncorde_live_green_volume_position_{interval}"
     sign_key = f"koncorde_live_marron_sign_{interval}"
 
     current_position = _koncorde_estado_volumen(row)
@@ -1071,8 +1060,8 @@ def _process_koncorde(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFr
                 status="closed",
                 indicators={
                     **_indicators_for_history(closed_row),
-                    "media_volume_position": _koncorde_posicion_volumen(closed_row),
-                    "media_inside_volume_area": closed_position == "dentro",
+                    "green_line_volume_position": _koncorde_posicion_volumen(closed_row),
+                    "green_line_inside_volume_area": closed_position == "dentro",
                 },
                 telegram_sent=False,
             )
@@ -1084,14 +1073,17 @@ def _process_koncorde(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFr
     if previous_position is None:
         state[pos_key] = current_position
         state[sign_key] = current_sign
+        # El pending anterior, si existe, pertenecía al seguimiento de la
+        # media amarilla: no debe resolverse como si fuera una señal verde.
+        state.pop(key, None)
         print(
-            f"[KONCORDE {interval}] Línea base de línea amarilla: "
+            f"[KONCORDE {interval}] Línea base de línea verde: "
             f"{current_position}; sin aviso inicial."
         )
         return
 
     # Si marrón atraviesa cero, la montaña invierte de lado. Se actualiza la
-    # referencia sin atribuir a la línea amarilla un evento artificial.
+    # referencia sin atribuir a la línea verde un evento artificial.
     if previous_sign is not None and current_sign != previous_sign:
         state[pos_key] = current_position
         state[sign_key] = current_sign
@@ -1171,7 +1163,7 @@ def _process_koncorde(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFr
             **_indicators_for_history(row),
             "event": event_type,
             "side": side,
-            "media_volume_position": _koncorde_posicion_volumen(row),
+            "green_line_volume_position": _koncorde_posicion_volumen(row),
             "informative": {"ts": ts_text, "adx": adx_value,
                             "di_plus": di_plus, "di_minus": di_minus},
         },
@@ -1205,7 +1197,7 @@ def _process_koncorde(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFr
 
 
 def _process_ml_rsi(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFrame,
-                    state: dict, is_provisional: bool = True):
+                    state: dict):
     if df_live.empty or len(df_live) < 5:
         return
 
@@ -1441,32 +1433,27 @@ def _bitman_resumen(interval: str, item: dict, state: dict) -> str:
 
 
 
-def _koncorde_posicion_volumen(row) -> str:
-    """Posición de la línea amarilla (media) respecto al área entre cero y marrón."""
-    media = float(row["media"])
-    marron = float(row["marron"])
-    if not np.isfinite(media) or not np.isfinite(marron):
-        raise ValueError("Línea amarilla (media) o marrón no finitas en Koncorde")
-    limite_inferior = min(0.0, marron)
-    limite_superior = max(0.0, marron)
-    if media > limite_superior:
-        return "fuera por arriba"
-    if media < limite_inferior:
-        return "fuera por abajo"
-    return "dentro del área de volumen"
-
-
 def _koncorde_estado_volumen(row) -> str:
-    """Clasifica la línea amarilla (media) respecto al área entre cero y marrón."""
-    media = float(row["media"])
-    marron = float(row["marron"])
-    if not np.isfinite(media) or not np.isfinite(marron):
-        raise ValueError("Línea amarilla (media) o marrón no finitas en Koncorde")
-    inferior = min(0.0, marron)
-    superior = max(0.0, marron)
-    if inferior <= media <= superior:
+    """Clasifica la línea verde dentro/fuera del área entre cero y marrón."""
+    verde = _safe_float(row.get("verde"))
+    marron = _safe_float(row.get("marron"))
+    if verde is None or marron is None:
+        raise ValueError("Línea verde o marrón no finitas en Koncorde")
+
+    lower, upper = sorted((0.0, marron))
+    if lower <= verde <= upper:
         return "dentro"
-    return "fuera_arriba" if media > superior else "fuera_abajo"
+    return "fuera_arriba" if verde > upper else "fuera_abajo"
+
+
+def _koncorde_posicion_volumen(row) -> str:
+    """Devuelve la posición legible de la línea verde respecto a la montaña."""
+    state = _koncorde_estado_volumen(row)
+    return {
+        "dentro": "dentro del área de volumen",
+        "fuera_arriba": "fuera por arriba",
+        "fuera_abajo": "fuera por abajo",
+    }[state]
 
 
 def _koncorde_signo_marron(value) -> int:
@@ -1476,16 +1463,16 @@ def _koncorde_signo_marron(value) -> int:
 
 def _koncorde_audit_indicators(row) -> dict:
     """Datos auditables del evento; no intervienen en filtros ni decisiones."""
-    media = float(row["media"])
+    media = _safe_float(row.get("media"))
     marron = float(row["marron"])
-    verde = _safe_float(row.get("verde"))
+    verde = float(row["verde"])
     position = _koncorde_posicion_volumen(row)
     return {
         "media": media,
         "marron": marron,
         "verde": verde,
-        "media_volume_position": position,
-        "media_inside_volume_area": position == "dentro del área de volumen",
+        "green_line_volume_position": position,
+        "green_line_inside_volume_area": position == "dentro del área de volumen",
         "volume_area_lower": min(0.0, marron),
         "volume_area_upper": max(0.0, marron),
     }
@@ -1577,7 +1564,7 @@ def main():
 
     for interval in required:
         try:
-            fetch_limit = ML_RSI_MAX_DATA if interval in ML_RSI_INTERVALS else LOOKBACK
+            fetch_limit = ML_RSI_FETCH_LIMIT if interval in ML_RSI_INTERVALS else MARKET_LOOKBACK
             raw = get_klines(interval=interval, limit=fetch_limit)
             closed_raw, live_raw = split_closed_live(raw, interval)
             if len(closed_raw) < 100:
@@ -1588,7 +1575,7 @@ def main():
             df_all = compute_trend_speed(df_all)
             df_all = compute_adx(df_all)
             df_all = compute_veredicto(df_all)
-            required_values = ["close", "verde", "media", "tsa_bullish", "adx",
+            required_values = ["close", "verde", "marron", "media", "tsa_bullish", "adx",
                                "di_plus", "di_minus", "ao", "kon_val", "bbwp", "veredicto"]
             last_values = df_all.iloc[-1]
             invalid = [name for name in required_values
@@ -1607,8 +1594,7 @@ def main():
                 df_ml_closed = df_ml_all.iloc[:n_closed].copy().reset_index(drop=True)
                 df_ml_live = df_ml_all.copy().reset_index(drop=True)
             market[interval] = {"closed": df_closed, "live": df_live,
-                                "ml_closed": df_ml_closed, "ml_live": df_ml_live,
-                                "has_live": not live_raw.empty}
+                                "ml_closed": df_ml_closed, "ml_live": df_ml_live}
             state[f"last_data_ok_{interval}"] = now_ms
             _clear_data_error(state, interval)
             if interval == "1h":
@@ -1639,8 +1625,7 @@ def main():
         if interval in market:
             try:
                 _process_ml_rsi(interval, market[interval]["ml_live"],
-                                market[interval]["ml_closed"], state,
-                                is_provisional=market[interval]["has_live"])
+                                market[interval]["ml_closed"], state)
             except Exception as exc:
                 print(f"[ML RSI {interval}] [ERROR] {exc}")
                 _append_history({"record_type": "processing_error", "system": "ml_rsi",
