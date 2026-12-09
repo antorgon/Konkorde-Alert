@@ -306,22 +306,30 @@ def compute_adx(df: pd.DataFrame, di_length: int = ADX_DI_LENGTH,
 
 
 def compute_ao(df: pd.DataFrame, copy: bool = True) -> pd.DataFrame:
-    """AO del Pine y su escalado de 50 barras; color según diff del escalado."""
+    """Awesome Oscillator: cuatro estados según signo y dirección del AO original."""
     if copy:
         df = df.copy()
     hl2 = (df["high"] + df["low"]) / 2.0
     ao = hl2.rolling(5, min_periods=5).mean() - hl2.rolling(34, min_periods=34).mean()
+    diff = ao.diff()
+
+    conditions = [
+        (ao >= 0) & (diff > 0),
+        (ao >= 0) & (diff < 0),
+        (ao < 0) & (diff < 0),
+        (ao < 0) & (diff > 0),
+    ]
+    states = ["alcista", "retroceso_alcista", "bajista", "retroceso_bajista"]
+    df["ao"] = ao
+    # Se conserva ao_scaled solo como dato auxiliar/compatibilidad; no determina estados.
     ao_max = ao.rolling(50, min_periods=50).max()
     ao_min = ao.rolling(50, min_periods=50).min()
     ao_range = ao_max - ao_min
-    ao_scaled = (ao / ao_range.replace(0, np.nan)) * 100.0
-    ao_scaled = ao_scaled.where(ao_range != 0, 0.0)
-    diff = ao_scaled - ao_scaled.shift(1)
-    df["ao"] = ao
-    df["ao_scaled"] = ao_scaled
+    df["ao_scaled"] = (ao / ao_range.replace(0, np.nan)) * 100.0
+    df["ao_scaled"] = df["ao_scaled"].where(ao_range != 0, 0.0)
     df["ao_diff"] = diff
-    df["ao_estado"] = np.where(diff > 0, "alcista", "bajista")
-    df.loc[diff.isna(), "ao_estado"] = None
+    df["ao_estado"] = np.select(conditions, states, default=None)
+    df.loc[ao.isna() | diff.isna() | (diff == 0), "ao_estado"] = None
     return df
 
 
@@ -387,6 +395,7 @@ def compute_veredicto(df: pd.DataFrame, copy: bool = True) -> pd.DataFrame:
     ko_bull = df["kon_val"] > 0
     ko_bear = df["kon_val"] < 0
 
+    # Solo la continuación de AO confirma entrada; los dos retrocesos esperan.
     es_compra = (df["ao_estado"] == "alcista") & adx_subiendo & ko_bull
     es_venta = (df["ao_estado"] == "bajista") & adx_subiendo & ko_bear
     df["veredicto"] = np.select([es_compra, es_venta], ["COMPRAR", "VENDER"], default="ESPERAR")
@@ -399,8 +408,10 @@ def motivo_espera(row) -> str:
     adx_subiendo = row.get("_adx_subiendo", False)
     if not adx_subiendo:
         return "Sin impulso: el ADX no esta subiendo"
-    if row["ao_estado"] in ("retroceso_alcista", "retroceso_bajista"):
-        return "En retroceso: esperando reanudacion de la tendencia"
+    if row["ao_estado"] == "retroceso_alcista":
+        return "Retroceso alcista: AO sigue sobre cero pero pierde impulso; esperar reanudacion"
+    if row["ao_estado"] == "retroceso_bajista":
+        return "Retroceso bajista: AO sigue bajo cero pero recupera impulso; esperar reanudacion"
     if row["ao_estado"] == "alcista" and not row["kon_val"] > 0:
         return "AO alcista pero Koncorde aun no confirma"
     if row["ao_estado"] == "bajista" and not row["kon_val"] < 0:
@@ -414,13 +425,13 @@ def motivo_espera(row) -> str:
 # licencia MPL 2.0). RSI(27) sobre el precio MINIMO (no el cierre),
 # suavizado con SMA(4), con umbrales dinamicos de compra/venta ajustados
 # por k-means 1D (3 grupos, semilla en percentiles 25/50/75 de los ultimos
-# 3000 valores de RSI).
+# 3001 valores como máximo por la condición inclusiva de Pine).
 #
 # NOTA: el sistema se evalua solo sobre la ultima vela disponible para
 # reducir calculo en produccion; esto no equivale a un backtest historico.
 ML_RSI_LENGTH = 27
 ML_RSI_SMOOTH_PERIOD = 4
-ML_RSI_MAX_DATA = 3000
+ML_RSI_MAX_DATA = 3000  # Pine: last_bar_index - bar_index <= maxData (hasta 3001 barras)
 ML_RSI_MAX_ITER = 1000
 
 
@@ -436,11 +447,13 @@ def _kmeans_1d_3(values: np.ndarray, max_iter: int = ML_RSI_MAX_ITER) -> np.ndar
     - parada cuando los centroides dejan de cambiar;
     - el bucle Pine '0 to maxIter' es inclusivo: max_iter + 1 iteraciones.
 
-    Corrección necesaria del Pine pegado: sus arrays de distancias y de
-    nuevos centroides se crean con 3 elementos cero y después reciben otros
-    3 valores. Eso introduce ceros artificiales y rompe el agrupamiento.
-    Aquí se crean únicamente los valores calculados. Si un grupo queda vacío,
-    se conserva su centroide anterior para evitar propagar NaN.
+    Nota sobre el Pine compartido: array.new_float(3) crea tres ceros y los
+    posteriores array.push añaden elementos; leído literalmente, el código
+    deja ceros artificiales en distancias/centroides y puede colapsar el
+    clustering. Aquí se implementa el K-means funcional que corresponde a la
+    intención visible del indicador (percentiles, asignación, medias y parada),
+    no ese artefacto de inicialización. Si un grupo queda vacío, se conserva
+    su centroide anterior para evitar propagar NaN.
     """
     values = np.asarray(values, dtype=float)
     values = values[np.isfinite(values)]
@@ -496,13 +509,15 @@ def compute_ml_rsi(df: pd.DataFrame, rsi_length: int = ML_RSI_LENGTH,
 
     # Clasificar como máximo las dos últimas filas: cierre más reciente y
     # vela viva. Cada clasificación usa exclusivamente datos hasta esa fila.
+    # La ventana replica la condición Pine last_bar_index - bar_index <= maxData,
+    # que incluye maxData + 1 muestras (3001 si maxData=3000).
     first_target = max(0, len(rsi_arr) - 2)
     for target_idx in range(first_target, len(rsi_arr)):
         current_rsi = rsi_arr[target_idx]
         if not np.isfinite(current_rsi):
             continue
 
-        window_start = max(0, target_idx + 1 - max_data)
+        window_start = max(0, target_idx - max_data)  # Pine incluye maxData + 1 barras
         window = rsi_arr[window_start:target_idx + 1]
         window = window[np.isfinite(window)]
         if len(window) < 4:
@@ -1407,13 +1422,11 @@ def _bitman_resumen(interval: str, item: dict, state: dict) -> str:
         kon_state = "valor Koncorde neutro"
 
     if signal == "COMPRAR":
-        reason, icon = "condiciones alineadas", "🟢"
+        reason, icon = "AO alcista + ADX subiendo + Koncorde positivo", "🟢"
     elif signal == "VENDER":
-        reason, icon = "condiciones alineadas", "🔴"
+        reason, icon = "AO bajista + ADX subiendo + Koncorde negativo", "🔴"
     else:
         reason, icon = motivo_espera({**dict(row), "_adx_subiendo": adx_rising}), "⚪"
-        if not adx_rising:
-            reason = "Sin impulso"
 
     pending = state.get(f"pending_bitman_{interval}", {}).get("candidate")
     if pending:
