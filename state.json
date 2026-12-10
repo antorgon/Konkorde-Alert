@@ -4917,7 +4917,10 @@
     "a73f19ac4d0c6db48b6cfe8f",
     "06a24102beb48fd621060fa8",
     "d56c37d2d5bd683b60443618",
-    "24950a193849a04a84752e2f"
+    "24950a193849a04a84752e2f",
+    "5b242b979ce328edcde8f0c0",
+    "dbab629094726c571ba5d86b",
+    "75bf137260813d963d6221bb"
   ],
   "ml_rsi_live_signal_1d": "gris",
   "ml_rsi_last_closed_candle_1d": "1793836799999",
@@ -5146,7 +5149,7 @@
       "telegram_sent_at_ms": 1794225659367
     }
   },
-  "last_cycle_ms": 1796862491416,
+  "last_cycle_ms": 1796862796145,
   "bitman_last_closed_1h": "1796860799999",
   "bitman_live_signal_1h": "ESPERAR",
   "bitman_live_candle_1h": "1796864399999",
@@ -5166,10 +5169,10 @@
   "koncorde_live_position_15m": "baja",
   "daily_summary_sent": "2026-12-09",
   "last_data_ok_15m": 1794389137831,
-  "last_data_ok_1h": 1796862491416,
-  "last_data_ok_4h": 1796862491416,
-  "last_data_ok_1d": 1796862491416,
-  "last_data_ok_1w": 1796862491416,
+  "last_data_ok_1h": 1796862796145,
+  "last_data_ok_4h": 1796862796145,
+  "last_data_ok_1d": 1796862796145,
+  "last_data_ok_1w": 1796862796145,
   "bitman_last_closed_1w": "1796601599999",
   "bitman_live_signal_1w": "VENDER",
   "bitman_live_candle_1w": "1797206399999",
@@ -5183,7 +5186,7 @@
   "koncorde_live_marron_sign_1d": 1,
   "koncorde_live_volume_position_1w": "fuera_arriba",
   "koncorde_live_marron_sign_1w": -1,
-  "koncorde_live_green_volume_position_1h": "fuera_arriba",
+  "koncorde_live_green_volume_position_1h": "dentro",
   "koncorde_live_green_marron_sign_1h": -1,
   "koncorde_live_green_volume_position_4h": "fuera_arriba",
   "koncorde_live_green_marron_sign_4h": -1,
@@ -5200,6 +5203,17 @@
       "direction": "baja",
       "event_id": "85da2ca20f03a1ef0e656feb",
       "detected_ms": 1796833116871
+    }
+  },
+  "pending_koncorde_1h": {
+    "candle": "1796864399999",
+    "candidate": {
+      "signal": "dentro",
+      "event": "entrada",
+      "side": "desde arriba",
+      "direction": "baja",
+      "event_id": "dbab629094726c571ba5d86b",
+      "detected_ms": 1796862799297
     }
   }
 }
