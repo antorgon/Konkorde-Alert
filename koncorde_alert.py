@@ -503,11 +503,11 @@ def compute_ml_rsi(df: pd.DataFrame, rsi_length: int = ML_RSI_LENGTH,
     if len(rsi_arr) == 0:
         return df
 
-    # Clasificar como máximo las dos últimas filas: cierre más reciente y
-    # vela viva. Cada clasificación usa exclusivamente datos hasta esa fila.
+    # Clasificar como máximo las tres últimas filas: dos cierres recientes
+    # y la vela viva. Cada clasificación usa exclusivamente datos hasta esa fila.
     # La ventana replica la condición Pine last_bar_index - bar_index <= maxData,
     # que incluye maxData + 1 muestras (3001 si maxData=3000).
-    first_target = max(0, len(rsi_arr) - 2)
+    first_target = max(0, len(rsi_arr) - 3)
     for target_idx in range(first_target, len(rsi_arr)):
         current_rsi = rsi_arr[target_idx]
         if not np.isfinite(current_rsi):
@@ -1024,7 +1024,7 @@ def _process_bitman(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFram
 
 def _process_koncorde(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFrame,
                       state: dict):
-    """Detecta entradas/salidas de la línea verde respecto al área entre cero y marrón."""
+    """Detecta entradas/salidas de la media móvil verde en la montaña amarilla."""
     if len(df_live) < 3:
         return
 
@@ -1033,7 +1033,7 @@ def _process_koncorde(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFr
     key = f"pending_koncorde_{interval}"
     # Estado separado del seguimiento anterior de la media amarilla.
     # Así no se compara una posición amarilla antigua con la nueva línea verde.
-    pos_key = f"koncorde_live_green_volume_position_{interval}"
+    pos_key = f"koncorde_live_media_volume_position_{interval}"
     sign_key = f"koncorde_live_marron_sign_{interval}"
 
     current_position = _koncorde_estado_volumen(row)
@@ -1063,8 +1063,8 @@ def _process_koncorde(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFr
                 status="closed",
                 indicators={
                     **_indicators_for_history(closed_row),
-                    "green_line_volume_position": _koncorde_posicion_volumen(closed_row),
-                    "green_line_inside_volume_area": closed_position == "dentro",
+                    "green_media_volume_position": _koncorde_posicion_volumen(closed_row),
+                    "green_media_inside_yellow_mountain": closed_position == "dentro",
                 },
                 telegram_sent=False,
             )
@@ -1080,21 +1080,16 @@ def _process_koncorde(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFr
         # media amarilla: no debe resolverse como si fuera una señal verde.
         state.pop(key, None)
         print(
-            f"[KONCORDE {interval}] Línea base de línea verde: "
+            f"[KONCORDE {interval}] Línea base de media móvil verde: "
             f"{current_position}; sin aviso inicial."
         )
         return
 
-    # Si marrón atraviesa cero, la montaña invierte de lado. Se actualiza la
-    # referencia sin atribuir a la línea verde un evento artificial.
-    if previous_sign is not None and current_sign != previous_sign:
-        state[pos_key] = current_position
-        state[sign_key] = current_sign
-        print(
-            f"[KONCORDE {interval}] Cambio de signo de marrón; "
-            "se actualiza la referencia sin generar evento."
-        )
-        return
+    # El cambio de signo de marrón NO debe cancelar la evaluación.
+    # La zona amarilla siempre se define entre cero y marrón; si al moverse
+    # marrón cambia la posición relativa de verde (fuera -> dentro o dentro
+    # -> fuera), también debe evaluarse como transición real de zona.
+    # Se conserva current_sign en el estado únicamente para diagnóstico.
 
     # Una vela solo puede generar una candidatura de evento. La posición viva
     # puede oscilar alrededor del límite (especialmente si marrón se mueve) en
@@ -1119,7 +1114,7 @@ def _process_koncorde(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFr
                     "previous_event_id": pending_candidate.get("event_id"),
                     "candidate_position": pending_candidate.get("signal"),
                     "current_position": current_position,
-                    "reason": "La posición intravela volvió al estado contrario antes del cierre.",
+                    "reason": "La media móvil verde volvió a salir de la montaña amarilla antes del cierre.",
                 },
                 telegram_sent=False,
             )
@@ -1166,7 +1161,7 @@ def _process_koncorde(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFr
             **_indicators_for_history(row),
             "event": event_type,
             "side": side,
-            "green_line_volume_position": _koncorde_posicion_volumen(row),
+            "green_media_volume_position": _koncorde_posicion_volumen(row),
             "informative": {"ts": ts_text, "adx": adx_value,
                             "di_plus": di_plus, "di_minus": di_minus},
         },
@@ -1248,6 +1243,40 @@ def _process_ml_rsi(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFram
         closed_candle = _candle_id(closed_row)
         if state.get(closed_key) != closed_candle:
             state[closed_key] = closed_candle
+            closed_state_key = f"ml_rsi_last_closed_signal_{interval}"
+            previous_closed_signal = state.get(closed_state_key)
+            pending_item = state.get(key) or {}
+            pending_for_this_close = bool(
+                pending_item.get("candidate")
+                and pending_item.get("candle") == closed_candle
+            )
+
+            prior_signal = previous_closed_signal
+            if prior_signal is None and len(df_closed) >= 2:
+                prior_value = df_closed.iloc[-2].get("ml_señal")
+                if prior_value in ("verde", "rojo", "gris"):
+                    prior_signal = str(prior_value)
+
+            if (prior_signal in ("verde", "rojo")
+                    and closed_signal == "gris"
+                    and not pending_for_this_close):
+                send_telegram(
+                    f"<b>ML RSI {SYMBOL} {interval.upper()}</b>\\n"
+                    f"<b>CAMBIO DE ESTADO A GRIS</b> · "
+                    f"{prior_signal.upper()} → GRIS\\n"
+                    f"RSI(27, mínimo, SMA4): "
+                    f"{float(closed_row['ml_rsi']):.2f} · "
+                    f"Umbral rojo: {float(closed_row['ml_short_s']):.2f} · "
+                    f"Umbral verde: {float(closed_row['ml_long_s']):.2f} · "
+                    f"Precio de cierre: <b>{float(closed_row['close']):.2f}</b>"
+                )
+                closed_alert_sent = True
+            else:
+                closed_alert_sent = False
+
+            if closed_signal in ("verde", "rojo", "gris"):
+                state[closed_state_key] = closed_signal
+
             _record_event(
                 state, system="ml_rsi", interval=interval,
                 kind="closed_bar_classification",
@@ -1256,7 +1285,7 @@ def _process_ml_rsi(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFram
                 event_time_ms=int(pd.Timestamp(closed_row["close_time"]).timestamp()*1000),
                 status="closed" if closed_signal else "classification_unavailable",
                 indicators=_indicators_for_history(closed_row),
-                telegram_sent=False,
+                telegram_sent=closed_alert_sent,
             )
             print(
                 f"[ML RSI {interval}] Vela cerrada {_iso_utc(int(pd.Timestamp(closed_row['close_time']).timestamp()*1000))}: "
@@ -1336,17 +1365,22 @@ def _process_ml_rsi(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFram
                 "new_signal": "gris",
             }
 
-            # Gris es un estado neutral, no una señal operativa.
-            # Solo se avisa si retira una candidatura verde/roja provisional.
+            # El cambio a gris también es un cambio de estado que el usuario
+            # debe recibir, aunque no exista una candidatura provisional activa.
+            # Si había candidatura, se retira; en cualquier caso se notifica.
+            message_type = (
+                "SEÑAL PROVISIONAL RETIRADA" if pending
+                else "CAMBIO DE ESTADO"
+            )
+            send_telegram(
+                f"<b>ML RSI {SYMBOL} {interval.upper()}</b>\\n"
+                f"<b>{message_type}</b> · {previous} → GRIS\\n"
+                f"RSI(27, mínimo, SMA4): {float(row['ml_rsi']):.2f} · "
+                f"Umbral rojo: {float(row['ml_short_s']):.2f} · "
+                f"Umbral verde: {float(row['ml_long_s']):.2f} · "
+                f"Precio: <b>{float(row['close']):.2f}</b>"
+            )
             if pending:
-                send_telegram(
-                    f"<b>ML RSI {SYMBOL} {interval.upper()}</b>\\n"
-                    f"<b>SEÑAL PROVISIONAL RETIRADA</b> · {previous} → GRIS\\n"
-                    f"RSI(27, mínimo, SMA4): {float(row['ml_rsi']):.2f} · "
-                    f"Umbral rojo: {float(row['ml_short_s']):.2f} · "
-                    f"Umbral verde: {float(row['ml_long_s']):.2f} · "
-                    f"Precio: <b>{float(row['close']):.2f}</b>"
-                )
                 state[key]["candidate"] = None
 
             _record_event(
@@ -1354,7 +1388,7 @@ def _process_ml_rsi(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFram
                 kind="signal_withdrawn" if pending else "neutral_state_change",
                 signal="gris", price=float(row["close"]), event_time_ms=event_ms,
                 status="withdrawn" if pending else "neutral",
-                indicators=indicators, telegram_sent=bool(pending),
+                indicators=indicators, telegram_sent=True,
             )
         state[live_key] = signal
 
@@ -1452,20 +1486,26 @@ def _bitman_resumen(interval: str, item: dict, state: dict) -> str:
 
 
 def _koncorde_estado_volumen(row) -> str:
-    """Clasifica la línea verde dentro/fuera del área entre cero y marrón."""
-    verde = _safe_float(row.get("verde"))
+    """Clasifica la línea verde dibujada (media móvil) respecto a la montaña amarilla.
+
+    En el Pine adjunto, la única serie trazada en verde es
+    kcd_media_movil = EMA(marron, 15). La serie interna `verde` se dibuja
+    también en amarillo; por tanto, no debe usarse como línea de seguimiento.
+    La montaña amarilla está delimitada por la línea marrón y la base cero.
+    """
+    linea_verde = _safe_float(row.get("media"))
     marron = _safe_float(row.get("marron"))
-    if verde is None or marron is None:
-        raise ValueError("Línea verde o marrón no finitas en Koncorde")
+    if linea_verde is None or marron is None:
+        raise ValueError("Línea verde (media) o montaña marrón no finitas en Koncorde")
 
     lower, upper = sorted((0.0, marron))
-    if lower <= verde <= upper:
+    if lower <= linea_verde <= upper:
         return "dentro"
-    return "fuera_arriba" if verde > upper else "fuera_abajo"
+    return "fuera_arriba" if linea_verde > upper else "fuera_abajo"
 
 
 def _koncorde_posicion_volumen(row) -> str:
-    """Devuelve la posición legible de la línea verde respecto a la montaña."""
+    """Devuelve la posición de la media móvil verde respecto a la montaña amarilla."""
     state = _koncorde_estado_volumen(row)
     return {
         "dentro": "dentro del área de volumen",
