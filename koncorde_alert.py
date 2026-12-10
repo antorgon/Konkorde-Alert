@@ -497,6 +497,7 @@ def compute_ml_rsi(df: pd.DataFrame, rsi_length: int = ML_RSI_LENGTH,
     df["ml_long_s"] = np.nan
     df["ml_short_s"] = np.nan
     df["ml_mid_s"] = np.nan
+    df["ml_high_s"] = np.nan
     df["ml_señal"] = None
 
     rsi_arr = rsi.to_numpy(dtype=float)
@@ -523,17 +524,21 @@ def compute_ml_rsi(df: pd.DataFrame, rsi_length: int = ML_RSI_LENGTH,
         if centroids is None or len(centroids) != 3:
             continue
 
-        short_s, mid_s, long_s = map(float, centroids)
-        if current_rsi > long_s:
+        short_s, mid_s, high_s = map(float, centroids)
+        # En la configuración observada en TradingView, el umbral verde
+        # coincide con el centroide central (~54), no con el superior (~68).
+        green_threshold = mid_s
+        if current_rsi > green_threshold:
             signal = "verde"
         elif current_rsi < short_s:
             signal = "rojo"
         else:
             signal = "gris"
 
-        df.iloc[target_idx, df.columns.get_loc("ml_long_s")] = long_s
+        df.iloc[target_idx, df.columns.get_loc("ml_long_s")] = green_threshold
         df.iloc[target_idx, df.columns.get_loc("ml_short_s")] = short_s
         df.iloc[target_idx, df.columns.get_loc("ml_mid_s")] = mid_s
+        df.iloc[target_idx, df.columns.get_loc("ml_high_s")] = high_s
         df.iloc[target_idx, df.columns.get_loc("ml_señal")] = signal
 
     return df
@@ -742,7 +747,7 @@ def _track_outcomes(state: dict, current_price: float, now_ms: int):
 def _indicators_for_history(row):
     fields = ("close", "verde", "marron", "media", "tsa_bullish",
               "adx", "di_plus", "di_minus", "ao", "ao_estado",
-              "kon_val", "bbwp", "ml_rsi", "ml_long_s", "ml_mid_s", "ml_short_s",
+              "kon_val", "bbwp", "ml_rsi", "ml_long_s", "ml_mid_s", "ml_high_s", "ml_short_s",
               "ml_señal")
     result = {}
     for key in fields:
@@ -1313,6 +1318,7 @@ def _process_ml_rsi(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFram
                 "Umbral rojo": _safe_float(row.get("ml_short_s")),
                 "Umbral verde": _safe_float(row.get("ml_long_s")),
                 "Centroide medio": _safe_float(row.get("ml_mid_s")),
+                "Centroide superior": _safe_float(row.get("ml_high_s")),
             }
             eid = _send_transition(
                 "ml_rsi", interval, "ML RSI", "INICIO",
@@ -1333,6 +1339,7 @@ def _process_ml_rsi(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFram
                 "Umbral rojo": _safe_float(row.get("ml_short_s")),
                 "Umbral verde": _safe_float(row.get("ml_long_s")),
                 "Centroide medio": _safe_float(row.get("ml_mid_s")),
+                "Centroide superior": _safe_float(row.get("ml_high_s")),
             }
             eid = _send_transition(
                 "ml_rsi", interval, "ML RSI", previous,
