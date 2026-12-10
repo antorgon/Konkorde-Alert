@@ -2,7 +2,7 @@
 Alertas BTCUSDT: BitMan, Koncorde y ML RSI
 =========================================
 El workflow consulta Binance cada cinco minutos y procesa de forma
-independiente H1, H4, D1 y 1W para BitMan/Koncorde y H1 para ML RSI.
+independiente H1, H4, D1 y 1W para BitMan/Koncorde y M15/H1 para ML RSI.
 
 Los cambios detectados en la vela viva se notifican como provisionales y
 se resuelven al cierre. Los candidatos pendientes y los avisos enviados
@@ -600,9 +600,10 @@ HISTORY_FILE = "signals_history.jsonl"
 
 BITMAN_INTERVALS = ("1h", "4h", "1d", "1w")
 KONCORDE_INTERVALS = ("1h", "4h", "1d", "1w")
-ML_RSI_INTERVALS = ("1h",)
+ML_RSI_INTERVALS = ("15m", "1h")
 
 INTERVAL_MS = {
+    "15m": 15 * 60 * 1000,
     "1h": 60 * 60 * 1000,
     "4h": 4 * 60 * 60 * 1000,
     "1d": 24 * 60 * 60 * 1000,
