@@ -12,7 +12,7 @@ El bot consulta datos públicos de mercado de Binance para `BTCUSDT`, calcula in
 |---|---|---|
 | BitMan | H1, H4, D1, 1W | Veredicto `COMPRAR`, `VENDER` o `ESPERAR`. |
 | Koncorde | H1, H4, D1, 1W | Detecta transiciones de la media amarilla respecto al área de volumen. |
-| ML RSI | H1 | Clasifica el RSI suavizado en verde, rojo o gris mediante K-means 1D. |
+| ML RSI | 15m y 1h | Clasifica el RSI suavizado en verde, rojo o gris mediante K-means 1D. |
 
 El script separa las velas cerradas de la vela en curso usando los tiempos de Binance. Las transiciones detectadas en la vela viva pueden notificarse como provisionales y se resuelven cuando se dispone del cierre de esa vela.
 
@@ -60,7 +60,7 @@ La documentación histórica del repositorio indica que el workflow instala depe
 - El código define inicialmente `LOOKBACK = 400` como valor predeterminado de `get_klines()` y posteriormente establece `LOOKBACK = 1000` para el ciclo principal.
 - Binance limita cada petición de klines a 1000 velas. Para solicitudes superiores, `get_klines()` encadena lotes hacia atrás mediante `endTime`.
 - BitMan y Koncorde procesan H1, H4, D1 y 1W.
-- ML RSI procesa H1 y solicita hasta 3000 velas.
+- ML RSI procesa 15m y 1h y solicita hasta 3000 velas.
 - Se exige un mínimo de 100 velas cerradas válidas para procesar una temporalidad.
 
 Las velas cerradas y la vela viva se separan por `close_time`. Los indicadores se calculan sobre la serie que incluye la vela viva cuando está disponible.
@@ -222,7 +222,7 @@ BBWP es informativo; no determina dirección ni bloquea las señales.
 
 ### 6.6 ML RSI
 
-ML RSI se ejecuta solo en H1:
+ML RSI se ejecuta solo en 15m y 1h:
 
 - Fuente: mínimo (`low`).
 - RSI Wilder de longitud 27.
@@ -249,7 +249,7 @@ Contenido implementado:
 - Precio actual BTCUSDT.
 - BitMan H1/H4/D1/1W: veredicto, motivo, AO, ADX subiendo/sin subir, estado positivo/negativo/neutro o cruce de Koncorde y BBWP.
 - Koncorde H1/H4/D1/1W: posición de la media amarilla respecto al área de volumen y TS.
-- ML RSI H1: color, RSI y posible candidatura provisional pendiente.
+- ML RSI 15m y 1h: color, RSI y posible candidatura provisional pendiente.
 - Si faltan datos de una temporalidad, se informa en esa línea.
 
 El resumen Koncorde actual **no** presenta puntuación de filtros ni desglose de tres filtros; esa descripción pertenece a una versión anterior y está superada por el código vigente.
@@ -274,7 +274,7 @@ El script carga y guarda este archivo para mantener continuidad entre ejecucione
 
 Es un histórico append-only. El código añade registros de ciclos, eventos, transiciones, envíos Telegram, posiciones de velas cerradas, invalidaciones, resoluciones, interrupciones, errores/recuperaciones y seguimiento de resultados cuando corresponde. No debe editarse ni regenerarse como parte de una actualización normal.
 
-El seguimiento de resultados registra variaciones observadas a 1, 3, 6, 12 y 24 horas para eventos incluidos en ese seguimiento. Son datos históricos, no una predicción ni garantía de resultados futuros. ML RSI añade además un registro `closed_bar_classification` por cada nueva vela H1 cerrada procesada, con el color (`verde`, `rojo`, `gris` o `sin_clasificar`), precio, hora, RSI suavizado y umbrales/centroides disponibles. No se genera un registro repetido para la misma vela cerrada.
+El seguimiento de resultados registra variaciones observadas a 1, 3, 6, 12 y 24 horas para eventos incluidos en ese seguimiento. Son datos históricos, no una predicción ni garantía de resultados futuros. ML RSI añade además un registro `closed_bar_classification` por cada nueva vela 15m y 1h cerrada procesada, con el color (`verde`, `rojo`, `gris` o `sin_clasificar`), precio, hora, RSI suavizado y umbrales/centroides disponibles. No se genera un registro repetido para la misma vela cerrada.
 
 **No borres ni sustituyas los dos archivos persistentes.** Borrarlos puede reiniciar líneas base/candidaturas, provocar avisos repetidos o perder continuidad histórica. La versión actual utiliza las claves `koncorde_live_volume_position_*` y `koncorde_live_marron_sign_*`; referencias a claves antiguas `koncorde_live_green_*` pertenecen a una iteración previa y no describen el código vigente.
 
@@ -325,7 +325,7 @@ Una alerta provisional no equivale a una confirmación. Puede invalidarse antes 
 
 Este apartado conserva la evolución relevante y aclara qué especificación prevalece:
 
-1. **Sistemas y temporalidades:** BitMan H1/H4/D1/1W, Koncorde H1/H4/D1/1W y ML RSI H1. M15 dejó de formar parte del procesamiento activo; los registros históricos M15 no se borran.
+1. **Sistemas y temporalidades:** BitMan H1/H4/D1/1W, Koncorde 15m y 1h/H4/D1/1W y ML RSI 15m y 1h. M15 dejó de formar parte del procesamiento activo; los registros históricos M15 no se borran.
 2. **Disparador Koncorde:** se consolidó en la transición de la media amarilla respecto al área entre cero y marrón. Referencias anteriores a la línea verde como disparador están obsoletas.
 3. **Filtros Koncorde:** versiones anteriores documentaron filtro verde, TSA, ADX/DI y puntuaciones 2/3. La especificación posterior y el script actual no aplican esos filtros como requisito de alerta. TS, ADX/DI y BBWP son informativos.
 4. **Cambio de signo de marrón:** se mantiene la protección para evitar eventos artificiales al invertirse el lado de la montaña.
