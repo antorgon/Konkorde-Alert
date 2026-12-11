@@ -1270,10 +1270,10 @@ def _process_ml_rsi(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFram
                     and closed_signal == "gris"
                     and not pending_for_this_close):
                 send_telegram(
-                    f"<b>ML RSI {SYMBOL} {interval.upper()}</b>\\n"
+                    f"<b>ML RSI {SYMBOL} {interval.upper()}</b>\n"
                     f"<b>CAMBIO DE ESTADO A GRIS</b> · "
                     f"{prior_signal.upper()} → GRIS\\n"
-                    f"RSI(27 LOW, SMA4): "
+                    f"RSI: "
                     f"{float(closed_row['ml_rsi']):.2f} · "
                     f"Umbral rojo: {float(closed_row['ml_short_s']):.2f} · "
                     f"Umbral verde: {float(closed_row['ml_long_s']):.2f} · "
@@ -1318,7 +1318,7 @@ def _process_ml_rsi(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFram
         if signal in ("verde", "rojo"):
             event_ms = _utc_now_ms()
             indicators = {
-                "RSI(27 LOW, SMA4)": _safe_float(row.get("ml_rsi")),
+                "RSI": _safe_float(row.get("ml_rsi")),
                 "Umbral rojo": _safe_float(row.get("ml_short_s")),
                 "Umbral verde": _safe_float(row.get("ml_long_s")),
                 "Centroide medio": _safe_float(row.get("ml_mid_s")),
@@ -1339,7 +1339,7 @@ def _process_ml_rsi(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFram
         event_ms = _utc_now_ms()
         if signal in ("verde", "rojo"):
             indicators = {
-                "RSI(27 LOW, SMA4)": _safe_float(row.get("ml_rsi")),
+                "RSI": _safe_float(row.get("ml_rsi")),
                 "Umbral rojo": _safe_float(row.get("ml_short_s")),
                 "Umbral verde": _safe_float(row.get("ml_long_s")),
                 "Centroide medio": _safe_float(row.get("ml_mid_s")),
@@ -1368,7 +1368,7 @@ def _process_ml_rsi(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFram
             pending = state.get(key, {}).get("candidate")
             eid = pending.get("event_id", "") if pending else ""
             indicators = {
-                "RSI(27 LOW, SMA4)": _safe_float(row.get("ml_rsi")),
+                "RSI": _safe_float(row.get("ml_rsi")),
                 "Umbral rojo": _safe_float(row.get("ml_short_s")),
                 "Umbral verde": _safe_float(row.get("ml_long_s")),
                 "source_event_id": eid or None,
@@ -1384,8 +1384,8 @@ def _process_ml_rsi(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFram
                 else "CAMBIO DE ESTADO"
             )
             send_telegram(
-                f"<b>ML RSI {SYMBOL} {interval.upper()}</b>\\n"
-                f"<b>{message_type}</b> · {previous} → GRIS\\n"
+                f"<b>ML RSI {SYMBOL} {interval.upper()}</b>\n"
+                f"<b>{message_type}</b> · {previous} → GRIS\n"
                 f"RSI(27 LOW, SMA4): {float(row['ml_rsi']):.2f} · "
                 f"Umbral rojo: {float(row['ml_short_s']):.2f} · "
                 f"Umbral verde: {float(row['ml_long_s']):.2f} · "
