@@ -41,7 +41,6 @@
   "ml_rsi_live_signal_1h": "gris",
   "ml_rsi_last_closed_candle_1h": "1796972399999",
   "history_event_ids": [
-    "112be858f3a46db01db6ea02",
     "8a0a1447dddbe79a52ffc5ac",
     "7583838d6f8567783058b35b",
     "de4e7e736eed90c57a388aef",
@@ -5040,7 +5039,8 @@
     "1b938070b4102898e6891933",
     "1da774848faa0461313af2fb",
     "1472c6df9d230191c786688b",
-    "7d0a95fd8339ba256e99860b"
+    "7d0a95fd8339ba256e99860b",
+    "207ff2fc11789fadcf2b2259"
   ],
   "ml_rsi_live_signal_1d": "gris",
   "ml_rsi_last_closed_candle_1d": "1793836799999",
@@ -5269,7 +5269,7 @@
       "telegram_sent_at_ms": 1794225659367
     }
   },
-  "last_cycle_ms": 1796974574861,
+  "last_cycle_ms": 1796974882061,
   "bitman_last_closed_1h": "1796972399999",
   "bitman_live_signal_1h": "ESPERAR",
   "bitman_live_candle_1h": "1796975999999",
@@ -5288,11 +5288,11 @@
   "koncorde_last_closed_15m": "1794388499999",
   "koncorde_live_position_15m": "baja",
   "daily_summary_sent": "2026-12-11",
-  "last_data_ok_15m": 1796974574861,
-  "last_data_ok_1h": 1796974574861,
-  "last_data_ok_4h": 1796974574861,
-  "last_data_ok_1d": 1796974574861,
-  "last_data_ok_1w": 1796974574861,
+  "last_data_ok_15m": 1796974882061,
+  "last_data_ok_1h": 1796974882061,
+  "last_data_ok_4h": 1796974882061,
+  "last_data_ok_1d": 1796974882061,
+  "last_data_ok_1w": 1796974882061,
   "bitman_last_closed_1w": "1796601599999",
   "bitman_live_signal_1w": "VENDER",
   "bitman_live_candle_1w": "1797206399999",
@@ -5314,7 +5314,7 @@
   "koncorde_live_green_marron_sign_1d": -1,
   "koncorde_live_green_volume_position_1w": "fuera_abajo",
   "koncorde_live_green_marron_sign_1w": 1,
-  "koncorde_live_media_volume_position_1h": "dentro",
+  "koncorde_live_media_volume_position_1h": "fuera_arriba",
   "koncorde_live_media_volume_position_4h": "fuera_arriba",
   "koncorde_live_media_volume_position_1d": "fuera_abajo",
   "koncorde_live_media_volume_position_1w": "fuera_arriba",
@@ -5330,7 +5330,8 @@
       "side": "desde arriba",
       "direction": "baja",
       "event_id": "1dbd47e5e6c304c09d0c4931",
-      "detected_ms": 1796972432097
+      "detected_ms": 1796972432097,
+      "invalidated": true
     }
   },
   "pending_ml_rsi_15m": {
