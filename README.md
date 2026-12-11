@@ -229,16 +229,16 @@ ML RSI se ejecuta solo en 15m y 1h:
 - Suavizado SMA(4).
 - K-means unidimensional de tres grupos.
 - Semillas iniciales en percentiles 25, 50 y 75.
-- Hasta 3000 valores RSI disponibles y hasta 1001 iteraciones del bucle (parámetro máximo 1000 más la iteración inclusiva del código).
-- RSI por encima del centroide superior: `verde`.
-- RSI por debajo del centroide inferior: `rojo`.
+- Ventana de hasta 2001 valores RSI (maxData=2000, incluyendo la barra actual) y hasta 1001 iteraciones del bucle (parámetro máximo 1000 más la iteración inclusiva del código).
+- RSI por encima del centroide superior (`long_S = centroids[2]`): `verde`.
+- RSI por debajo del centroide inferior (`short_S = centroids[0]`): `rojo`.
 - Entre ambos centroides: `gris`.
 
 La clasificación se calcula únicamente para las dos últimas filas que consume el procesador: la última vela cerrada y la vela viva. Cada fila se clasifica con una ventana histórica que termina en esa misma fila; por tanto, la clasificación de la vela cerrada no utiliza información de la vela viva posterior (sin *lookahead*). No se reclasifica todo el histórico.
 
 Esta corrección evita que la fila cerrada llegue al procesador con `ml_señal = None` por haber clasificado únicamente la vela viva. También permite resolver una candidatura pendiente buscando la vela exacta asociada a ella, en lugar de compararla indiscriminadamente con la última vela cerrada disponible. Si no se puede recuperar la vela exacta o su clasificación válida, la resolución se registra como no verificable en vez de convertir `None` en una señal.
 
-Los centroides y la clasificación conservan el algoritmo y los parámetros existentes. La implementación Python corrige una inicialización defectuosa de arrays descrita en el Pine aportado anteriormente; por tanto, no se debe afirmar identidad bit a bit con ese Pine sin una comparación específica.
+La implementación conserva los parámetros solicitados para el bot (fuente `low`, RSI 27 y SMA(4)) y aplica el resto de la configuración algorítmica del Pine: `maxData=2000`, `maxIter=1000`, semillas en percentiles 25/50/75 y clasificación verde por el centroide superior y roja por el inferior. El Pine declara `minThresh=10`, `maxThresh=90`, `step=5` y `perfAlpha=10`, pero esas entradas no intervienen en el cálculo de centroides ni en la clasificación del código compartido. Se corrige además la inicialización de arrays del Pine (`array.new_float(3)` seguida de `array.push()`), que introduce tres elementos `na` antes de los valores calculados. Los grupos vacíos conservan su centroide anterior como protección frente a `NaN`; por ello, esta es una implementación Python robusta de la lógica pretendida, no una reproducción de los efectos del defecto de arrays del Pine.
 
 ## 7. Resumen diario Telegram
 
