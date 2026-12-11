@@ -41,7 +41,6 @@
   "ml_rsi_live_signal_1h": "gris",
   "ml_rsi_last_closed_candle_1h": "1796997599999",
   "history_event_ids": [
-    "8ad51fd7872b33474048584b",
     "a3876c0e5315f956019cb216",
     "8c7db47ea77d6937b75fcb0e",
     "b121e9e7124e0b7effc55c43",
@@ -5040,7 +5039,8 @@
     "783a1de36568bb3e2141c66f",
     "5f256f526ba5b2f146f3370f",
     "c0c74ca7d40e2881b5c72971",
-    "4928652a2a54f4569f7a359e"
+    "4928652a2a54f4569f7a359e",
+    "73e8b2cb4af989f9f4a1f408"
   ],
   "ml_rsi_live_signal_1d": "gris",
   "ml_rsi_last_closed_candle_1d": "1793836799999",
@@ -5269,7 +5269,7 @@
       "telegram_sent_at_ms": 1794225659367
     }
   },
-  "last_cycle_ms": 1796998519518,
+  "last_cycle_ms": 1796998825947,
   "bitman_last_closed_1h": "1796997599999",
   "bitman_live_signal_1h": "ESPERAR",
   "bitman_live_candle_1h": "1797001199999",
@@ -5288,11 +5288,11 @@
   "koncorde_last_closed_15m": "1794388499999",
   "koncorde_live_position_15m": "baja",
   "daily_summary_sent": "2026-12-11",
-  "last_data_ok_15m": 1796998519518,
-  "last_data_ok_1h": 1796998519518,
-  "last_data_ok_4h": 1796998519518,
-  "last_data_ok_1d": 1796998519518,
-  "last_data_ok_1w": 1796998519518,
+  "last_data_ok_15m": 1796998825947,
+  "last_data_ok_1h": 1796998825947,
+  "last_data_ok_4h": 1796998825947,
+  "last_data_ok_1d": 1796998825947,
+  "last_data_ok_1w": 1796998825947,
   "bitman_last_closed_1w": "1796601599999",
   "bitman_live_signal_1w": "VENDER",
   "bitman_live_candle_1w": "1797206399999",
@@ -5314,7 +5314,7 @@
   "koncorde_live_green_marron_sign_1d": -1,
   "koncorde_live_green_volume_position_1w": "fuera_abajo",
   "koncorde_live_green_marron_sign_1w": 1,
-  "koncorde_live_media_volume_position_1h": "fuera_arriba",
+  "koncorde_live_media_volume_position_1h": "dentro",
   "koncorde_live_media_volume_position_4h": "fuera_arriba",
   "koncorde_live_media_volume_position_1d": "fuera_abajo",
   "koncorde_live_media_volume_position_1w": "fuera_arriba",
@@ -5330,7 +5330,8 @@
       "side": "por arriba",
       "direction": "alza",
       "event_id": "864aa70948c4fbec862d7cd7",
-      "detected_ms": 1796997910639
+      "detected_ms": 1796997910639,
+      "invalidated": true
     }
   }
 }
