@@ -414,20 +414,24 @@ def motivo_espera(row) -> str:
 # Reproducción de la lógica de "Machine Learning RSI [BackQuant]" (Pine v5,
 # licencia MPL 2.0), con los parámetros elegidos para este bot:
 # RSI(27) sobre low, SMA(4), K-means 1D de 3 grupos y ventana inclusiva
-# de hasta 3001 valores RSI. Se corrigen las matrices temporales del Pine
-# que se inicializaban con 3 elementos NA antes de añadir las distancias/
-# centroides calculados. Los grupos vacíos conservan su centroide anterior.
+# de hasta 2001 valores RSI (maxData=2000, como en el Pine).
+# Se corrige el uso de array.new_float(3) + array.push() del Pine:
+# las distancias y centroides se construyen con exactamente tres elementos.
+# Los grupos vacíos conservan su centroide anterior para evitar NaN.
 #
 # La clasificación se calcula para la última vela cerrada y la vela viva,
 # cada una usando únicamente los datos disponibles hasta esa misma vela.
 ML_RSI_LENGTH = 27
 ML_RSI_SMOOTH_PERIOD = 4
-ML_RSI_MAX_DATA = 3000  # Pine: ventana inclusiva de hasta 3001 valores RSI.
+ML_RSI_MAX_DATA = 2000  # Pine: ventana inclusiva de hasta 2001 valores RSI.
 ML_RSI_MAX_ITER = 1000
 # Velas extra para inicializar RSI(27) y SMA(4) antes de la ventana de clustering.
 ML_RSI_FETCH_LIMIT = ML_RSI_MAX_DATA + 1 + ML_RSI_LENGTH + ML_RSI_SMOOTH_PERIOD - 1
-# perfAlpha (10 en la configuración del gráfico) no interviene en el Pine
-# compartido: está declarado como input, pero no se consume en el algoritmo.
+# El Pine declara minThresh=10, maxThresh=90 y step=5, pero el array
+# factors resultante no se utiliza en el clustering ni en los umbrales.
+# perfAlpha=10 también está declarado, pero no interviene en el algoritmo.
+# Se mantiene la clasificación del Pine: verde sobre centroids[2],
+# rojo bajo centroids[0] y gris entre ambos.
 
 
 def _kmeans_1d_3(values: np.ndarray, max_iter: int = ML_RSI_MAX_ITER) -> np.ndarray | None:
@@ -507,7 +511,7 @@ def compute_ml_rsi(df: pd.DataFrame, rsi_length: int = ML_RSI_LENGTH,
     # Clasificar como máximo las tres últimas filas: dos cierres recientes
     # y la vela viva. Cada clasificación usa exclusivamente datos hasta esa fila.
     # La ventana replica la condición Pine last_bar_index - bar_index <= maxData,
-    # que incluye maxData + 1 muestras (3001 si maxData=3000).
+    # que incluye maxData + 1 muestras (2001 si maxData=2000).
     first_target = max(0, len(rsi_arr) - 3)
     for target_idx in range(first_target, len(rsi_arr)):
         current_rsi = rsi_arr[target_idx]
@@ -525,9 +529,8 @@ def compute_ml_rsi(df: pd.DataFrame, rsi_length: int = ML_RSI_LENGTH,
             continue
 
         short_s, mid_s, high_s = map(float, centroids)
-        # En la configuración observada en TradingView, el umbral verde
-        # coincide con el centroide central (~54), no con el superior (~68).
-        green_threshold = mid_s
+        # Pine: long_S = centroids[2] (centroide superior).
+        green_threshold = high_s
         if current_rsi > green_threshold:
             signal = "verde"
         elif current_rsi < short_s:
@@ -1270,7 +1273,7 @@ def _process_ml_rsi(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFram
                     f"<b>ML RSI {SYMBOL} {interval.upper()}</b>\\n"
                     f"<b>CAMBIO DE ESTADO A GRIS</b> · "
                     f"{prior_signal.upper()} → GRIS\\n"
-                    f"RSI(27, mínimo, SMA4): "
+                    f"RSI(27 LOW, SMA4): "
                     f"{float(closed_row['ml_rsi']):.2f} · "
                     f"Umbral rojo: {float(closed_row['ml_short_s']):.2f} · "
                     f"Umbral verde: {float(closed_row['ml_long_s']):.2f} · "
@@ -1315,7 +1318,7 @@ def _process_ml_rsi(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFram
         if signal in ("verde", "rojo"):
             event_ms = _utc_now_ms()
             indicators = {
-                "RSI(27, mínimo, SMA4)": _safe_float(row.get("ml_rsi")),
+                "RSI(27 LOW, SMA4)": _safe_float(row.get("ml_rsi")),
                 "Umbral rojo": _safe_float(row.get("ml_short_s")),
                 "Umbral verde": _safe_float(row.get("ml_long_s")),
                 "Centroide medio": _safe_float(row.get("ml_mid_s")),
@@ -1336,7 +1339,7 @@ def _process_ml_rsi(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFram
         event_ms = _utc_now_ms()
         if signal in ("verde", "rojo"):
             indicators = {
-                "RSI(27, mínimo, SMA4)": _safe_float(row.get("ml_rsi")),
+                "RSI(27 LOW, SMA4)": _safe_float(row.get("ml_rsi")),
                 "Umbral rojo": _safe_float(row.get("ml_short_s")),
                 "Umbral verde": _safe_float(row.get("ml_long_s")),
                 "Centroide medio": _safe_float(row.get("ml_mid_s")),
@@ -1365,7 +1368,7 @@ def _process_ml_rsi(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFram
             pending = state.get(key, {}).get("candidate")
             eid = pending.get("event_id", "") if pending else ""
             indicators = {
-                "RSI(27, mínimo, SMA4)": _safe_float(row.get("ml_rsi")),
+                "RSI(27 LOW, SMA4)": _safe_float(row.get("ml_rsi")),
                 "Umbral rojo": _safe_float(row.get("ml_short_s")),
                 "Umbral verde": _safe_float(row.get("ml_long_s")),
                 "source_event_id": eid or None,
@@ -1383,7 +1386,7 @@ def _process_ml_rsi(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFram
             send_telegram(
                 f"<b>ML RSI {SYMBOL} {interval.upper()}</b>\\n"
                 f"<b>{message_type}</b> · {previous} → GRIS\\n"
-                f"RSI(27, mínimo, SMA4): {float(row['ml_rsi']):.2f} · "
+                f"RSI(27 LOW, SMA4): {float(row['ml_rsi']):.2f} · "
                 f"Umbral rojo: {float(row['ml_short_s']):.2f} · "
                 f"Umbral verde: {float(row['ml_long_s']):.2f} · "
                 f"Precio: <b>{float(row['close']):.2f}</b>"
