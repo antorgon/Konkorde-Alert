@@ -19,6 +19,8 @@ import json
 import sys
 import tempfile
 import hashlib
+import time
+from collections import deque
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 from pathlib import Path
@@ -57,7 +59,7 @@ def get_klines(symbol=SYMBOL, interval="1h", limit=MARKET_LOOKBACK) -> pd.DataFr
         raw = resp.json()
     else:
         # Binance limita cada peticion a 1000 velas -- para pedir mas (el ML
-        # RSI necesita hasta 3000) hay que encadenar varias yendo hacia
+        # RSI necesita más de 1000) hay que encadenar varias yendo hacia
         # atras en el tiempo con 'endTime'.
         raw = []
         end_time = None
@@ -561,6 +563,32 @@ def load_state() -> dict:
         return {}
 
 
+def _restore_history_event_ids(state: dict, max_ids: int = 5000):
+    """Recupera IDs recientes del histórico para reducir duplicados tras reinicio."""
+    path = Path(HISTORY_FILE)
+    if not path.exists():
+        return
+    recent_lines = deque(maxlen=max_ids)
+    try:
+        with path.open("r", encoding="utf-8") as history:
+            recent_lines.extend(history)
+    except OSError as exc:
+        print(f"[AVISO] No se pudo recuperar la deduplicación del histórico: {exc}")
+        return
+
+    recovered = []
+    for line in recent_lines:
+        try:
+            record = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        event_id = record.get("event_id") if isinstance(record, dict) else None
+        if event_id:
+            recovered.append(str(event_id))
+    merged = list(dict.fromkeys([*state.get("history_event_ids", []), *recovered]))
+    state["history_event_ids"] = merged[-max_ids:]
+
+
 def save_state(state: dict):
     """Guarda el estado de forma atómica para evitar un JSON incompleto."""
     state_path = Path(STATE_FILE)
@@ -584,12 +612,30 @@ def send_telegram(message: str):
         print("[AVISO] Faltan TELEGRAM_TOKEN / TELEGRAM_CHAT_ID, no se envia mensaje.")
         return
     url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
-    r = _session.post(
-        url,
-        json={"chat_id": TELEGRAM_CHAT_ID, "text": message, "parse_mode": "HTML"},
-        timeout=10,
-    )
-    r.raise_for_status()
+    payload = {"chat_id": TELEGRAM_CHAT_ID, "text": message, "parse_mode": "HTML"}
+    last_error = None
+    for attempt in range(3):
+        try:
+            response = _session.post(url, json=payload, timeout=10)
+            if response.status_code == 429:
+                try:
+                    retry_after = int(response.json().get("parameters", {}).get("retry_after", 1))
+                except (ValueError, TypeError, AttributeError):
+                    retry_after = 1
+                if attempt < 2:
+                    time.sleep(min(max(retry_after, 1), 5))
+                    continue
+            response.raise_for_status()
+            return
+        except (requests.Timeout, requests.ConnectionError, requests.HTTPError) as exc:
+            last_error = exc
+            status_code = getattr(getattr(exc, "response", None), "status_code", None)
+            if status_code is not None and status_code < 500 and status_code != 429:
+                raise
+            if attempt < 2:
+                time.sleep(1 + attempt)
+    if last_error:
+        raise last_error
 
 
 # --------------------------- PROCESAMIENTO MULTITEMPORALIDAD ---------------------------
@@ -709,11 +755,14 @@ def _track_outcomes(state: dict, current_price: float, now_ms: int):
     events = state.setdefault("tracked_events", {})
     for event_id, item in list(events.items()):
         outcomes = item.setdefault("outcomes", {})
+        event_time_ms = int(item.get("event_time_ms", 0))
+        entry = _safe_float(item.get("price"))
+        direction = item.get("direction")
+        if entry is None or entry <= 0 or direction not in ("bullish", "bearish"):
+            events.pop(event_id, None)
+            continue
         for label, horizon_ms in OUTCOME_HORIZONS_MS.items():
-            if label in outcomes or now_ms < item["event_time_ms"] + horizon_ms:
-                continue
-            entry = float(item["price"])
-            if entry <= 0:
+            if label in outcomes or now_ms < event_time_ms + horizon_ms:
                 continue
             ret = (float(current_price) / entry - 1.0) * 100.0
             outcome = {
@@ -723,7 +772,7 @@ def _track_outcomes(state: dict, current_price: float, now_ms: int):
                 "system": item["system"],
                 "interval": item["interval"],
                 "horizon": label,
-                "target_time_ms": item["event_time_ms"] + horizon_ms,
+                "target_time_ms": event_time_ms + horizon_ms,
                 "observed_time_ms": int(now_ms),
                 "entry_price": entry,
                 "observed_price": float(current_price),
@@ -774,7 +823,8 @@ def _format_event_id(eid: str) -> str:
 
 def _send_transition(system: str, interval: str, label: str, old: str,
                      new: str, row, indicators: dict, state: dict,
-                     kind: str, status: str, event_ms: int | None = None):
+                     kind: str, status: str, event_ms: int | None = None,
+                     direction: str | None = None):
     """Registra y envía una transición; el ID permite enlazar su resolución."""
     event_ms = int(event_ms or _utc_now_ms())
     price = float(row["close"])
@@ -815,6 +865,23 @@ def _send_transition(system: str, interval: str, label: str, old: str,
         signal=f"{new}:{eid}", price=price, event_time_ms=event_ms,
         status=status, indicators={"source_event_id": eid}, telegram_sent=True,
     )
+
+    # Registrar únicamente señales direccionales para el seguimiento posterior.
+    if direction is None:
+        upper = str(new).upper()
+        if system == "bitman":
+            direction = "bullish" if "COMPRAR" in upper else "bearish" if "VENDER" in upper else None
+        elif system == "ml_rsi":
+            direction = "bullish" if upper == "VERDE" else "bearish" if upper == "ROJO" else None
+    if direction in ("bullish", "bearish"):
+        state.setdefault("tracked_events", {}).setdefault(eid, {
+            "system": system,
+            "interval": interval,
+            "event_time_ms": int(event_ms),
+            "price": price,
+            "direction": direction,
+            "outcomes": {},
+        })
     return eid
 
 
@@ -848,7 +915,12 @@ def _resolve_pending(system: str, interval: str, row, state: dict,
     key = f"pending_{system}_{interval}"
     pending = state.get(key)
     candle = _candle_id(row)
-    if not pending or pending.get("candle") != candle:
+    if not pending:
+        return
+    # Si la vela exacta está disponible, los identificadores deben coincidir.
+    # Si no está disponible (valid=False), se cierra como NO VERIFICABLE
+    # usando la última vela cerrada recuperable.
+    if valid and pending.get("candle") != candle:
         return
     candidate = pending.get("candidate")
     if candidate:
@@ -1186,6 +1258,7 @@ def _process_koncorde(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFr
         "koncorde", interval, "KONCORDE", previous_position,
         event_label, row, indicators, state,
         f"intrabar_{event_type}", "provisional", event_ms,
+        direction="bullish" if direction == "alza" else "bearish",
     )
     state[key] = {
         "candle": candle,
@@ -1221,6 +1294,7 @@ def _process_ml_rsi(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFram
     candle = _candle_id(row)
     key = f"pending_ml_rsi_{interval}"
     live_key = f"ml_rsi_live_signal_{interval}"
+    gray_notified_key = f"ml_rsi_gray_notified_candle_{interval}"
 
     # Resolver la candidatura de la vela que realmente estaba pendiente.
     # Si el bot perdió varias ejecuciones, no se debe comparar una candidatura
@@ -1228,6 +1302,12 @@ def _process_ml_rsi(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFram
     if not df_closed.empty:
         pending_close, pending_valid = _pending_close_row(
             "ml_rsi", interval, df_closed, state
+        )
+        pending_item_before_resolve = state.get(key) or {}
+        pending_for_resolved_candle = bool(
+            pending_close is not None
+            and pending_valid
+            and pending_item_before_resolve.get("candle") == _candle_id(pending_close)
         )
         if pending_close is not None:
             closed_signal_value = pending_close.get("ml_señal")
@@ -1254,10 +1334,9 @@ def _process_ml_rsi(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFram
             state[closed_key] = closed_candle
             closed_state_key = f"ml_rsi_last_closed_signal_{interval}"
             previous_closed_signal = state.get(closed_state_key)
-            pending_item = state.get(key) or {}
-            pending_for_this_close = bool(
-                pending_item.get("candidate")
-                and pending_item.get("candle") == closed_candle
+            pending_for_this_close = (
+                pending_for_resolved_candle
+                or state.get(gray_notified_key) == closed_candle
             )
 
             prior_signal = previous_closed_signal
@@ -1272,7 +1351,7 @@ def _process_ml_rsi(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFram
                 send_telegram(
                     f"<b>ML RSI {SYMBOL} {interval.upper()}</b>\n"
                     f"<b>CAMBIO DE ESTADO A GRIS</b> · "
-                    f"{prior_signal.upper()} → GRIS\\n"
+                    f"{prior_signal.upper()} → GRIS\n"
                     f"RSI: "
                     f"{float(closed_row['ml_rsi']):.2f} · "
                     f"Umbral rojo: {float(closed_row['ml_short_s']):.2f} · "
@@ -1386,11 +1465,12 @@ def _process_ml_rsi(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFram
             send_telegram(
                 f"<b>ML RSI {SYMBOL} {interval.upper()}</b>\n"
                 f"<b>{message_type}</b> · {previous} → GRIS\n"
-                f"RSI(27 LOW, SMA4): {float(row['ml_rsi']):.2f} · "
+                f"RSI: {float(row['ml_rsi']):.2f} · "
                 f"Umbral rojo: {float(row['ml_short_s']):.2f} · "
                 f"Umbral verde: {float(row['ml_long_s']):.2f} · "
                 f"Precio: <b>{float(row['close']):.2f}</b>"
             )
+            state[gray_notified_key] = candle
             if pending:
                 state[key]["candidate"] = None
 
@@ -1616,6 +1696,7 @@ def _send_daily_summary(state: dict, now_ms: int, market: dict, current_price: f
 def main():
     state = load_state()
     Path(HISTORY_FILE).touch(exist_ok=True)
+    _restore_history_event_ids(state)
     now_ms = _utc_now_ms()
     previous_cycle = state.get("last_cycle_ms")
     if previous_cycle is not None and now_ms - int(previous_cycle) > 10 * 60 * 1000:
