@@ -60,7 +60,7 @@ La documentación histórica del repositorio indica que el workflow instala depe
 - El código define inicialmente `LOOKBACK = 400` como valor predeterminado de `get_klines()` y posteriormente establece `LOOKBACK = 1000` para el ciclo principal.
 - Binance limita cada petición de klines a 1000 velas. Para solicitudes superiores, `get_klines()` encadena lotes hacia atrás mediante `endTime`.
 - BitMan y Koncorde procesan H1, H4, D1 y 1W.
-- ML RSI procesa 15m y 1h y solicita hasta 3000 velas.
+- ML RSI procesa 15m y 1h. Solicita 2031 velas: 2000 de ventana de clustering, más las velas necesarias para inicializar RSI(27) y SMA(4).
 - Se exige un mínimo de 100 velas cerradas válidas para procesar una temporalidad.
 
 Las velas cerradas y la vela viva se separan por `close_time`. Los indicadores se calculan sobre la serie que incluye la vela viva cuando está disponible.
@@ -109,7 +109,7 @@ Esta protección evita alertas repetidas por oscilaciones intravela alrededor de
 
 ### 5.4 Resolución al cierre
 
-La candidatura guarda el identificador de la vela, la posición objetivo, el evento, el lado y el ID del evento original.
+La candidatura guarda el identificador de la vela, la posición objetivo, el evento, el lado y el ID del evento original. Si la vela exacta ya no está disponible en el histórico descargado, se resuelve como NO VERIFICABLE y se elimina la candidatura para evitar que quede bloqueada.
 
 - **CONFIRMADA:** la media amarilla termina al cierre en la posición objetivo de la candidatura y esta no fue invalidada.
 - **INVALIDADA:** la candidatura se revirtió intravela o la media no terminó en la posición esperada.
@@ -236,7 +236,7 @@ ML RSI se ejecuta solo en 15m y 1h:
 
 La clasificación se calcula únicamente para las dos últimas filas que consume el procesador: la última vela cerrada y la vela viva. Cada fila se clasifica con una ventana histórica que termina en esa misma fila; por tanto, la clasificación de la vela cerrada no utiliza información de la vela viva posterior (sin *lookahead*). No se reclasifica todo el histórico.
 
-Esta corrección evita que la fila cerrada llegue al procesador con `ml_señal = None` por haber clasificado únicamente la vela viva. También permite resolver una candidatura pendiente buscando la vela exacta asociada a ella, en lugar de compararla indiscriminadamente con la última vela cerrada disponible. Si no se puede recuperar la vela exacta o su clasificación válida, la resolución se registra como no verificable en vez de convertir `None` en una señal.
+Esta corrección evita que la fila cerrada llegue al procesador con `ml_señal = None` por haber clasificado únicamente la vela viva. También permite resolver una candidatura pendiente buscando la vela exacta asociada a ella, en lugar de compararla indiscriminadamente con la última vela cerrada disponible. Si no se puede recuperar la vela exacta o su clasificación válida, la resolución se registra como no verificable en vez de convertir `None` en una señal. Cuando la vela exacta ya no está en el conjunto descargado, la candidatura se cierra explícitamente como NO VERIFICABLE y se retira del estado.
 
 La implementación conserva los parámetros solicitados para el bot (fuente `low`, RSI 27 y SMA(4)) y aplica el resto de la configuración algorítmica del Pine: `maxData=2000`, `maxIter=1000`, semillas en percentiles 25/50/75 y clasificación verde por el centroide superior y roja por el inferior. El Pine declara `minThresh=10`, `maxThresh=90`, `step=5` y `perfAlpha=10`, pero esas entradas no intervienen en el cálculo de centroides ni en la clasificación del código compartido. Se corrige además la inicialización de arrays del Pine (`array.new_float(3)` seguida de `array.push()`), que introduce tres elementos `na` antes de los valores calculados. Los grupos vacíos conservan su centroide anterior como protección frente a `NaN`; por ello, esta es una implementación Python robusta de la lógica pretendida, no una reproducción de los efectos del defecto de arrays del Pine.
 
@@ -274,11 +274,11 @@ El script carga y guarda este archivo para mantener continuidad entre ejecucione
 
 Es un histórico append-only. El código añade registros de ciclos, eventos, transiciones, envíos Telegram, posiciones de velas cerradas, invalidaciones, resoluciones, interrupciones, errores/recuperaciones y seguimiento de resultados cuando corresponde. No debe editarse ni regenerarse como parte de una actualización normal.
 
-El seguimiento de resultados registra variaciones observadas a 1, 3, 6, 12 y 24 horas para eventos incluidos en ese seguimiento. Son datos históricos, no una predicción ni garantía de resultados futuros. ML RSI añade además un registro `closed_bar_classification` por cada nueva vela 15m y 1h cerrada procesada, con el color (`verde`, `rojo`, `gris` o `sin_clasificar`), precio, hora, RSI suavizado y umbrales/centroides disponibles. No se genera un registro repetido para la misma vela cerrada.
+El seguimiento de resultados registra variaciones observadas a 1, 3, 6, 12 y 24 horas para señales direccionales emitidas por BitMan (COMPRAR/VENDER), ML RSI (VERDE/ROJO) y eventos Koncorde (dirección alza/baja). Los eventos se incorporan a `tracked_events` al enviarse la alerta. Son datos históricos, no una predicción ni garantía de resultados futuros. ML RSI añade además un registro `closed_bar_classification` por cada nueva vela 15m y 1h cerrada procesada, con el color (`verde`, `rojo`, `gris` o `sin_clasificar`), precio, hora, RSI suavizado y umbrales/centroides disponibles. No se genera un registro repetido para la misma vela cerrada.
 
 **No borres ni sustituyas los dos archivos persistentes.** Borrarlos puede reiniciar líneas base/candidaturas, provocar avisos repetidos o perder continuidad histórica. La versión actual utiliza las claves `koncorde_live_volume_position_*` y `koncorde_live_marron_sign_*`; referencias a claves antiguas `koncorde_live_green_*` pertenecen a una iteración previa y no describen el código vigente.
 
-Los registros M15 históricos pueden permanecer en un JSONL antiguo; la versión actual del script no procesa M15 ni elimina registros antiguos.
+ML RSI procesa activamente M15 y H1. Los registros históricos de otras temporalidades pueden permanecer en el JSONL aunque ya no se procesen.
 
 ## 9. Workflow y operación programada
 
@@ -325,7 +325,7 @@ Una alerta provisional no equivale a una confirmación. Puede invalidarse antes 
 
 Este apartado conserva la evolución relevante y aclara qué especificación prevalece:
 
-1. **Sistemas y temporalidades:** BitMan H1/H4/D1/1W, Koncorde 15m y 1h/H4/D1/1W y ML RSI 15m y 1h. M15 dejó de formar parte del procesamiento activo; los registros históricos M15 no se borran.
+1. **Sistemas y temporalidades:** BitMan H1/H4/D1/1W, Koncorde H1/H4/D1/1W y ML RSI M15/H1.
 2. **Disparador Koncorde:** se consolidó en la transición de la media amarilla respecto al área entre cero y marrón. Referencias anteriores a la línea verde como disparador están obsoletas.
 3. **Filtros Koncorde:** versiones anteriores documentaron filtro verde, TSA, ADX/DI y puntuaciones 2/3. La especificación posterior y el script actual no aplican esos filtros como requisito de alerta. TS, ADX/DI y BBWP son informativos.
 4. **Cambio de signo de marrón:** se mantiene la protección para evitar eventos artificiales al invertirse el lado de la montaña.
@@ -334,7 +334,10 @@ Este apartado conserva la evolución relevante y aclara qué especificación pre
 7. **Precio:** provisional = precio disponible al detectar el evento; resolución = precio de cierre de la vela correspondiente. Ambos se muestran en negrita.
 8. **Persistencia:** `state.json` y `signals_history.jsonl` deben conservarse entre versiones.
 9. **ML RSI – clasificación de velas:** se corrige el cálculo para clasificar tanto la última vela cerrada como la vela viva, usando en cada caso únicamente datos hasta esa vela. La vela cerrada deja de quedar sin clasificación por depender de un cálculo limitado a la fila viva.
-10. **ML RSI – resolución e histórico:** las candidaturas pendientes se resuelven contra la vela exacta asociada. Se registra una clasificación por cada nueva vela H1 cerrada procesada y se evita interpretar un valor ausente (`None`) como un color válido.
+10. **ML RSI – resolución e histórico:** las candidaturas se resuelven contra la vela exacta; si ya no está disponible se cierran como NO VERIFICABLE. Se registra una clasificación por cada nueva vela M15/H1 cerrada y se evita interpretar un valor ausente (`None`) como un color válido.
+11. **ML RSI – Telegram:** se unificó la prevención de avisos duplicados del cambio a GRIS entre la detección intravela y el procesamiento del cierre.
+12. **Seguimiento de resultados:** las señales direccionales enviadas se incorporan a `tracked_events` para calcular resultados posteriores.
+13. **Robustez operativa:** Telegram dispone de hasta tres intentos ante fallos transitorios; los errores permanentes del cliente no se reintentan. Al iniciar, se recupera la ventana reciente de IDs desde el histórico para reducir duplicados si el proceso se interrumpe antes de guardar `state.json`.
 
 ## 13. Lista de comprobación de actualización
 
@@ -353,3 +356,17 @@ Este apartado conserva la evolución relevante y aclara qué especificación pre
 ## Nota de alcance de esta reconstrucción
 
 Esta edición conserva la organización y el contenido técnico del README completo facilitado como referencia y actualiza la descripción de ML RSI para que coincida con la corrección incluida en `koncorde_alert.py`. No se dispuso del YAML de GitHub Actions ni del Pine Script original en esta revisión; por eso, los detalles del workflow se identifican como históricos pendientes de comprobación y las fórmulas Pine se describen en la medida en que están reflejadas en el código y en la documentación técnica anterior.
+
+
+## 14. Correcciones de auditoría incorporadas
+
+La revisión correctiva del script incluye además:
+
+- **Candidaturas antiguas:** `_resolve_pending()` ya no abandona una candidatura cuando la vela exacta no está disponible y se ha marcado `valid=False`. La resuelve como `NO VERIFICABLE` y limpia su clave pendiente.
+- **Cambio ML RSI a GRIS:** se conserva el identificador de la vela que ya generó la alerta intravela. Al procesar el cierre, esa marca impide volver a enviar la misma transición.
+- **Seguimiento de resultados:** `_send_transition()` registra las señales direccionales efectivamente enviadas. Los estados neutros (GRIS/ESPERAR) no se consideran operaciones direccionales.
+- **Telegram:** se añaden hasta tres intentos para errores transitorios de red/servidor y tratamiento de HTTP 429 usando `retry_after` cuando Telegram lo proporciona.
+- **Deduplicación tras reinicio:** al arrancar, se recuperan los últimos 5000 `event_id` del JSONL y se combinan con los IDs guardados en `state.json`.
+- **Documentación:** se actualiza la descarga ML RSI a 2031 velas y se aclara que las temporalidades activas son las definidas por las constantes del script.
+
+Las pruebas locales de esta revisión cubren compilación, resolución de candidaturas no recuperables y seguimiento de resultados. No sustituyen una prueba de integración real contra Binance, Telegram o el workflow de GitHub Actions.
