@@ -41,7 +41,6 @@
   "ml_rsi_live_signal_1h": "gris",
   "ml_rsi_last_closed_candle_1h": "1797040799999",
   "history_event_ids": [
-    "6f7e74626a5d1650f2a2ca43",
     "2c6c8c2509f01d32f12b8a0c",
     "225a447719f34328e4e62154",
     "16a36a7c7af47042df846539",
@@ -5040,7 +5039,8 @@
     "8d2d88656c1bcea3c2f6750f",
     "6edda851ae634adb2fdb8e89",
     "6a534f5c68379c796550431b",
-    "87188d336332e726ab975484"
+    "87188d336332e726ab975484",
+    "e8bc0fc5c62afca5dfd0f7ff"
   ],
   "ml_rsi_live_signal_1d": "gris",
   "ml_rsi_last_closed_candle_1d": "1793836799999",
@@ -5286,7 +5286,7 @@
       "telegram_sent_at_ms": 1794225659367
     }
   },
-  "last_cycle_ms": 1797043590643,
+  "last_cycle_ms": 1797043896069,
   "bitman_last_closed_1h": "1797040799999",
   "bitman_live_signal_1h": "ESPERAR",
   "bitman_live_candle_1h": "1797044399999",
@@ -5305,11 +5305,11 @@
   "koncorde_last_closed_15m": "1794388499999",
   "koncorde_live_position_15m": "baja",
   "daily_summary_sent": "2026-12-11",
-  "last_data_ok_15m": 1797043590643,
-  "last_data_ok_1h": 1797043590643,
-  "last_data_ok_4h": 1797043590643,
-  "last_data_ok_1d": 1797043590643,
-  "last_data_ok_1w": 1797043590643,
+  "last_data_ok_15m": 1797043896069,
+  "last_data_ok_1h": 1797043896069,
+  "last_data_ok_4h": 1797043896069,
+  "last_data_ok_1d": 1797043896069,
+  "last_data_ok_1w": 1797043896069,
   "bitman_last_closed_1w": "1796601599999",
   "bitman_live_signal_1w": "VENDER",
   "bitman_live_candle_1w": "1797206399999",
@@ -5338,14 +5338,10 @@
   "ml_rsi_last_closed_signal_1h": "gris",
   "ml_rsi_last_closed_candle_15m": "1797043499999",
   "ml_rsi_last_closed_signal_15m": "gris",
-  "ml_rsi_live_signal_15m": "verde",
-  "ml_rsi_gray_notified_candle_15m": "1797042599999",
+  "ml_rsi_live_signal_15m": "gris",
+  "ml_rsi_gray_notified_candle_15m": "1797044399999",
   "pending_ml_rsi_15m": {
     "candle": "1797044399999",
-    "candidate": {
-      "signal": "verde",
-      "event_id": "6a534f5c68379c796550431b",
-      "detected_ms": 1797043593676
-    }
+    "candidate": null
   }
 }
