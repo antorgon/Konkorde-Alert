@@ -41,8 +41,6 @@
   "ml_rsi_live_signal_1h": "gris",
   "ml_rsi_last_closed_candle_1h": "1797047999999",
   "history_event_ids": [
-    "0f34fa4dc70256d3f352dc09",
-    "ce37e9bb84c9472b04b6a86c",
     "2eaa816e2fec8e00cef7f190",
     "cfd733caf7d134241a9d6990",
     "3fb711f558ed1a856034be4f",
@@ -5040,7 +5038,9 @@
     "c06aa10870035f5afafba455",
     "13a811f56d3a00c7c082416d",
     "0e22da73e30da1eba79b987a",
-    "b2d9be09a85563a48bd6454f"
+    "b2d9be09a85563a48bd6454f",
+    "c5b8e408e4a9f8db80004092",
+    "7d095f9d9d962fc32a85a692"
   ],
   "ml_rsi_live_signal_1d": "gris",
   "ml_rsi_last_closed_candle_1d": "1793836799999",
@@ -5322,7 +5322,7 @@
       "telegram_sent_at_ms": 1794225659367
     }
   },
-  "last_cycle_ms": 1797049695336,
+  "last_cycle_ms": 1797050000567,
   "bitman_last_closed_1h": "1797047999999",
   "bitman_live_signal_1h": "ESPERAR",
   "bitman_live_candle_1h": "1797051599999",
@@ -5341,11 +5341,11 @@
   "koncorde_last_closed_15m": "1794388499999",
   "koncorde_live_position_15m": "baja",
   "daily_summary_sent": "2026-12-11",
-  "last_data_ok_15m": 1797049695336,
-  "last_data_ok_1h": 1797049695336,
-  "last_data_ok_4h": 1797049695336,
-  "last_data_ok_1d": 1797049695336,
-  "last_data_ok_1w": 1797049695336,
+  "last_data_ok_15m": 1797050000567,
+  "last_data_ok_1h": 1797050000567,
+  "last_data_ok_4h": 1797050000567,
+  "last_data_ok_1d": 1797050000567,
+  "last_data_ok_1w": 1797050000567,
   "bitman_last_closed_1w": "1796601599999",
   "bitman_live_signal_1w": "VENDER",
   "bitman_live_candle_1w": "1797206399999",
@@ -5372,8 +5372,8 @@
   "koncorde_live_media_volume_position_1d": "fuera_abajo",
   "koncorde_live_media_volume_position_1w": "fuera_arriba",
   "ml_rsi_last_closed_signal_1h": "gris",
-  "ml_rsi_last_closed_candle_15m": "1797048899999",
-  "ml_rsi_last_closed_signal_15m": "gris",
+  "ml_rsi_last_closed_candle_15m": "1797049799999",
+  "ml_rsi_last_closed_signal_15m": "verde",
   "ml_rsi_live_signal_15m": "verde",
   "ml_rsi_gray_notified_candle_15m": "1797047999999",
   "pending_koncorde_4h": {
@@ -5385,14 +5385,6 @@
       "direction": "baja",
       "event_id": "0cf79acee2a991cbe7ecf7c4",
       "detected_ms": 1797048171432
-    }
-  },
-  "pending_ml_rsi_15m": {
-    "candle": "1797049799999",
-    "candidate": {
-      "signal": "verde",
-      "event_id": "0e22da73e30da1eba79b987a",
-      "detected_ms": 1797049087817
     }
   }
 }
