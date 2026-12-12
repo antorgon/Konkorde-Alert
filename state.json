@@ -41,7 +41,6 @@
   "ml_rsi_live_signal_1h": "gris",
   "ml_rsi_last_closed_candle_1h": "1797047999999",
   "history_event_ids": [
-    "2eaa816e2fec8e00cef7f190",
     "cfd733caf7d134241a9d6990",
     "3fb711f558ed1a856034be4f",
     "7c2de3a5f5f70b23b1a15aeb",
@@ -5040,7 +5039,8 @@
     "0e22da73e30da1eba79b987a",
     "b2d9be09a85563a48bd6454f",
     "c5b8e408e4a9f8db80004092",
-    "7d095f9d9d962fc32a85a692"
+    "7d095f9d9d962fc32a85a692",
+    "3a4336cdee73a0ad3ff5798a"
   ],
   "ml_rsi_live_signal_1d": "gris",
   "ml_rsi_last_closed_candle_1d": "1793836799999",
@@ -5079,7 +5079,13 @@
       "event_time_ms": 1797047254982,
       "price": 47529.44,
       "direction": "bullish",
-      "outcomes": {}
+      "outcomes": {
+        "1h": {
+          "observed_time_ms": 1797050958144,
+          "observed_price": 47627.91,
+          "return_pct": 0.207177
+        }
+      }
     },
     "0cf79acee2a991cbe7ecf7c4": {
       "system": "koncorde",
@@ -5322,7 +5328,7 @@
       "telegram_sent_at_ms": 1794225659367
     }
   },
-  "last_cycle_ms": 1797050611207,
+  "last_cycle_ms": 1797050958144,
   "bitman_last_closed_1h": "1797047999999",
   "bitman_live_signal_1h": "ESPERAR",
   "bitman_live_candle_1h": "1797051599999",
@@ -5341,11 +5347,11 @@
   "koncorde_last_closed_15m": "1794388499999",
   "koncorde_live_position_15m": "baja",
   "daily_summary_sent": "2026-12-11",
-  "last_data_ok_15m": 1797050611207,
-  "last_data_ok_1h": 1797050611207,
-  "last_data_ok_4h": 1797050611207,
-  "last_data_ok_1d": 1797050611207,
-  "last_data_ok_1w": 1797050611207,
+  "last_data_ok_15m": 1797050958144,
+  "last_data_ok_1h": 1797050958144,
+  "last_data_ok_4h": 1797050958144,
+  "last_data_ok_1d": 1797050958144,
+  "last_data_ok_1w": 1797050958144,
   "bitman_last_closed_1w": "1796601599999",
   "bitman_live_signal_1w": "VENDER",
   "bitman_live_candle_1w": "1797206399999",
@@ -5372,7 +5378,7 @@
   "koncorde_live_media_volume_position_1d": "fuera_abajo",
   "koncorde_live_media_volume_position_1w": "fuera_arriba",
   "ml_rsi_last_closed_signal_1h": "gris",
-  "ml_rsi_last_closed_candle_15m": "1797049799999",
+  "ml_rsi_last_closed_candle_15m": "1797050699999",
   "ml_rsi_last_closed_signal_15m": "verde",
   "ml_rsi_live_signal_15m": "verde",
   "ml_rsi_gray_notified_candle_15m": "1797047999999",
