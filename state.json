@@ -39,16 +39,8 @@
   "koncorde_last_candle_15m": "1794243599999",
   "koncorde_last_position_15m": "baja",
   "ml_rsi_live_signal_1h": "gris",
-  "ml_rsi_last_closed_candle_1h": "1797091199999",
+  "ml_rsi_last_closed_candle_1h": "1797094799999",
   "history_event_ids": [
-    "e316af3d66a518dfc0540f34",
-    "9c68a9137cce0ed36a9921d0",
-    "a0cc49434bcc6f69ea3c9a6f",
-    "404f664b891c6cf7b4f9d8f6",
-    "9c6af0e0311f3b82aa15910b",
-    "45f3a9865d19dd07593ed34d",
-    "0d196471313491eacc84b492",
-    "491f9001dc90c826ca72e02c",
     "414219299f0c0e11079f5eb7",
     "42e2ae16b0143d7aa5d8cfbb",
     "79922f55cbbf94424e5635f5",
@@ -5040,7 +5032,15 @@
     "d28a7404817cfac84f6de443",
     "0c1e1ba5eb7fc3664e53ca8e",
     "5ce9ef5fc4687b72cf723b2f",
-    "eefefb881fd919badca1928a"
+    "eefefb881fd919badca1928a",
+    "6f9230078d33258c81a04047",
+    "cdb494aa8d941c5b05f5d894",
+    "814ee09877c403b7b842e60f",
+    "ab173dc23e9c79c9618ba3fd",
+    "248a90c8e4048742ce0502b8",
+    "7f27865ea1037cc066bcd732",
+    "2818f28433ac99f7ce8c205a",
+    "115a60e3638a32cc43f7833c"
   ],
   "ml_rsi_live_signal_1d": "gris",
   "ml_rsi_last_closed_candle_1d": "1793836799999",
@@ -5284,6 +5284,14 @@
           "return_pct": 0.207348
         }
       }
+    },
+    "ab173dc23e9c79c9618ba3fd": {
+      "system": "koncorde",
+      "interval": "1h",
+      "event_time_ms": 1797095089323,
+      "price": 47914.29,
+      "direction": "bullish",
+      "outcomes": {}
     }
   },
   "koncorde_provisional_candle_1h": "1794247199999",
@@ -5510,17 +5518,17 @@
       "telegram_sent_at_ms": 1794225659367
     }
   },
-  "last_cycle_ms": 1797094778643,
-  "bitman_last_closed_1h": "1797091199999",
+  "last_cycle_ms": 1797095084843,
+  "bitman_last_closed_1h": "1797094799999",
   "bitman_live_signal_1h": "COMPRAR",
-  "bitman_live_candle_1h": "1797094799999",
+  "bitman_live_candle_1h": "1797098399999",
   "bitman_last_closed_4h": "1797091199999",
   "bitman_live_signal_4h": "ESPERAR",
   "bitman_live_candle_4h": "1797105599999",
   "bitman_last_closed_1d": "1797033599999",
   "bitman_live_signal_1d": "ESPERAR",
   "bitman_live_candle_1d": "1797119999999",
-  "koncorde_last_closed_1h": "1797091199999",
+  "koncorde_last_closed_1h": "1797094799999",
   "koncorde_live_position_1h": "alza",
   "koncorde_last_closed_4h": "1797091199999",
   "koncorde_live_position_4h": "alza",
@@ -5529,11 +5537,11 @@
   "koncorde_last_closed_15m": "1794388499999",
   "koncorde_live_position_15m": "baja",
   "daily_summary_sent": "2026-12-12",
-  "last_data_ok_15m": 1797094778643,
-  "last_data_ok_1h": 1797094778643,
-  "last_data_ok_4h": 1797094778643,
-  "last_data_ok_1d": 1797094778643,
-  "last_data_ok_1w": 1797094778643,
+  "last_data_ok_15m": 1797095084843,
+  "last_data_ok_1h": 1797095084843,
+  "last_data_ok_4h": 1797095084843,
+  "last_data_ok_1d": 1797095084843,
+  "last_data_ok_1w": 1797095084843,
   "bitman_last_closed_1w": "1796601599999",
   "bitman_live_signal_1w": "VENDER",
   "bitman_live_candle_1w": "1797206399999",
@@ -5555,13 +5563,24 @@
   "koncorde_live_green_marron_sign_1d": -1,
   "koncorde_live_green_volume_position_1w": "fuera_abajo",
   "koncorde_live_green_marron_sign_1w": 1,
-  "koncorde_live_media_volume_position_1h": "dentro",
+  "koncorde_live_media_volume_position_1h": "fuera_arriba",
   "koncorde_live_media_volume_position_4h": "dentro",
   "koncorde_live_media_volume_position_1d": "fuera_abajo",
   "koncorde_live_media_volume_position_1w": "fuera_arriba",
   "ml_rsi_last_closed_signal_1h": "gris",
-  "ml_rsi_last_closed_candle_15m": "1797093899999",
+  "ml_rsi_last_closed_candle_15m": "1797094799999",
   "ml_rsi_last_closed_signal_15m": "verde",
-  "ml_rsi_live_signal_15m": "verde",
-  "ml_rsi_gray_notified_candle_15m": "1797061499999"
+  "ml_rsi_live_signal_15m": "gris",
+  "ml_rsi_gray_notified_candle_15m": "1797095699999",
+  "pending_koncorde_1h": {
+    "candle": "1797098399999",
+    "candidate": {
+      "signal": "fuera_arriba",
+      "event": "salida",
+      "side": "por arriba",
+      "direction": "alza",
+      "event_id": "ab173dc23e9c79c9618ba3fd",
+      "detected_ms": 1797095089323
+    }
+  }
 }
