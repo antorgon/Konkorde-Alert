@@ -41,7 +41,6 @@
   "ml_rsi_live_signal_1h": "gris",
   "ml_rsi_last_closed_candle_1h": "1797065999999",
   "history_event_ids": [
-    "466c8b3fe8a995d6145dbb27",
     "d27dfbf0e7bbe17e2fcd6cdc",
     "9c2bb4453feeeb98db39c2b2",
     "0c8918aa7e82aa5417ab816e",
@@ -5040,7 +5039,8 @@
     "d652fe8b20818d12ad735c0e",
     "6139456841d27e1ce151a7f9",
     "2c700e2e2bd3350783ec3ee1",
-    "e3effe40276874f2010af600"
+    "e3effe40276874f2010af600",
+    "b1708d8cd3c3a861dfeda55b"
   ],
   "ml_rsi_live_signal_1d": "gris",
   "ml_rsi_last_closed_candle_1d": "1793836799999",
@@ -5109,6 +5109,11 @@
           "observed_time_ms": 1797058281489,
           "observed_price": 47615.99,
           "return_pct": 0.182098
+        },
+        "6h": {
+          "observed_time_ms": 1797068959235,
+          "observed_price": 47621.36,
+          "return_pct": 0.193396
         }
       }
     },
@@ -5397,7 +5402,7 @@
       "telegram_sent_at_ms": 1794225659367
     }
   },
-  "last_cycle_ms": 1797068654335,
+  "last_cycle_ms": 1797068959235,
   "bitman_last_closed_1h": "1797065999999",
   "bitman_live_signal_1h": "COMPRAR",
   "bitman_live_candle_1h": "1797069599999",
@@ -5416,11 +5421,11 @@
   "koncorde_last_closed_15m": "1794388499999",
   "koncorde_live_position_15m": "baja",
   "daily_summary_sent": "2026-12-12",
-  "last_data_ok_15m": 1797068654335,
-  "last_data_ok_1h": 1797068654335,
-  "last_data_ok_4h": 1797068654335,
-  "last_data_ok_1d": 1797068654335,
-  "last_data_ok_1w": 1797068654335,
+  "last_data_ok_15m": 1797068959235,
+  "last_data_ok_1h": 1797068959235,
+  "last_data_ok_4h": 1797068959235,
+  "last_data_ok_1d": 1797068959235,
+  "last_data_ok_1w": 1797068959235,
   "bitman_last_closed_1w": "1796601599999",
   "bitman_live_signal_1w": "VENDER",
   "bitman_live_candle_1w": "1797206399999",
@@ -5447,7 +5452,7 @@
   "koncorde_live_media_volume_position_1d": "fuera_abajo",
   "koncorde_live_media_volume_position_1w": "fuera_arriba",
   "ml_rsi_last_closed_signal_1h": "gris",
-  "ml_rsi_last_closed_candle_15m": "1797067799999",
+  "ml_rsi_last_closed_candle_15m": "1797068699999",
   "ml_rsi_last_closed_signal_15m": "gris",
   "ml_rsi_live_signal_15m": "gris",
   "ml_rsi_gray_notified_candle_15m": "1797061499999",
