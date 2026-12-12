@@ -5238,7 +5238,13 @@
       "event_time_ms": 1797084317725,
       "price": 47939.98,
       "direction": "bullish",
-      "outcomes": {}
+      "outcomes": {
+        "1h": {
+          "observed_time_ms": 1797087991390,
+          "observed_price": 48136.45,
+          "return_pct": 0.409825
+        }
+      }
     },
     "2ff0f4c78dcdcecec1c41f74": {
       "system": "ml_rsi",
@@ -5473,7 +5479,7 @@
       "telegram_sent_at_ms": 1794225659367
     }
   },
-  "last_cycle_ms": 1797087684609,
+  "last_cycle_ms": 1797087991390,
   "bitman_last_closed_1h": "1797087599999",
   "bitman_live_signal_1h": "COMPRAR",
   "bitman_live_candle_1h": "1797091199999",
@@ -5492,11 +5498,11 @@
   "koncorde_last_closed_15m": "1794388499999",
   "koncorde_live_position_15m": "baja",
   "daily_summary_sent": "2026-12-12",
-  "last_data_ok_15m": 1797087684609,
-  "last_data_ok_1h": 1797087684609,
-  "last_data_ok_4h": 1797087684609,
-  "last_data_ok_1d": 1797087684609,
-  "last_data_ok_1w": 1797087684609,
+  "last_data_ok_15m": 1797087991390,
+  "last_data_ok_1h": 1797087991390,
+  "last_data_ok_4h": 1797087991390,
+  "last_data_ok_1d": 1797087991390,
+  "last_data_ok_1w": 1797087991390,
   "bitman_last_closed_1w": "1796601599999",
   "bitman_live_signal_1w": "VENDER",
   "bitman_live_candle_1w": "1797206399999",
