@@ -41,8 +41,6 @@
   "ml_rsi_live_signal_1h": "gris",
   "ml_rsi_last_closed_candle_1h": "1797065999999",
   "history_event_ids": [
-    "a5db8f074bf3ffa6cc592076",
-    "1e2af1b53497f52e403efb15",
     "329a401aaa0a0793faa6f5a9",
     "66d9944f2c9c8fbc8ed2fbe9",
     "466c8b3fe8a995d6145dbb27",
@@ -5040,7 +5038,9 @@
     "a1f07da3a0527ea6a1341904",
     "7e498cbcdb684834875afd12",
     "fc4528a13a3f10fd39d41ffe",
-    "48e65ab0b2a1e3f4113e76b4"
+    "48e65ab0b2a1e3f4113e76b4",
+    "d652fe8b20818d12ad735c0e",
+    "6139456841d27e1ce151a7f9"
   ],
   "ml_rsi_live_signal_1d": "gris",
   "ml_rsi_last_closed_candle_1d": "1793836799999",
@@ -5163,6 +5163,14 @@
           "return_pct": -0.368499
         }
       }
+    },
+    "d652fe8b20818d12ad735c0e": {
+      "system": "bitman",
+      "interval": "1h",
+      "event_time_ms": 1797066827073,
+      "price": 47774.52,
+      "direction": "bullish",
+      "outcomes": {}
     }
   },
   "koncorde_provisional_candle_1h": "1794247199999",
@@ -5389,9 +5397,9 @@
       "telegram_sent_at_ms": 1794225659367
     }
   },
-  "last_cycle_ms": 1797066519302,
+  "last_cycle_ms": 1797066824180,
   "bitman_last_closed_1h": "1797065999999",
-  "bitman_live_signal_1h": "ESPERAR",
+  "bitman_live_signal_1h": "COMPRAR",
   "bitman_live_candle_1h": "1797069599999",
   "bitman_last_closed_4h": "1797062399999",
   "bitman_live_signal_4h": "ESPERAR",
@@ -5408,11 +5416,11 @@
   "koncorde_last_closed_15m": "1794388499999",
   "koncorde_live_position_15m": "baja",
   "daily_summary_sent": "2026-12-12",
-  "last_data_ok_15m": 1797066519302,
-  "last_data_ok_1h": 1797066519302,
-  "last_data_ok_4h": 1797066519302,
-  "last_data_ok_1d": 1797066519302,
-  "last_data_ok_1w": 1797066519302,
+  "last_data_ok_15m": 1797066824180,
+  "last_data_ok_1h": 1797066824180,
+  "last_data_ok_4h": 1797066824180,
+  "last_data_ok_1d": 1797066824180,
+  "last_data_ok_1w": 1797066824180,
   "bitman_last_closed_1w": "1796601599999",
   "bitman_live_signal_1w": "VENDER",
   "bitman_live_candle_1w": "1797206399999",
@@ -5442,5 +5450,14 @@
   "ml_rsi_last_closed_candle_15m": "1797065999999",
   "ml_rsi_last_closed_signal_15m": "gris",
   "ml_rsi_live_signal_15m": "gris",
-  "ml_rsi_gray_notified_candle_15m": "1797061499999"
+  "ml_rsi_gray_notified_candle_15m": "1797061499999",
+  "pending_bitman_1h": {
+    "candle": "1797069599999",
+    "candidate": {
+      "signal": "COMPRAR",
+      "event_id": "d652fe8b20818d12ad735c0e",
+      "detected_ms": 1797066827594
+    },
+    "final_filter_count": 3
+  }
 }
