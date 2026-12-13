@@ -15355,3 +15355,4 @@
 {"record_type":"bot_cycle","event_time_ms":1797162126970}
 {"record_type":"bot_cycle","event_time_ms":1797162431661}
 {"record_type":"signal","event_id":"7f4c679f1dd50f9d6061367c","symbol":"BTCUSDT","system":"ml_rsi","interval":"15m","kind":"closed_bar_classification","signal":"gris","status":"closed","event_time_ms":1797162299999,"event_time_utc":"2026-12-13T11:44:59.999000+00:00","detected_time_ms":1797162434339,"sent_time_ms":null,"candle_time_ms":null,"price":47672.94,"telegram_sent":false,"indicators":{"close":47672.94,"ml_rsi":40.364748776023774,"ml_long_s":63.28285489510985,"ml_mid_s":50.796682827710086,"ml_high_s":63.28285489510985,"ml_short_s":39.87073394016078,"ml_señal":"gris"}}
+{"record_type":"bot_cycle","event_time_ms":1797162736248}
