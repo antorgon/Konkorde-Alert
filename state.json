@@ -41,8 +41,6 @@
   "ml_rsi_live_signal_1h": "gris",
   "ml_rsi_last_closed_candle_1h": "1797137999999",
   "history_event_ids": [
-    "5100bf647da071da5dfd679f",
-    "49f1dba28d405ad26c8d8f47",
     "465c3fc10cce874872f3dc3f",
     "32ddead93ded351c5d47455c",
     "bf029e94ea9f3cc98d4becfa",
@@ -5040,7 +5038,9 @@
     "078ecfa9c355d622701b722b",
     "aad629ab428e0d7206190d0f",
     "f412014ed95921a21f4baab5",
-    "3c80cb2d739598ede9f9f8c6"
+    "3c80cb2d739598ede9f9f8c6",
+    "f64c4b5a7de1a6595d3ae17e",
+    "25430afcca2c9836f33b44ef"
   ],
   "ml_rsi_live_signal_1d": "gris",
   "ml_rsi_last_closed_candle_1d": "1793836799999",
@@ -5536,7 +5536,7 @@
       "telegram_sent_at_ms": 1794225659367
     }
   },
-  "last_cycle_ms": 1797140437165,
+  "last_cycle_ms": 1797140741860,
   "bitman_last_closed_1h": "1797137999999",
   "bitman_live_signal_1h": "COMPRAR",
   "bitman_live_candle_1h": "1797141599999",
@@ -5555,11 +5555,11 @@
   "koncorde_last_closed_15m": "1794388499999",
   "koncorde_live_position_15m": "baja",
   "daily_summary_sent": "2026-12-12",
-  "last_data_ok_15m": 1797140437165,
-  "last_data_ok_1h": 1797140437165,
-  "last_data_ok_4h": 1797140437165,
-  "last_data_ok_1d": 1797140437165,
-  "last_data_ok_1w": 1797140437165,
+  "last_data_ok_15m": 1797140741860,
+  "last_data_ok_1h": 1797140741860,
+  "last_data_ok_4h": 1797140741860,
+  "last_data_ok_1d": 1797140741860,
+  "last_data_ok_1w": 1797140741860,
   "bitman_last_closed_1w": "1796601599999",
   "bitman_live_signal_1w": "VENDER",
   "bitman_live_candle_1w": "1797206399999",
@@ -5586,7 +5586,7 @@
   "koncorde_live_media_volume_position_1d": "fuera_abajo",
   "koncorde_live_media_volume_position_1w": "fuera_arriba",
   "ml_rsi_last_closed_signal_1h": "gris",
-  "ml_rsi_last_closed_candle_15m": "1797139799999",
+  "ml_rsi_last_closed_candle_15m": "1797140699999",
   "ml_rsi_last_closed_signal_15m": "gris",
   "ml_rsi_live_signal_15m": "verde",
   "ml_rsi_gray_notified_candle_15m": "1797095699999",
@@ -5598,13 +5598,5 @@
       "detected_ms": 1797138305158
     },
     "final_filter_count": 3
-  },
-  "pending_ml_rsi_15m": {
-    "candle": "1797140699999",
-    "candidate": {
-      "signal": "verde",
-      "event_id": "f412014ed95921a21f4baab5",
-      "detected_ms": 1797139830054
-    }
   }
 }
