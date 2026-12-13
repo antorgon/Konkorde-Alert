@@ -41,8 +41,6 @@
   "ml_rsi_live_signal_1h": "gris",
   "ml_rsi_last_closed_candle_1h": "1797145199999",
   "history_event_ids": [
-    "1bb89f8c49ba25a7585313a6",
-    "29dd72ada9ba74d41cfe53b8",
     "58368b7b710742bf22f96d67",
     "e0cd6e61003e8981e2803dda",
     "6fa570d6d51f7c009a21e55c",
@@ -5040,7 +5038,9 @@
     "283c6d2d526f6a988ef4e02f",
     "1e7d30a40adc63c5e2e3610d",
     "a77941c0c8dd298a442566f7",
-    "a357e40400a8cc7b9e384fea"
+    "a357e40400a8cc7b9e384fea",
+    "b44ba1fbde120908de644bee",
+    "5f1db204012e3863030e3743"
   ],
   "ml_rsi_live_signal_1d": "gris",
   "ml_rsi_last_closed_candle_1d": "1793836799999",
@@ -5529,7 +5529,7 @@
       "telegram_sent_at_ms": 1794225659367
     }
   },
-  "last_cycle_ms": 1797146838732,
+  "last_cycle_ms": 1797147143526,
   "bitman_last_closed_1h": "1797145199999",
   "bitman_live_signal_1h": "COMPRAR",
   "bitman_live_candle_1h": "1797148799999",
@@ -5548,11 +5548,11 @@
   "koncorde_last_closed_15m": "1794388499999",
   "koncorde_live_position_15m": "baja",
   "daily_summary_sent": "2026-12-13",
-  "last_data_ok_15m": 1797146838732,
-  "last_data_ok_1h": 1797146838732,
-  "last_data_ok_4h": 1797146838732,
-  "last_data_ok_1d": 1797146838732,
-  "last_data_ok_1w": 1797146838732,
+  "last_data_ok_15m": 1797147143526,
+  "last_data_ok_1h": 1797147143526,
+  "last_data_ok_4h": 1797147143526,
+  "last_data_ok_1d": 1797147143526,
+  "last_data_ok_1w": 1797147143526,
   "bitman_last_closed_1w": "1796601599999",
   "bitman_live_signal_1w": "VENDER",
   "bitman_live_candle_1w": "1797206399999",
@@ -5579,8 +5579,8 @@
   "koncorde_live_media_volume_position_1d": "fuera_abajo",
   "koncorde_live_media_volume_position_1w": "fuera_arriba",
   "ml_rsi_last_closed_signal_1h": "gris",
-  "ml_rsi_last_closed_candle_15m": "1797146099999",
+  "ml_rsi_last_closed_candle_15m": "1797146999999",
   "ml_rsi_last_closed_signal_15m": "verde",
-  "ml_rsi_live_signal_15m": "verde",
-  "ml_rsi_gray_notified_candle_15m": "1797095699999"
+  "ml_rsi_live_signal_15m": "gris",
+  "ml_rsi_gray_notified_candle_15m": "1797147899999"
 }
