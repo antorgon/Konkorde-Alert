@@ -5045,35 +5045,6 @@
   "ml_rsi_live_signal_1d": "gris",
   "ml_rsi_last_closed_candle_1d": "1793836799999",
   "tracked_events": {
-    "ab173dc23e9c79c9618ba3fd": {
-      "system": "koncorde",
-      "interval": "1h",
-      "event_time_ms": 1797095089323,
-      "price": 47914.29,
-      "direction": "bullish",
-      "outcomes": {
-        "1h": {
-          "observed_time_ms": 1797098763635,
-          "observed_price": 47862.98,
-          "return_pct": -0.107087
-        },
-        "3h": {
-          "observed_time_ms": 1797106113926,
-          "observed_price": 47762.74,
-          "return_pct": -0.316294
-        },
-        "6h": {
-          "observed_time_ms": 1797116892569,
-          "observed_price": 47905.91,
-          "return_pct": -0.01749
-        },
-        "12h": {
-          "observed_time_ms": 1797138300927,
-          "observed_price": 48415.34,
-          "return_pct": 1.045721
-        }
-      }
-    },
     "83c6eacfdfe106ad69e1fbbb": {
       "system": "koncorde",
       "interval": "1h",
@@ -5211,6 +5182,11 @@
           "observed_time_ms": 1797159994762,
           "observed_price": 47704.74,
           "return_pct": -1.467717
+        },
+        "12h": {
+          "observed_time_ms": 1797181718440,
+          "observed_price": 47635.82,
+          "return_pct": -1.610068
         }
       }
     },
@@ -5554,7 +5530,7 @@
       "telegram_sent_at_ms": 1794225659367
     }
   },
-  "last_cycle_ms": 1797181412366,
+  "last_cycle_ms": 1797181718440,
   "bitman_last_closed_1h": "1797181199999",
   "bitman_live_signal_1h": "ESPERAR",
   "bitman_live_candle_1h": "1797184799999",
@@ -5573,11 +5549,11 @@
   "koncorde_last_closed_15m": "1794388499999",
   "koncorde_live_position_15m": "baja",
   "daily_summary_sent": "2026-12-13",
-  "last_data_ok_15m": 1797181412366,
-  "last_data_ok_1h": 1797181412366,
-  "last_data_ok_4h": 1797181412366,
-  "last_data_ok_1d": 1797181412366,
-  "last_data_ok_1w": 1797181412366,
+  "last_data_ok_15m": 1797181718440,
+  "last_data_ok_1h": 1797181718440,
+  "last_data_ok_4h": 1797181718440,
+  "last_data_ok_1d": 1797181718440,
+  "last_data_ok_1w": 1797181718440,
   "bitman_last_closed_1w": "1796601599999",
   "bitman_live_signal_1w": "VENDER",
   "bitman_live_candle_1w": "1797206399999",
