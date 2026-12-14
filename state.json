@@ -41,8 +41,6 @@
   "ml_rsi_live_signal_1h": "gris",
   "ml_rsi_last_closed_candle_1h": "1797245999999",
   "history_event_ids": [
-    "c8b54ef6f94f91ffd246aa84",
-    "4a175283c7e65235f01482b7",
     "e6e8dffe6f74088f55ea6063",
     "ba6b12ff02427b5a51ef9035",
     "27e705325ecb6e6d305dce6d",
@@ -5040,7 +5038,9 @@
     "16200db6908fb51624a91a3f",
     "fbb5e0a95e241870f8a17c8f",
     "df3785eb6b226da5e8417d2e",
-    "2e640c9a4e78c137733ec54e"
+    "2e640c9a4e78c137733ec54e",
+    "f4b42e9558e4bac35d122244",
+    "a0d4431268fd513e7e6c8899"
   ],
   "ml_rsi_live_signal_1d": "gris",
   "ml_rsi_last_closed_candle_1d": "1793836799999",
@@ -5556,7 +5556,7 @@
       "telegram_sent_at_ms": 1794225659367
     }
   },
-  "last_cycle_ms": 1797248453435,
+  "last_cycle_ms": 1797248758830,
   "bitman_last_closed_1h": "1797245999999",
   "bitman_live_signal_1h": "VENDER",
   "bitman_live_candle_1h": "1797249599999",
@@ -5575,11 +5575,11 @@
   "koncorde_last_closed_15m": "1794388499999",
   "koncorde_live_position_15m": "baja",
   "daily_summary_sent": "2026-12-14",
-  "last_data_ok_15m": 1797248453435,
-  "last_data_ok_1h": 1797248453435,
-  "last_data_ok_4h": 1797248453435,
-  "last_data_ok_1d": 1797248453435,
-  "last_data_ok_1w": 1797248453435,
+  "last_data_ok_15m": 1797248758830,
+  "last_data_ok_1h": 1797248758830,
+  "last_data_ok_4h": 1797248758830,
+  "last_data_ok_1d": 1797248758830,
+  "last_data_ok_1w": 1797248758830,
   "bitman_last_closed_1w": "1797206399999",
   "bitman_live_signal_1w": "VENDER",
   "bitman_live_candle_1w": "1797811199999",
@@ -5606,17 +5606,9 @@
   "koncorde_live_media_volume_position_1d": "fuera_abajo",
   "koncorde_live_media_volume_position_1w": "fuera_arriba",
   "ml_rsi_last_closed_signal_1h": "gris",
-  "ml_rsi_last_closed_candle_15m": "1797247799999",
+  "ml_rsi_last_closed_candle_15m": "1797248699999",
   "ml_rsi_last_closed_signal_15m": "rojo",
   "ml_rsi_live_signal_15m": "rojo",
   "ml_rsi_gray_notified_candle_15m": "1797248699999",
-  "ml_rsi_gray_notified_candle_1h": "1797155999999",
-  "pending_ml_rsi_15m": {
-    "candle": "1797248699999",
-    "candidate": {
-      "signal": "rojo",
-      "event_id": "df3785eb6b226da5e8417d2e",
-      "detected_ms": 1797248150626
-    }
-  }
+  "ml_rsi_gray_notified_candle_1h": "1797155999999"
 }
