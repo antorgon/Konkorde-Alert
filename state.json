@@ -41,8 +41,6 @@
   "ml_rsi_live_signal_1h": "gris",
   "ml_rsi_last_closed_candle_1h": "1797227999999",
   "history_event_ids": [
-    "2924dee39542623d528a16d3",
-    "6f0c91d1e7e25d97d3823c19",
     "617304614610620dff3d999d",
     "b6709e852276892f81f45221",
     "acc986b3e72b7e660ac1034d",
@@ -5040,7 +5038,9 @@
     "bf0b9d11f1e8903a85a857e6",
     "88af192987319da0b67e52bd",
     "cf6b85176b1d8644dfd6d00e",
-    "2fbbab3e012367005d3c648c"
+    "2fbbab3e012367005d3c648c",
+    "c7c2877996167900e44888ff",
+    "72744cbccd4de3a616fcdc7e"
   ],
   "ml_rsi_live_signal_1d": "gris",
   "ml_rsi_last_closed_candle_1d": "1793836799999",
@@ -5520,7 +5520,7 @@
       "telegram_sent_at_ms": 1794225659367
     }
   },
-  "last_cycle_ms": 1797228855519,
+  "last_cycle_ms": 1797229160672,
   "bitman_last_closed_1h": "1797227999999",
   "bitman_live_signal_1h": "ESPERAR",
   "bitman_live_candle_1h": "1797231599999",
@@ -5539,11 +5539,11 @@
   "koncorde_last_closed_15m": "1794388499999",
   "koncorde_live_position_15m": "baja",
   "daily_summary_sent": "2026-12-13",
-  "last_data_ok_15m": 1797228855519,
-  "last_data_ok_1h": 1797228855519,
-  "last_data_ok_4h": 1797228855519,
-  "last_data_ok_1d": 1797228855519,
-  "last_data_ok_1w": 1797228855519,
+  "last_data_ok_15m": 1797229160672,
+  "last_data_ok_1h": 1797229160672,
+  "last_data_ok_4h": 1797229160672,
+  "last_data_ok_1d": 1797229160672,
+  "last_data_ok_1w": 1797229160672,
   "bitman_last_closed_1w": "1797206399999",
   "bitman_live_signal_1w": "VENDER",
   "bitman_live_candle_1w": "1797811199999",
@@ -5565,12 +5565,12 @@
   "koncorde_live_green_marron_sign_1d": -1,
   "koncorde_live_green_volume_position_1w": "fuera_abajo",
   "koncorde_live_green_marron_sign_1w": 1,
-  "koncorde_live_media_volume_position_1h": "dentro",
+  "koncorde_live_media_volume_position_1h": "fuera_arriba",
   "koncorde_live_media_volume_position_4h": "fuera_arriba",
   "koncorde_live_media_volume_position_1d": "fuera_abajo",
   "koncorde_live_media_volume_position_1w": "fuera_arriba",
   "ml_rsi_last_closed_signal_1h": "gris",
-  "ml_rsi_last_closed_candle_15m": "1797227999999",
+  "ml_rsi_last_closed_candle_15m": "1797228899999",
   "ml_rsi_last_closed_signal_15m": "gris",
   "ml_rsi_live_signal_15m": "gris",
   "ml_rsi_gray_notified_candle_15m": "1797216299999",
@@ -5594,7 +5594,8 @@
       "side": "desde arriba",
       "direction": "baja",
       "event_id": "cf6b85176b1d8644dfd6d00e",
-      "detected_ms": 1797228858442
+      "detected_ms": 1797228858442,
+      "invalidated": true
     }
   }
 }
