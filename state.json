@@ -41,11 +41,6 @@
   "ml_rsi_live_signal_1h": "gris",
   "ml_rsi_last_closed_candle_1h": "1797375599999",
   "history_event_ids": [
-    "b8387d0b26d1f5fb9cbd1de3",
-    "86d8c8dbedfa31e228251561",
-    "0ffa8bcf8be3c76fcb9bb6b1",
-    "c6dafaafc3ca7a40f0137fb5",
-    "f37dddb8b1b34cb7992586c6",
     "bb66a807b7624f23ffaa3a1b",
     "10317ca9c9c64c32dc5b485b",
     "e54e527ebc7129532712c5fc",
@@ -5040,7 +5035,12 @@
     "80b3f4878db878fb6e95a6a2",
     "7159ae9444c0618fc27c341f",
     "2a86d296565090232f20f3d9",
-    "d5a2399610c2a3ba392bbbc1"
+    "d5a2399610c2a3ba392bbbc1",
+    "04f6fec3f2a295274186068a",
+    "1a4e7b9a870daa91fcce1109",
+    "5dae6ff38234d825142bc1c8",
+    "3f7e15b26c712c364cd022f7",
+    "c9c8be5157717303f9bf0e09"
   ],
   "ml_rsi_live_signal_1d": "gris",
   "ml_rsi_last_closed_candle_1d": "1793836799999",
@@ -5193,6 +5193,22 @@
           "return_pct": -1.21399
         }
       }
+    },
+    "04f6fec3f2a295274186068a": {
+      "system": "bitman",
+      "interval": "4h",
+      "event_time_ms": 1797376945897,
+      "price": 44412.42,
+      "direction": "bearish",
+      "outcomes": {}
+    },
+    "3f7e15b26c712c364cd022f7": {
+      "system": "koncorde",
+      "interval": "1h",
+      "event_time_ms": 1797376946393,
+      "price": 44416.54,
+      "direction": "bullish",
+      "outcomes": {}
     }
   },
   "koncorde_provisional_candle_1h": "1794247199999",
@@ -5419,12 +5435,12 @@
       "telegram_sent_at_ms": 1794225659367
     }
   },
-  "last_cycle_ms": 1797376636165,
+  "last_cycle_ms": 1797376942050,
   "bitman_last_closed_1h": "1797375599999",
   "bitman_live_signal_1h": "ESPERAR",
   "bitman_live_candle_1h": "1797379199999",
   "bitman_last_closed_4h": "1797364799999",
-  "bitman_live_signal_4h": "ESPERAR",
+  "bitman_live_signal_4h": "VENDER",
   "bitman_live_candle_4h": "1797379199999",
   "bitman_last_closed_1d": "1797292799999",
   "bitman_live_signal_1d": "ESPERAR",
@@ -5438,11 +5454,11 @@
   "koncorde_last_closed_15m": "1794388499999",
   "koncorde_live_position_15m": "baja",
   "daily_summary_sent": "2026-12-15",
-  "last_data_ok_15m": 1797376636165,
-  "last_data_ok_1h": 1797376636165,
-  "last_data_ok_4h": 1797376636165,
-  "last_data_ok_1d": 1797376636165,
-  "last_data_ok_1w": 1797376636165,
+  "last_data_ok_15m": 1797376942050,
+  "last_data_ok_1h": 1797376942050,
+  "last_data_ok_4h": 1797376942050,
+  "last_data_ok_1d": 1797376942050,
+  "last_data_ok_1w": 1797376942050,
   "bitman_last_closed_1w": "1797206399999",
   "bitman_live_signal_1w": "VENDER",
   "bitman_live_candle_1w": "1797811199999",
@@ -5451,7 +5467,7 @@
   "koncorde_live_volume_position_1h": "dentro",
   "koncorde_live_marron_sign_1h": 1,
   "koncorde_live_volume_position_4h": "dentro",
-  "koncorde_live_marron_sign_4h": 1,
+  "koncorde_live_marron_sign_4h": -1,
   "koncorde_live_volume_position_1d": "fuera_abajo",
   "koncorde_live_marron_sign_1d": 1,
   "koncorde_live_volume_position_1w": "fuera_arriba",
@@ -5464,7 +5480,7 @@
   "koncorde_live_green_marron_sign_1d": -1,
   "koncorde_live_green_volume_position_1w": "fuera_abajo",
   "koncorde_live_green_marron_sign_1w": 1,
-  "koncorde_live_media_volume_position_1h": "dentro",
+  "koncorde_live_media_volume_position_1h": "fuera_arriba",
   "koncorde_live_media_volume_position_4h": "fuera_arriba",
   "koncorde_live_media_volume_position_1d": "fuera_abajo",
   "koncorde_live_media_volume_position_1w": "fuera_arriba",
@@ -5484,6 +5500,26 @@
       "event_id": "a96ae9deccf26255fa3698e1",
       "detected_ms": 1797365004358,
       "invalidated": true
+    }
+  },
+  "pending_bitman_4h": {
+    "candle": "1797379199999",
+    "candidate": {
+      "signal": "VENDER",
+      "event_id": "04f6fec3f2a295274186068a",
+      "detected_ms": 1797376946392
+    },
+    "final_filter_count": 3
+  },
+  "pending_koncorde_1h": {
+    "candle": "1797379199999",
+    "candidate": {
+      "signal": "fuera_arriba",
+      "event": "salida",
+      "side": "por arriba",
+      "direction": "alza",
+      "event_id": "3f7e15b26c712c364cd022f7",
+      "detected_ms": 1797376946393
     }
   }
 }
