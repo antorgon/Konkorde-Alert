@@ -16465,3 +16465,4 @@
 {"record_type":"outcome","event_id":"7ca2ebffd6aa146be3f24050","symbol":"BTCUSDT","system":"ml_rsi","interval":"15m","horizon":"24h","target_time_ms":1797325386421,"observed_time_ms":1797325525257,"entry_price":46944.61,"observed_price":44647.01,"return_pct":-4.894279,"directional_success":true}
 {"record_type":"outcome","event_id":"99cdbf4ae3ab9ab21858b6ed","symbol":"BTCUSDT","system":"bitman","interval":"1h","horizon":"12h","target_time_ms":1797325321435,"observed_time_ms":1797325525257,"entry_price":46317.74,"observed_price":44647.01,"return_pct":-3.607106,"directional_success":true}
 {"record_type":"outcome","event_id":"d1aaa9e44578a2113e067ca2","symbol":"BTCUSDT","system":"koncorde","interval":"1h","horizon":"12h","target_time_ms":1797325321956,"observed_time_ms":1797325525257,"entry_price":46317.74,"observed_price":44647.01,"return_pct":-3.607106,"directional_success":false}
+{"record_type":"bot_cycle","event_time_ms":1797325830073}
