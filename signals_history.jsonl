@@ -16784,3 +16784,5 @@
 {"record_type":"bot_cycle","event_time_ms":1797376024259}
 {"record_type":"outcome","event_id":"a96ae9deccf26255fa3698e1","symbol":"BTCUSDT","system":"koncorde","interval":"4h","horizon":"3h","target_time_ms":1797375804358,"observed_time_ms":1797376024259,"entry_price":45488.86,"observed_price":44936.63,"return_pct":-1.21399,"directional_success":true}
 {"record_type":"bot_cycle","event_time_ms":1797376330146}
+{"record_type":"bot_cycle","event_time_ms":1797376636165}
+{"record_type":"signal","event_id":"d5a2399610c2a3ba392bbbc1","symbol":"BTCUSDT","system":"ml_rsi","interval":"15m","kind":"closed_bar_classification","signal":"gris","status":"closed","event_time_ms":1797376499999,"event_time_utc":"2026-12-15T23:14:59.999000+00:00","detected_time_ms":1797376639913,"sent_time_ms":null,"candle_time_ms":null,"price":44765.66,"telegram_sent":false,"indicators":{"close":44765.66,"ml_rsi":46.553304227537474,"ml_long_s":63.49263909530701,"ml_mid_s":50.69506348165895,"ml_high_s":63.49263909530701,"ml_short_s":39.39787230906168,"ml_señal":"gris"}}
