@@ -16416,3 +16416,5 @@
 {"record_type":"daily_status_snapshot_sent","event_time_ms":1797318206692,"day":"2026-12-15","snapshot":{"market_intervals":["15m","1d","1h","1w","4h"],"price":44043.25}}
 {"record_type":"bot_cycle","event_time_ms":1797318512961}
 {"record_type":"outcome","event_id":"e749e870060f5262818bfe5f","symbol":"BTCUSDT","system":"koncorde","interval":"1h","horizon":"12h","target_time_ms":1797318259897,"observed_time_ms":1797318512961,"entry_price":46731.16,"observed_price":44066.34,"return_pct":-5.702448,"directional_success":true}
+{"record_type":"bot_cycle","event_time_ms":1797318817985}
+{"record_type":"outcome","event_id":"64c478ae0863724e413a3f9e","symbol":"BTCUSDT","system":"bitman","interval":"1h","horizon":"3h","target_time_ms":1797318602377,"observed_time_ms":1797318817985,"entry_price":44754.95,"observed_price":44250.62,"return_pct":-1.12687,"directional_success":true}
