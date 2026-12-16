@@ -17253,3 +17253,4 @@
 {"record_type":"signal","event_id":"99b8ffe2b7bcb4d50a86b896","symbol":"BTCUSDT","system":"ml_rsi","interval":"1h","kind":"telegram_sent","signal":"ROJO:b51d69f52dfdf2f0ea5bd8de","status":"provisional","event_time_ms":1797440612454,"event_time_utc":"2026-12-16T17:03:32.454000+00:00","detected_time_ms":1797440613037,"sent_time_ms":1797440613037,"candle_time_ms":null,"price":43049.01,"telegram_sent":true,"indicators":{"source_event_id":"b51d69f52dfdf2f0ea5bd8de"}}
 {"record_type":"outcome","event_id":"6bfdaa37f560b7634fe9a356","symbol":"BTCUSDT","system":"koncorde","interval":"4h","horizon":"1h","target_time_ms":1797440553259,"observed_time_ms":1797440609747,"entry_price":42814.82,"observed_price":43049.01,"return_pct":0.546983,"directional_success":false}
 {"record_type":"bot_cycle","event_time_ms":1797440915225}
+{"record_type":"bot_cycle","event_time_ms":1797441220307}
