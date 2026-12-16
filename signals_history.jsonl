@@ -16992,3 +16992,4 @@
 {"record_type":"daily_status_snapshot_sent","event_time_ms":1797404615039,"day":"2026-12-16","snapshot":{"market_intervals":["15m","1d","1h","1w","4h"],"price":44171.93}}
 {"record_type":"bot_cycle","event_time_ms":1797404921123}
 {"record_type":"outcome","event_id":"12e6a04eca3ea1a4dc4aef75","symbol":"BTCUSDT","system":"koncorde","interval":"1h","horizon":"1h","target_time_ms":1797404856806,"observed_time_ms":1797404921123,"entry_price":44771.19,"observed_price":44033.12,"return_pct":-1.648538,"directional_success":false}
+{"record_type":"bot_cycle","event_time_ms":1797405226708}
