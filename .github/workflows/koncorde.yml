@@ -95,8 +95,8 @@ jobs:
             sleep "$DELAY"
           fi
 
-          payload="$(jq -cn --arg ref "$GITHUB_REF_NAME" --argjson retry_attempt "$NEXT_ATTEMPT" '{ref:$ref, inputs:{retry_attempt:$retry_attempt}}')"
-          curl --fail --silent --show-error --request POST \
+          payload="$(jq -cn --arg ref "$GITHUB_REF_NAME" --arg retry_attempt "$NEXT_ATTEMPT" '{ref:$ref, inputs:{retry_attempt:$retry_attempt}}')"
+          curl --fail-with-body --silent --show-error --request POST \
             --header "Authorization: Bearer $GH_TOKEN" \
             --header "Accept: application/vnd.github+json" \
             --header "X-GitHub-Api-Version: 2022-11-28" \
