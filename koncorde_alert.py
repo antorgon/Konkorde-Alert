@@ -609,8 +609,7 @@ def save_state(state: dict):
 # --------------------------- TELEGRAM ---------------------------
 def send_telegram(message: str):
     if not TELEGRAM_TOKEN or not TELEGRAM_CHAT_ID:
-        print("[AVISO] Faltan TELEGRAM_TOKEN / TELEGRAM_CHAT_ID, no se envia mensaje.")
-        return
+        raise RuntimeError("Faltan TELEGRAM_TOKEN / TELEGRAM_CHAT_ID; no se puede enviar a Telegram.")
     url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
     payload = {"chat_id": TELEGRAM_CHAT_ID, "text": message, "parse_mode": "HTML"}
     last_error = None
@@ -626,6 +625,9 @@ def send_telegram(message: str):
                     time.sleep(min(max(retry_after, 1), 5))
                     continue
             response.raise_for_status()
+            result = response.json()
+            if not isinstance(result, dict) or result.get("ok") is not True:
+                raise RuntimeError("Telegram no confirmó el envío.")
             return
         except (requests.Timeout, requests.ConnectionError, requests.HTTPError) as exc:
             last_error = exc
@@ -1331,7 +1333,6 @@ def _process_ml_rsi(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFram
         closed_key = f"ml_rsi_last_closed_candle_{interval}"
         closed_candle = _candle_id(closed_row)
         if state.get(closed_key) != closed_candle:
-            state[closed_key] = closed_candle
             closed_state_key = f"ml_rsi_last_closed_signal_{interval}"
             previous_closed_signal = state.get(closed_state_key)
             pending_for_this_close = (
@@ -1375,6 +1376,7 @@ def _process_ml_rsi(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFram
                 indicators=_indicators_for_history(closed_row),
                 telegram_sent=closed_alert_sent,
             )
+            state[closed_key] = closed_candle
             print(
                 f"[ML RSI {interval}] Vela cerrada {_iso_utc(int(pd.Timestamp(closed_row['close_time']).timestamp()*1000))}: "
                 f"{closed_signal or 'SIN CLASIFICAR'} · "
