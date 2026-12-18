@@ -42,6 +42,7 @@ TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")
 # de mercado; a diferencia de api.binance.com, no bloquea peticiones desde
 # IPs de EEUU (como las que usa GitHub Actions), asi que evita el error 451.
 BINANCE_KLINES_URL = "https://data-api.binance.vision/api/v3/klines"
+BINANCE_AGG_TRADES_URL = "https://data-api.binance.vision/api/v3/aggTrades"
 
 # Sesion compartida: al revisar varias temporalidades en cada pasada se
 # hacen varias peticiones seguidas al mismo host (Binance), y una Session
@@ -89,6 +90,40 @@ def get_klines(symbol=SYMBOL, interval="1h", limit=MARKET_LOOKBACK) -> pd.DataFr
         df[col] = df[col].astype(float)
     df["close_time"] = pd.to_datetime(df["close_time"], unit="ms", utc=True)
     return df[["close_time", "open", "high", "low", "close", "volume"]]
+
+
+def _get_agg_trade_at_or_before(target_time_ms: int) -> tuple[float, int]:
+    """Devuelve el ultimo trade agregado de Binance hasta la hora objetivo."""
+    response = _session.get(
+        BINANCE_AGG_TRADES_URL,
+        params={"symbol": SYMBOL, "endTime": int(target_time_ms), "limit": 1},
+        timeout=10,
+    )
+    response.raise_for_status()
+    trades = response.json()
+    if not isinstance(trades, list) or not trades:
+        raise ValueError("Binance no devolvio operaciones para la hora objetivo")
+
+    candidates = []
+    for trade in trades:
+        if not isinstance(trade, dict):
+            continue
+        try:
+            trade_time_ms = int(trade["T"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        trade_price = _safe_float(trade.get("p"))
+        if trade_time_ms <= int(target_time_ms) and trade_price is not None and trade_price > 0:
+            try:
+                trade_id = int(trade.get("a", 0))
+            except (TypeError, ValueError):
+                trade_id = 0
+            candidates.append((trade_time_ms, trade_id, trade_price))
+
+    if not candidates:
+        raise ValueError("Binance no devolvio un trade valido anterior al horizonte")
+    trade_time_ms, _, trade_price = max(candidates)
+    return trade_price, trade_time_ms
 
 
 # --------------------------- CALCULO KONCORDE ---------------------------
@@ -881,8 +916,8 @@ def _safe_float(value):
         return None
 
 
-def _track_outcomes(state: dict, current_price: float, now_ms: int):
-    """Añade resultados como nuevos registros; nunca reescribe eventos."""
+def _track_outcomes(state: dict, now_ms: int):
+    """Mide cada horizonte con el ultimo trade agregado hasta su hora objetivo."""
     events = state.setdefault("tracked_events", {})
     for event_id, item in list(events.items()):
         outcomes = item.setdefault("outcomes", {})
@@ -893,9 +928,20 @@ def _track_outcomes(state: dict, current_price: float, now_ms: int):
             events.pop(event_id, None)
             continue
         for label, horizon_ms in OUTCOME_HORIZONS_MS.items():
-            if label in outcomes or now_ms < event_time_ms + horizon_ms:
+            target_time_ms = event_time_ms + horizon_ms
+            if label in outcomes or now_ms < target_time_ms:
                 continue
-            ret = (float(current_price) / entry - 1.0) * 100.0
+            try:
+                observed_price, observed_time_ms = _get_agg_trade_at_or_before(target_time_ms)
+            except Exception as exc:
+                print(
+                    f"[RESULTADOS] No se pudo medir {label} para {event_id[:8]}: "
+                    f"{type(exc).__name__}: {str(exc)[:250]}"
+                )
+                continue
+
+            ret = (observed_price / entry - 1.0) * 100.0
+            observation_delay_ms = target_time_ms - observed_time_ms
             outcome = {
                 "record_type": "outcome",
                 "event_id": event_id,
@@ -903,21 +949,25 @@ def _track_outcomes(state: dict, current_price: float, now_ms: int):
                 "system": item["system"],
                 "interval": item["interval"],
                 "horizon": label,
-                "target_time_ms": event_time_ms + horizon_ms,
-                "observed_time_ms": int(now_ms),
+                "target_time_ms": target_time_ms,
+                "observed_time_ms": observed_time_ms,
+                "observation_delay_ms": observation_delay_ms,
+                "price_source": "binance_aggTrades",
+                "observation_method": "last_agg_trade_at_or_before_target",
                 "entry_price": entry,
-                "observed_price": float(current_price),
+                "observed_price": observed_price,
                 "return_pct": round(ret, 6),
                 "directional_success": (
-                    ret > 0 if item["direction"] == "bullish"
-                    else ret < 0 if item["direction"] == "bearish"
+                    ret > 0 if direction == "bullish"
+                    else ret < 0 if direction == "bearish"
                     else None
                 ),
             }
             _append_history(outcome)
             outcomes[label] = {
-                "observed_time_ms": int(now_ms),
-                "observed_price": float(current_price),
+                "observed_time_ms": observed_time_ms,
+                "observation_delay_ms": observation_delay_ms,
+                "observed_price": observed_price,
                 "return_pct": round(ret, 6),
             }
         if all(label in outcomes for label in OUTCOME_HORIZONS_MS):
@@ -1992,8 +2042,7 @@ def main():
                 _append_history({"record_type": "processing_error", "system": "ml_rsi",
                                  "interval": interval, "event_time_ms": _utc_now_ms(), "message": str(exc)[:500]})
 
-    if current_price is not None:
-        _track_outcomes(state, current_price, now_ms)
+    _track_outcomes(state, now_ms)
     _flush_pending_telegram_alerts(state, now_ms)
     try:
         _send_daily_summary(state, now_ms, market, current_price)
