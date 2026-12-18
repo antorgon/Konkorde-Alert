@@ -45,7 +45,7 @@ El script lee estas variables de entorno:
 - `TELEGRAM_TOKEN`: token del bot de Telegram.
 - `TELEGRAM_CHAT_ID`: chat o grupo destinatario.
 
-Guárdalas como GitHub Actions Secrets; no las escribas en el código ni en el README. El script usa el endpoint público de klines de Binance (`https://data-api.binance.vision/api/v3/klines`) y no necesita claves privadas de Binance.
+Guárdalas como GitHub Actions Secrets; no las escribas en el código ni en el README. El script usa los endpoints públicos de klines (`/api/v3/klines`) y operaciones agregadas (`/api/v3/aggTrades`) de Binance, en `data-api.binance.vision`; no necesita claves privadas de Binance.
 
 `send_telegram()` marca un envío como correcto únicamente si la respuesta de Telegram contiene `ok: true`. Si faltan credenciales o Telegram rechaza el mensaje, el error queda registrado sin guardar la URL que contiene el token.
 
@@ -54,12 +54,13 @@ El workflow usa Python 3.11 e instala el conjunto fijado en `requirements.txt`. 
 ## 4. Obtención de datos y temporalidades
 
 - Símbolo: `BTCUSDT`.
-- Endpoint: Binance public market data, klines.
+- Endpoints: Binance public market data, klines (`/api/v3/klines`) para los indicadores y operaciones agregadas (`/api/v3/aggTrades`) para medir resultados.
 - El ciclo usa `MARKET_LOOKBACK = 1000` para intervalos normales y solicita 2031 velas para M15/H1, que participan en ML RSI. Binance sirve como máximo 1000 velas por petición; `get_klines()` divide solicitudes mayores en lotes.
 - Binance limita cada petición de klines a 1000 velas. Para solicitudes superiores, `get_klines()` encadena lotes hacia atrás mediante `endTime`.
 - BitMan y Koncorde procesan H1, H4, D1 y 1W.
 - ML RSI procesa 15m y 1h. Solicita 2031 velas: 2000 de ventana de clustering, más las velas necesarias para inicializar RSI(27) y SMA(4).
 - Se exige un mínimo de 100 velas cerradas válidas para procesar una temporalidad.
+- Cuando vence un horizonte de resultado, se hace una consulta a `aggTrades` con `endTime` igual al objetivo y `limit=1`; esto no cambia la frecuencia de los ciclos del workflow.
 
 Las velas cerradas y la vela viva se separan por `close_time`. Los indicadores se calculan sobre la serie que incluye la vela viva cuando está disponible.
 
@@ -276,7 +277,7 @@ La retención conserva los registros con una fecha interpretable dentro de los �
 
 El código registra como envíos confirmados solo las respuestas Telegram con `ok: true`. Para revisar fallos, busca `processing_error`, `telegram_alert_queued` y `telegram_delivery_error`; para una limpieza, busca `history_retention`.
 
-El seguimiento de resultados registra variaciones observadas a 1, 3, 6, 12 y 24 horas para señales direccionales emitidas por BitMan, ML RSI y eventos Koncorde cuando corresponda. Es un histórico, no una predicción. ML RSI también registra una clasificación por cada nueva vela M15/H1 cerrada que procesa.
+El seguimiento de resultados mide a 1, 3, 6, 12 y 24 horas las señales direccionales emitidas por BitMan, ML RSI y eventos Koncorde cuando corresponde. Para cada horizonte usa el precio de la última operación agregada de Binance con hora igual o anterior al objetivo (`endTime=target_time_ms`, `limit=1`); no usa el precio del primer ciclo posterior. `observed_time_ms` guarda la hora de esa operación y `observation_delay_ms` indica cuánto precede al objetivo. Como no siempre hay una operación en el milisegundo exacto, ese desfase permite evaluar la precisión temporal de cada medición. Si falla la consulta, el resultado queda pendiente y se reintenta en el siguiente ciclo. Es un histórico, no una predicción. ML RSI también registra una clasificación por cada nueva vela M15/H1 cerrada que procesa.
 
 No borres ni sustituyas manualmente los ficheros persistentes mientras el workflow está activo. Mantén `state.json` para conservar las líneas base, candidaturas y entregas pendientes.
 
@@ -332,7 +333,7 @@ Este apartado conserva la evolución funcional y aclara qué especificación pre
 5. **Eventos intravela:** se conserva una sola candidatura por vela; si se revierte, se invalida y no se crea otra candidatura en esa misma vela.
 6. **Mensajes y precio:** los mensajes se simplificaron; el precio provisional corresponde a la detección y el precio de resolución al cierre de la vela.
 7. **ML RSI – clasificación y resolución:** se procesan la última vela cerrada y la viva con datos hasta cada vela; las candidaturas se resuelven contra su vela exacta o como NO VERIFICABLE si ya no está disponible.
-8. **Seguimiento de resultados:** las señales direccionales enviadas se incorporan a `tracked_events`; estados neutros no se consideran operaciones direccionales.
+8. **Seguimiento de resultados:** las señales direccionales enviadas se incorporan a `tracked_events`; estados neutros no se consideran direccionales. Cada horizonte usa el último trade agregado hasta la hora objetivo y registra su desfase.
 9. **Confirmación Telegram:** faltan secretos o una respuesta distinta de `ok: true` ya no se tratan como envío correcto.
 10. **Protección del token:** los errores ya no guardan la URL completa del bot en los logs o en el JSONL.
 11. **Continuidad de ciclo:** los errores al enviar el aviso de datos o el resumen diario no terminan el ciclo; los avisos de datos quedan pendientes y se reintentan.
@@ -362,7 +363,7 @@ La revisión del script incluye:
 - **Candidaturas antiguas:** `_resolve_pending()` resuelve como NO VERIFICABLE una candidatura cuya vela exacta ya no está disponible y limpia la clave pendiente.
 - **Cambio ML RSI a GRIS:** la marca de vela evita volver a enviar en el cierre una transición ya notificada durante la vela viva.
 - **Reintento ML RSI:** el cursor de la última vela cerrada avanza después de procesar el evento; un fallo de envío no queda marcado como vela procesada.
-- **Seguimiento de resultados:** `_send_transition()` registra señales direccionales enviadas; estados neutros no se consideran operaciones.
+- **Seguimiento de resultados:** `_send_transition()` registra señales direccionales enviadas; estados neutros no se consideran direccionales. El precio se consulta por hora objetivo en `aggTrades`; si falla, el horizonte permanece pendiente para reintento.
 - **Telegram:** hasta tres intentos ante fallos transitorios; validación de `ok: true`; errores con detalles útiles y token/URL redactados.
 - **Alertas pendientes:** los avisos de datos que fallan permanecen en `state.json` y se reintentan; si falla el resumen diario, no se marca como enviado.
 - **Retención JSONL:** poda diaria, atómica, de registros anteriores a 30 días, sin fecha interpretable, vacíos o inválidos; mantiene intacto el estado operativo.
