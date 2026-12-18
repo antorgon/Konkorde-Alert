@@ -326,7 +326,7 @@ La revisión del script incluye:
 - **Telegram:** hasta tres intentos ante fallos transitorios; validación de `ok: true`; errores con detalles útiles y token/URL redactados.
 - **Alertas pendientes:** los avisos de datos que fallan permanecen en `state.json` y se reintentan; si falla el resumen diario, no se marca como enviado.
 - **Retención JSONL:** poda diaria, atómica, de registros anteriores a 30 días, sin fecha interpretable, vacíos o inválidos; mantiene intacto el estado operativo.
-- **Migración de indicadores:** `indicator_revision` rebasa las líneas base antiguas, registra candidaturas que no se pueden resolver con la fórmula nueva y conserva `tracked_events` y el historial.
+- **Migración de indicadores:** `indicator_revision` rebasa solo los sistemas cuyas fórmulas cambiaron. Si se ajusta únicamente ML RSI, conserva las líneas base y candidaturas de Koncorde/BitMan; el historial y `tracked_events` se mantienen.
 - **Workflow:** la configuración y el mecanismo de reintentos se documentan a partir del YAML actual.
 - **Dependencias:** `requirements.txt` fija las versiones directas y transitivas resueltas en una ejecución correcta con Python 3.11.
 
