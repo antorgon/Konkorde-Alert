@@ -489,8 +489,8 @@ def motivo_espera(row) -> str:
 
 
 # --------------------------- SISTEMA 3: ML RSI (BackQuant) ---------------------------
-# Reproducción del Pine v5 proporcionado: RSI(14) sobre close, EMA(4),
-# K-means 1D de tres grupos y ventana inclusiva maxData=3000 (3001 valores).
+# Algoritmo BackQuant con los parámetros indicados para el bot:
+# RSI(27) sobre low, SMA(4), K-means 1D y maxData=3000 (3001 valores).
 # Se corrige el defecto de arrays del Pine y se mantienen centroides robustos.
 # Se corrige el uso de array.new_float(3) + array.push() del Pine:
 # las distancias y centroides se construyen con exactamente tres elementos.
@@ -498,13 +498,13 @@ def motivo_espera(row) -> str:
 #
 # La clasificación se calcula para la última vela cerrada y la vela viva,
 # cada una usando únicamente los datos disponibles hasta esa misma vela.
-ML_RSI_SOURCE = "close"
-ML_RSI_LENGTH = 14
+ML_RSI_SOURCE = "low"
+ML_RSI_LENGTH = 27
 ML_RSI_SMOOTH_PERIOD = 4
-ML_RSI_MAX_DATA = 3000  # Pine: ventana inclusiva de hasta 3001 valores RSI.
+ML_RSI_MAX_DATA = 3000  # Ventana inclusiva de hasta 3001 valores RSI.
 ML_RSI_MAX_ITER = 1000
-# 3001 muestras clasificables más las 14 velas previas para iniciar RSI(14).
-ML_RSI_FETCH_LIMIT = ML_RSI_MAX_DATA + 1 + ML_RSI_LENGTH
+# 3001 muestras clasificables más 30 velas para iniciar RSI(27) y SMA(4).
+ML_RSI_FETCH_LIMIT = ML_RSI_MAX_DATA + 1 + ML_RSI_LENGTH + ML_RSI_SMOOTH_PERIOD - 1
 # El Pine declara minThresh=10, maxThresh=90 y step=5, pero el array
 # factors resultante no se utiliza en el clustering ni en los umbrales.
 # perfAlpha=10 también está declarado, pero no interviene en el algoritmo.
@@ -601,12 +601,11 @@ def compute_ml_rsi(df: pd.DataFrame, rsi_length: int = ML_RSI_LENGTH,
                     smooth_period: int = ML_RSI_SMOOTH_PERIOD,
                     max_data: int = ML_RSI_MAX_DATA, max_iter: int = ML_RSI_MAX_ITER,
                     copy: bool = True) -> pd.DataFrame:
-    """RSI(14) sobre close, EMA(4) y clasificación K-means sin lookahead."""
+    """RSI(27) sobre low, SMA(4) y clasificación K-means sin lookahead."""
     if copy:
         df = df.copy()
     rsi = _rsi_wilder(df[ML_RSI_SOURCE], rsi_length)
-    # ta.ema inicia en el primer RSI válido y usa alpha=2/(periodo+1).
-    rsi = rsi.ewm(span=smooth_period, adjust=False, min_periods=1).mean()
+    rsi = rsi.rolling(smooth_period, min_periods=smooth_period).mean()
     df["ml_rsi"] = rsi
 
     df["ml_long_s"] = np.nan
@@ -776,7 +775,7 @@ HISTORY_FILE = "signals_history.jsonl"
 BITMAN_INTERVALS = ("1h", "4h", "1d", "1w")
 KONCORDE_INTERVALS = ("1h", "4h", "1d", "1w")
 ML_RSI_INTERVALS = ("15m", "1h")
-INDICATOR_REVISION = "koncorde-verde-backquant-rsi14-close-ema4-v1"
+INDICATOR_REVISION = "koncorde-verde-backquant-rsi27-low-sma4-v2"
 
 INTERVAL_MS = {
     "15m": 15 * 60 * 1000,
