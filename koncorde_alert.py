@@ -607,6 +607,38 @@ def save_state(state: dict):
 
 
 # --------------------------- TELEGRAM ---------------------------
+def _telegram_failure_message(exc: Exception | None = None, response=None) -> str:
+    """Describe el fallo sin incluir la URL, que contiene el token del bot."""
+    if response is None and exc is not None:
+        response = getattr(exc, "response", None)
+
+    details = []
+    status_code = getattr(response, "status_code", None)
+    if status_code is not None and status_code >= 400:
+        details.append(f"HTTP {status_code}")
+
+    try:
+        result = response.json() if response is not None else None
+    except (ValueError, TypeError, AttributeError):
+        result = None
+
+    if isinstance(result, dict):
+        error_code = result.get("error_code")
+        if error_code is not None and error_code != status_code:
+            details.append(f"código Telegram {error_code}")
+        description = result.get("description")
+        if description:
+            details.append(str(description)[:250])
+
+    if not details:
+        details.append(type(exc).__name__ if exc is not None else "respuesta no válida")
+
+    message = "; ".join(details)
+    if TELEGRAM_TOKEN:
+        message = message.replace(TELEGRAM_TOKEN, "[redacted]")
+    return f"Telegram no confirmó el envío ({message})."
+
+
 def send_telegram(message: str):
     if not TELEGRAM_TOKEN or not TELEGRAM_CHAT_ID:
         raise RuntimeError("Faltan TELEGRAM_TOKEN / TELEGRAM_CHAT_ID; no se puede enviar a Telegram.")
@@ -627,17 +659,19 @@ def send_telegram(message: str):
             response.raise_for_status()
             result = response.json()
             if not isinstance(result, dict) or result.get("ok") is not True:
-                raise RuntimeError("Telegram no confirmó el envío.")
+                raise RuntimeError(_telegram_failure_message(response=response)) from None
             return
         except (requests.Timeout, requests.ConnectionError, requests.HTTPError) as exc:
             last_error = exc
             status_code = getattr(getattr(exc, "response", None), "status_code", None)
             if status_code is not None and status_code < 500 and status_code != 429:
-                raise
+                raise RuntimeError(_telegram_failure_message(exc)) from None
             if attempt < 2:
                 time.sleep(1 + attempt)
+        except requests.RequestException as exc:
+            raise RuntimeError(_telegram_failure_message(exc)) from None
     if last_error:
-        raise last_error
+        raise RuntimeError(_telegram_failure_message(last_error)) from None
 
 
 # --------------------------- PROCESAMIENTO MULTITEMPORALIDAD ---------------------------
