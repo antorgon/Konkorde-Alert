@@ -361,6 +361,7 @@ La revisión del script incluye:
 
 - **Candidaturas antiguas:** `_resolve_pending()` resuelve como NO VERIFICABLE una candidatura cuya vela exacta ya no está disponible y limpia la clave pendiente.
 - **Cambio ML RSI a GRIS:** la marca de vela evita volver a enviar en el cierre una transición ya notificada durante la vela viva.
+- **Reintento ML RSI:** el cursor de la última vela cerrada avanza después de procesar el evento; un fallo de envío no queda marcado como vela procesada.
 - **Seguimiento de resultados:** `_send_transition()` registra señales direccionales enviadas; estados neutros no se consideran operaciones.
 - **Telegram:** hasta tres intentos ante fallos transitorios; validación de `ok: true`; errores con detalles útiles y token/URL redactados.
 - **Alertas pendientes:** los avisos de datos que fallan permanecen en `state.json` y se reintentan; si falla el resumen diario, no se marca como enviado.
