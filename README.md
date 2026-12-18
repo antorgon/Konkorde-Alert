@@ -11,7 +11,7 @@ El bot consulta datos públicos de mercado de Binance para `BTCUSDT`, calcula in
 | Sistema | Temporalidades | Función |
 |---|---|---|
 | BitMan | H1, H4, D1, 1W | Veredicto `COMPRAR`, `VENDER` o `ESPERAR`. |
-| Koncorde | H1, H4, D1, 1W | Detecta transiciones de la serie `media` respecto al área de volumen. |
+| Koncorde | H1, H4, D1, 1W | Avisa cuando la serie `verde` entra o sale del área amarilla de Koncorde. |
 | ML RSI | 15m y 1h | Clasifica el RSI suavizado en verde, rojo o gris mediante K-means 1D. |
 
 El script separa las velas cerradas de la vela en curso usando los tiempos de Binance. Las transiciones detectadas en la vela viva pueden notificarse como provisionales y se resuelven cuando se dispone del cierre de esa vela.
@@ -55,101 +55,62 @@ El workflow usa Python 3.11 e instala el conjunto fijado en `requirements.txt`. 
 
 - Símbolo: `BTCUSDT`.
 - Endpoints: Binance public market data, klines (`/api/v3/klines`) para los indicadores y operaciones agregadas (`/api/v3/aggTrades`) para medir resultados.
-- El ciclo usa `MARKET_LOOKBACK = 1000` para intervalos normales y solicita 2031 velas para M15/H1, que participan en ML RSI. Binance sirve como máximo 1000 velas por petición; `get_klines()` divide solicitudes mayores en lotes.
-- Binance limita cada petición de klines a 1000 velas. Para solicitudes superiores, `get_klines()` encadena lotes hacia atrás mediante `endTime`.
+- El ciclo usa `MARKET_LOOKBACK = 1000` para intervalos normales y solicita 3015 velas para M15/H1. `get_klines()` divide las solicitudes en lotes de hasta 1000 velas.
+- Para obtener el histórico adicional, `get_klines()` encadena lotes hacia atrás mediante `endTime`.
 - BitMan y Koncorde procesan H1, H4, D1 y 1W.
-- ML RSI procesa 15m y 1h. Solicita 2031 velas: 2000 de ventana de clustering, más las velas necesarias para inicializar RSI(27) y SMA(4).
+- ML RSI procesa 15m y 1h. Solicita 3015 velas: hasta 3001 valores RSI para clustering y 14 velas anteriores para iniciar RSI(14).
 - Se exige un mínimo de 100 velas cerradas válidas para procesar una temporalidad.
 - Cuando vence un horizonte de resultado, se hace una consulta a `aggTrades` con `endTime` igual al objetivo y `limit=1`; esto no cambia la frecuencia de los ciclos del workflow.
 
 Las velas cerradas y la vela viva se separan por `close_time`. Los indicadores se calculan sobre la serie que incluye la vela viva cuando está disponible.
 
-## 5. Koncorde: cálculo y disparador vigente
+## 5. Koncorde: cálculo y disparador
 
-### 5.1 Qué línea genera el evento
+### 5.1 Series que aparecen en la captura
 
-El único disparador de las alertas Koncorde es la serie `media` (EMA de `marron`) cuando cambia de posición respecto al área delimitada por cero y `marron`. La serie `verde` no dispara eventos; tampoco lo hace el cruce entre `verde` y `media`.
+El Pine adjunto dibuja la montaña amarilla con la serie `marron`, entre esa línea y el nivel cero. La serie verde que se debe seguir es `verde = marron + oscp`. La serie `media` es la EMA(15) de `marron`; no es la línea verde ni determina estos avisos.
 
-El área se calcula geométricamente como:
+La comprobación del bot usa la misma geometría:
 
 ```python
 limite_inferior = min(0, marron)
 limite_superior = max(0, marron)
+dentro = limite_inferior <= verde <= limite_superior
 ```
 
-La posición de la serie `media` se clasifica en:
+Esto también funciona cuando `marron` está bajo cero.
 
-- `dentro`: está entre ambos límites, incluidos.
-- `fuera_arriba`: está por encima del límite superior.
-- `fuera_abajo`: está por debajo del límite inferior.
+### 5.2 Avisos de entrada y salida
 
-### 5.2 Eventos
-
-| Transición | Texto de alerta |
+| Cambio observado | Aviso |
 |---|---|
-| Fuera por arriba → dentro | **Entrada en el área de volumen desde arriba** |
-| Fuera por abajo → dentro | **Entrada en el área de volumen desde abajo** |
-| Dentro → fuera por arriba | **Salida del área de volumen por arriba** |
-| Dentro → fuera por abajo | **Salida del área de volumen por abajo** |
+| Fuera por arriba → dentro | Línea verde entra en el área amarilla desde arriba |
+| Fuera por abajo → dentro | Línea verde entra en el área amarilla desde abajo |
+| Dentro → fuera por arriba | Línea verde sale del área amarilla por arriba |
+| Dentro → fuera por abajo | Línea verde sale del área amarilla por abajo |
 
-Permanecer dentro o fuera no genera eventos nuevos. Un cambio directo de `fuera_arriba` a `fuera_abajo` (o viceversa) sin transición observada por el interior no genera una entrada/salida.
+El bot evalúa la vela en curso y envía el cambio como provisional. Permanecer dentro o fuera no genera avisos repetidos. Al iniciar o migrar la fórmula, guarda una línea base sin notificar el estado que ya estaba activo.
 
-Al iniciar el seguimiento, si no existe posición anterior guardada, el bot establece una línea base y no emite una alerta inicial. Si la línea marrón cambia de signo, se actualiza la referencia sin generar un evento artificial por inversión de la montaña.
+### 5.3 Oscilaciones intravela
 
-### 5.3 Candidatura por vela y prevención de duplicados
+Cada vela puede crear como máximo una candidatura Koncorde. Si la línea vuelve a salir del área antes del cierre, la candidatura se marca como invalidada y no se envía otra candidatura en esa misma vela aunque vuelva a cruzar el borde.
 
-Una misma vela puede generar como máximo una candidatura de evento Koncorde. Si la posición intravela revierte después de la primera transición:
+Al cerrar la vela, el bot compara el estado final con la candidatura:
 
-1. La candidatura se marca como invalidada en el estado/histórico.
-2. Se actualiza la posición viva observada.
-3. No se permite generar una segunda candidatura en esa misma vela, aunque la posición vuelva a cruzar el límite.
+- **CONFIRMADA:** la línea verde mantiene al cierre la posición objetivo respecto al área amarilla.
+- **INVALIDADA:** la línea verde revierte la transición antes del cierre o termina en otra posición.
+- **NO VERIFICABLE:** no está disponible la vela exacta que originó el aviso.
 
-Esta protección evita alertas repetidas por oscilaciones intravela alrededor de un límite móvil (incluido el movimiento de la línea marrón).
+### 5.4 Filtros e información adicional
 
-### 5.4 Resolución al cierre
+La entrada o salida geométrica es el disparador. TSA, ADX/DI y BBWP se calculan y aparecen como contexto; no bloquean la alerta ni exigen una puntuación mínima.
 
-La candidatura guarda el identificador de la vela, la posición objetivo, el evento, el lado y el ID del evento original. Si la vela exacta ya no está disponible en el histórico descargado, se resuelve como NO VERIFICABLE y se elimina la candidatura para evitar que quede bloqueada.
+### 5.5 Mensajes y precios
 
-- **CONFIRMADA:** la serie `media` termina al cierre en la posición objetivo de la candidatura y esta no fue invalidada.
-- **INVALIDADA:** la candidatura se revirtió intravela o la media no terminó en la posición esperada.
-- **NO VERIFICABLE:** no se pudo recuperar la vela exacta para comprobar el resultado.
+Los mensajes indican la temporalidad, si la línea verde entra o sale y por qué lado, además de volatilidad BBWP, TS e interpretación ADX/DI.
 
-TS y ADX/DI son informativos: no intervienen en la decisión de confirmar o invalidar el evento.
-
-### 5.5 Filtros: especificación histórica y comportamiento actual
-
-En documentación intermedia existieron referencias a tres filtros (valor verde, TSA y ADX/DI), así como a una puntuación de 2/3 filtros. Otras revisiones posteriores especificaron expresamente la eliminación de esos filtros como condición de disparo.
-
-**En el script vigente inspeccionado, `_process_koncorde()` no aplica filtros ni una puntuación mínima para generar el evento.** La transición geométrica de `media` es suficiente. TSA, ADX/DI y BBWP se calculan y se muestran como información, pero no bloquean ni generan la alerta Koncorde. La serie `verde` se calcula y se conserva para BitMan, pero no dispara el evento Koncorde.
-
-### 5.6 Mensajes Telegram y precio
-
-Las alertas provisionales y las resoluciones Koncorde contienen:
-
-- Cabecera `KONCORDE BTCUSDT` y temporalidad.
-- Descripción explícita de entrada/salida y lado.
-- Precio en negrita.
-- Volatilidad BBWP.
-- TS alcista/bajista.
-- Interpretación textual de ADX/DI.
-
-Precio:
-
-- **Provisional:** `Precio en detección`, tomado del `close` de la vela viva en el ciclo que detecta la transición. Es el último precio disponible en esa vela en ese instante, no necesariamente el precio de cierre definitivo.
-- **Confirmada/invalidada/no verificable:** `Precio de cierre`, tomado del `close` de la vela cerrada que resuelve la candidatura.
-
-La interpretación ADX/DI implementada es:
-
-| Condición | Texto |
-|---|---|
-| ADX < 20 | `Tendencia débil: sin dirección clara.` |
-| 20 ≤ ADX < 25 y DI+ > DI− | `Tendencia moderada: alcista.` |
-| 20 ≤ ADX < 25 y DI− > DI+ | `Tendencia moderada: bajista.` |
-| ADX ≥ 25 y DI+ > DI− | `Tendencia fuerte: alcista.` |
-| ADX ≥ 25 y DI− > DI+ | `Tendencia fuerte: bajista.` |
-| DI+ = DI− con ADX ≥ 20 | `sin dirección definida` |
-
-Si faltan datos, se muestra `Tendencia: datos no disponibles`. TS es un indicador separado y se comunica como `TS: alcista` o `TS: bajista`; no debe confundirse con la interpretación ADX/DI.
+- **Provisional:** el precio es el `close` disponible en el ciclo que detecta el cambio; puede variar antes del cierre definitivo.
+- **Resolución:** el precio es el `close` de la vela cerrada que resuelve la candidatura.
 
 ## 6. Fórmulas e indicadores
 
@@ -157,17 +118,17 @@ Los parámetros siguientes se leen del script vigente. Las referencias al Pine o
 
 ### 6.1 Koncorde
 
-El código implementa:
+El código reproduce las series del Pine adjunto:
 
-- Precio típico `OHLC4`.
-- PVI/NVI.
-- EMA de periodo 15 para suavizar PVI/NVI; `media` es la EMA(15) de `marron`.
-- Ventanas rolling de 90 para máximos/mínimos de PVI/NVI suavizados.
-- `xmf`: ratio de flujo positivo/negativo (longitud 14), sin convertirlo a MFI 0–100 en el código actual y devuelve NaN cuando el flujo negativo es cero. Esto difiere de la fórmula de MFI estándar y de una variante pública de Koncorde, que aplican `100 - 100/(1 + ratio)` ([TradingView](https://www.tradingview.com/support/solutions/43000502348-money-flow-mfi/), [Pine de Koncorde](https://github.com/ferromariano/pinecode-scripts/blob/main/koncorde.md)). El Pine exacto usado como referencia del bot no está en el repositorio; queda pendiente confirmar si el ratio bruto fue una decisión intencional.
-- RSI Wilder de OHLC4, longitud 14.
-- Bollinger sobre OHLC4: SMA(25), desviación poblacional (`ddof=0`) ×2.
-- Estocástico (21, 3).
-- `marron` combina RSI, `xmf`, oscilador Bollinger y estocástico; `verde` es `marron` más el oscilador PVI; `azul` es el oscilador NVI; `media` es EMA(15) de `marron`. Se usan los nombres de las series para evitar ambigüedad con los colores de cada variante visual.
+- Precio `OHLC4`; PVI/NVI inicializados en 100 y actualizados con la variación del cierre cuando sube/baja el volumen.
+- EMA(15) de PVI/NVI y del área marrón, sembrada con la primera SMA completa. Los rangos del oscilador PVI/NVI usan hasta 90 muestras desde que existe la EMA.
+- `xmf`: flujo positivo/negativo de HLC3 en una ventana de 14 barras, convertido a 0–100 mediante `100 - 100/(1 + ratio)`; devuelve 50 cuando el flujo negativo es cero.
+- RSI Wilder(14) de OHLC4; si la pérdida media es cero, devuelve 100, como el Pine.
+- Oscilador Bollinger de OHLC4: SMA(25), desviación poblacional y ancho de banda de cuatro desviaciones; devuelve cero si el ancho es cero.
+- Estocástico de OHLC4 (21, 3); si el rango máximo/mínimo es cero, el %K bruto vale cero.
+- `marron = (xrsi + xmf + boll_osc + stoc/3) / 2`; `verde = marron + oscp`; `azul` usa el oscilador NVI; `media` es EMA(15) de `marron`.
+
+La alerta de la captura compara `verde` con el área entre cero y `marron`. `media` se conserva como serie del indicador y dato de auditoría, pero no es el disparador de Koncorde.
 
 ### 6.2 Trend Speed Analyzer (TS/TSA)
 
@@ -221,23 +182,20 @@ BBWP es informativo; no determina dirección ni bloquea las señales.
 
 ### 6.6 ML RSI
 
-ML RSI se ejecuta solo en 15m y 1h:
+ML RSI se ejecuta en 15m y 1h con los valores por defecto del Pine BackQuant adjunto:
 
-- Fuente: mínimo (`low`).
-- RSI Wilder de longitud 27.
-- Suavizado SMA(4).
-- K-means unidimensional de tres grupos.
-- Semillas iniciales en percentiles 25, 50 y 75.
-- Ventana de hasta 2001 valores RSI (maxData=2000, incluyendo la barra actual) y hasta 1001 iteraciones del bucle (parámetro máximo 1000 más la iteración inclusiva del código).
-- RSI por encima del centroide superior (`long_S = centroids[2]`): `verde`.
-- RSI por debajo del centroide inferior (`short_S = centroids[0]`): `rojo`.
-- Entre ambos centroides: `gris`.
+- Fuente `close`, RSI Wilder(14), suavizado EMA(4).
+- K-means unidimensional de tres grupos, con semillas en los percentiles 25, 50 y 75.
+- `maxData=3000`: hasta 3001 valores RSI, incluyendo la barra clasificada; `maxIter=1000`, con el límite inclusivo del bucle Pine.
+- RSI por encima del centroide superior: `verde`; por debajo del inferior: `rojo`; entre ambos: `gris`.
 
-La función calcula la clasificación como máximo para las tres últimas filas: las dos velas cerradas más recientes y la viva; el procesador consume la última cerrada y la viva. Cada fila usa una ventana histórica que termina en ella, por lo que la clasificación de la vela cerrada no utiliza información de la vela viva posterior (sin *lookahead*). No se reclasifica todo el histórico.
+La función clasifica las tres últimas filas por separado: cierres recientes y vela viva, usando solo la información disponible hasta cada fila. Si una candidatura pendiente sigue dentro del histórico, se calcula su clasificación exacta aunque ya no esté entre las tres últimas filas. Si no se recupera su vela, queda como NO VERIFICABLE.
 
-Esta corrección evita que la última vela cerrada llegue al procesador con `ml_señal = None` por haber clasificado únicamente la vela viva. También permite buscar la vela exacta asociada a una candidatura. Si la vela no está descargada o no tiene una clasificación válida, la resolución se registra como no verificable. **Límite detectado:** si la vela pendiente sigue descargada pero queda fuera de las tres filas clasificadas, tendrá `ml_señal = None` y se resolverá como NO VERIFICABLE igualmente; el código no la clasifica bajo demanda.
+El Pine declara `minThresh`, `maxThresh`, `step` y `perfAlpha`, pero no los utiliza para formar los centroides ni decidir el color. El código corrige la inicialización de arrays defectuosa del Pine y conserva el centroide anterior cuando un grupo queda vacío.
 
-La implementación conserva los parámetros solicitados para el bot (fuente `low`, RSI 27 y SMA(4)) y aplica el resto de la configuración algorítmica del Pine: `maxData=2000`, `maxIter=1000`, semillas en percentiles 25/50/75 y clasificación verde por el centroide superior y roja por el inferior. El Pine declara `minThresh=10`, `maxThresh=90`, `step=5` y `perfAlpha=10`, pero esas entradas no intervienen en el cálculo de centroides ni en la clasificación del código compartido. Se corrige además la inicialización de arrays del Pine (`array.new_float(3)` seguida de `array.push()`), que introduce tres elementos `na` antes de los valores calculados. Los grupos vacíos conservan su centroide anterior como protección frente a `NaN`; por ello, esta es una implementación Python robusta de la lógica pretendida, no una reproducción de los efectos del defecto de arrays del Pine.
+Se solicitan 3015 velas para mantener hasta 3001 valores RSI completos y las 14 velas anteriores necesarias para inicializar RSI(14). Como Binance limita cada petición a 1000 velas, son cuatro peticiones de klines por cada intervalo ML: dos más por ciclo que con el límite anterior de 2031 velas. La cadencia del workflow sigue igual.
+
+Telegram avisa cada cambio observado de estado rojo, verde o gris en la vela viva. La primera lectura tras cambiar la fórmula solo fija la nueva línea base, para que el reajuste no parezca una transición real.
 
 ## 7. Resumen diario Telegram
 
@@ -247,7 +205,7 @@ Contenido implementado:
 
 - Precio actual BTCUSDT.
 - BitMan H1/H4/D1/1W: veredicto, motivo, AO, ADX subiendo/sin subir, estado positivo/negativo/neutro o cruce de Koncorde y BBWP.
-- Koncorde H1/H4/D1/1W: posición de la serie `media` respecto al área de volumen y TS.
+- Koncorde H1/H4/D1/1W: posición de la serie `verde` respecto al área amarilla y TS.
 - ML RSI 15m y 1h: color, RSI y posible candidatura provisional pendiente.
 - Si faltan datos de una temporalidad, se informa en esa línea.
 
@@ -266,6 +224,7 @@ Guarda el estado que debe sobrevivir entre ciclos:
 - Alertas de datos pendientes de entrega en `pending_telegram_alerts`.
 - Errores y recuperaciones de datos, seguimiento de resultados y `daily_summary_sent`.
 - `history_retention_day`, que evita ejecutar la limpieza más de una vez por día UTC.
+- `indicator_revision`, que registra qué fórmulas están activas y evita avisos falsos al migrar las líneas base.
 
 El archivo se guarda de forma atómica. La limpieza del historial no borra ni reinicia este estado.
 
@@ -327,12 +286,12 @@ Una alerta provisional puede invalidarse antes del cierre; no equivale a una con
 Este apartado conserva la evolución funcional y aclara qué especificación prevalece:
 
 1. **Sistemas y temporalidades:** BitMan H1/H4/D1/1W, Koncorde H1/H4/D1/1W y ML RSI M15/H1.
-2. **Disparador Koncorde:** se consolidó en la transición de la serie `media` respecto al área entre cero y `marron`. La serie `verde` y su cruce con `media` no disparan el evento.
+2. **Disparador Koncorde:** se sigue la serie `verde` frente al área entre cero y `marron`; se avisa al entrar o salir del área amarilla.
 3. **Filtros Koncorde:** las versiones anteriores describieron filtros y puntuaciones que el script vigente no aplica como requisito de alerta. TS, ADX/DI y BBWP son informativos.
 4. **Cambio de signo de marrón:** se mantiene la protección para evitar eventos artificiales al invertirse el lado de la montaña.
 5. **Eventos intravela:** se conserva una sola candidatura por vela; si se revierte, se invalida y no se crea otra candidatura en esa misma vela.
 6. **Mensajes y precio:** los mensajes se simplificaron; el precio provisional corresponde a la detección y el precio de resolución al cierre de la vela.
-7. **ML RSI – clasificación y resolución:** se procesan la última vela cerrada y la viva con datos hasta cada vela; las candidaturas se resuelven contra su vela exacta o como NO VERIFICABLE si ya no está disponible.
+7. **ML RSI – clasificación y resolución:** RSI(14) sobre `close`, EMA(4) y K-means con `maxData=3000); se avisa cada cambio observado a rojo, verde o gris y se clasifica bajo demanda una candidatura pendiente si su vela sigue disponible.
 8. **Seguimiento de resultados:** las señales direccionales enviadas se incorporan a `tracked_events`; estados neutros no se consideran direccionales. Cada horizonte usa el último trade agregado hasta la hora objetivo y registra su desfase.
 9. **Confirmación Telegram:** faltan secretos o una respuesta distinta de `ok: true` ya no se tratan como envío correcto.
 10. **Protección del token:** los errores ya no guardan la URL completa del bot en los logs o en el JSONL.
@@ -367,10 +326,11 @@ La revisión del script incluye:
 - **Telegram:** hasta tres intentos ante fallos transitorios; validación de `ok: true`; errores con detalles útiles y token/URL redactados.
 - **Alertas pendientes:** los avisos de datos que fallan permanecen en `state.json` y se reintentan; si falla el resumen diario, no se marca como enviado.
 - **Retención JSONL:** poda diaria, atómica, de registros anteriores a 30 días, sin fecha interpretable, vacíos o inválidos; mantiene intacto el estado operativo.
+- **Migración de indicadores:** `indicator_revision` rebasa las líneas base antiguas, registra candidaturas que no se pueden resolver con la fórmula nueva y conserva `tracked_events` y el historial.
 - **Workflow:** la configuración y el mecanismo de reintentos se documentan a partir del YAML actual.
 - **Dependencias:** `requirements.txt` fija las versiones directas y transitivas resueltas en una ejecución correcta con Python 3.11.
 
-Primera revisión de indicadores: se detectó una diferencia material en la fórmula de `xmf`, una descripción antigua de los estados AO en este README y una limitación de clasificación de velas ML RSI pendientes que quedan fuera de las tres filas calculadas. La fórmula de `xmf` aún necesita confirmación antes de alterar señales en producción.
+Revisión de indicadores de esta entrega: `xmf` ya sigue la fórmula del Pine Bitacor; Koncorde vigila la serie `verde` frente al área amarilla; ML RSI usa RSI(14) de `close`, EMA(4) y `maxData=3000`. Las candidaturas ML antiguas se clasifican si su vela continúa en el histórico. Una migración registra el cambio de fórmula, rebasa las líneas base y conserva el historial y los resultados previos.
 
 Este repositorio no incluye una suite de pruebas automatizadas ni una prueba que envíe mensajes de Telegram por sí sola. La validación de la entrega se revisa en los resultados del workflow y en los registros de confirmación.
 
