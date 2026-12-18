@@ -1525,18 +1525,91 @@ def _log_data_error(state: dict, interval: str, exc: Exception, now_ms: int):
     item = state.get(key, {})
     first_ms = item.get("first_ms", now_ms)
     count = int(item.get("count", 0)) + 1
-    state[key] = {"first_ms": first_ms, "last_ms": now_ms, "count": count,
-                  "message": str(exc)[:500]}
+    alert_sent = bool(item.get("telegram_alert_sent", False))
+    state[key] = {
+        "first_ms": first_ms, "last_ms": now_ms, "count": count,
+        "message": str(exc)[:500], "telegram_alert_sent": alert_sent,
+    }
     _append_history({
         "record_type": "data_error", "symbol": SYMBOL, "interval": interval,
         "event_time_ms": now_ms, "message": str(exc)[:500], "consecutive_count": count,
     })
-    if count == 3:
-        send_telegram(
-            f"<b>AVISO DE DATOS · {SYMBOL} {interval.upper()}</b>\n"
-            f"Tres ciclos consecutivos sin datos válidos. Se omiten señales de esta temporalidad.\n"
-            f"Error: {str(exc)[:300]}"
-        )
+    if count >= 3 and not alert_sent:
+        event_id = f"data_error:{interval}:{first_ms}"
+        pending = state.get("pending_telegram_alerts", [])
+        if not isinstance(pending, list):
+            pending = []
+        if not any(
+            isinstance(alert, dict) and alert.get("event_id") == event_id
+            for alert in pending
+        ):
+            pending.append({
+                "event_id": event_id,
+                "context": "data_error",
+                "interval": interval,
+                "first_ms": first_ms,
+                "created_ms": now_ms,
+                "attempts": 0,
+                "message": (
+                    f"<b>AVISO DE DATOS · {SYMBOL} {interval.upper()}</b>\n"
+                    "Tres ciclos consecutivos sin datos válidos. "
+                    "Se omiten señales de esta temporalidad.\n"
+                    f"Error: {str(exc)[:300]}"
+                ),
+            })
+            _append_history({
+                "record_type": "telegram_alert_queued", "context": "data_error",
+                "event_id": event_id, "interval": interval, "event_time_ms": now_ms,
+            })
+        state["pending_telegram_alerts"] = pending
+
+
+def _flush_pending_telegram_alerts(state: dict, now_ms: int):
+    pending = state.get("pending_telegram_alerts", [])
+    if not isinstance(pending, list) or not pending:
+        return
+
+    remaining = []
+    for alert in pending:
+        if not isinstance(alert, dict) or not alert.get("message"):
+            continue
+        context = str(alert.get("context", "unknown"))
+        try:
+            send_telegram(str(alert["message"]))
+        except Exception as exc:
+            try:
+                attempts = int(alert.get("attempts", 0)) + 1
+            except (TypeError, ValueError):
+                attempts = 1
+            alert["attempts"] = attempts
+            alert["last_attempt_ms"] = now_ms
+            error_message = str(exc)
+            if TELEGRAM_TOKEN:
+                error_message = error_message.replace(TELEGRAM_TOKEN, "[redacted]")
+            _append_history({
+                "record_type": "telegram_delivery_error", "context": context,
+                "event_id": alert.get("event_id"), "event_time_ms": now_ms,
+                "attempt": attempts, "message": error_message[:500],
+            })
+            print(f"[TELEGRAM {context}] [ERROR] {error_message[:500]}")
+            remaining.append(alert)
+        else:
+            _append_history({
+                "record_type": "telegram_delivery", "context": context,
+                "event_id": alert.get("event_id"), "event_time_ms": now_ms,
+                "status": "sent", "attempt": int(alert.get("attempts", 0)) + 1,
+            })
+            if context == "data_error":
+                interval = alert.get("interval")
+                data_error = state.get(f"data_error_{interval}")
+                if (isinstance(data_error, dict)
+                        and str(data_error.get("first_ms")) == str(alert.get("first_ms"))):
+                    data_error["telegram_alert_sent"] = True
+
+    if remaining:
+        state["pending_telegram_alerts"] = remaining
+    else:
+        state.pop("pending_telegram_alerts", None)
 
 
 def _clear_data_error(state: dict, interval: str):
@@ -1819,7 +1892,18 @@ def main():
 
     if current_price is not None:
         _track_outcomes(state, current_price, now_ms)
-    _send_daily_summary(state, now_ms, market, current_price)
+    _flush_pending_telegram_alerts(state, now_ms)
+    try:
+        _send_daily_summary(state, now_ms, market, current_price)
+    except Exception as exc:
+        error_message = str(exc)
+        if TELEGRAM_TOKEN:
+            error_message = error_message.replace(TELEGRAM_TOKEN, "[redacted]")
+        print(f"[RESUMEN DIARIO] [ERROR] {error_message[:500]}")
+        _append_history({
+            "record_type": "telegram_delivery_error", "context": "daily_summary",
+            "event_time_ms": _utc_now_ms(), "message": error_message[:500],
+        })
     save_state(state)
 
 
