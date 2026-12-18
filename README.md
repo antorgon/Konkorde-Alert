@@ -32,7 +32,7 @@ Estructura actual verificada en `main`:
 
 - **Script Python:** descarga velas, calcula indicadores, procesa BitMan/Koncorde/ML RSI y envía mensajes.
 - **Workflow:** ejecuta `koncorde_alert.py`, sincroniza el repositorio y guarda los ficheros persistentes.
-- **`requirements.txt`:** declara `pandas` y `requests`; las versiones no están fijadas. El script también importa `numpy`.
+- **`requirements.txt`:** fija las versiones directas y transitivas del entorno Python 3.11 que completó correctamente la ejecución #756; incluye `numpy`, que usa el script.
 - **`state.json`:** conserva candidaturas, marcas de deduplicación, alertas pendientes, errores de datos y estado del resumen diario.
 - **`signals_history.jsonl`:** registra ciclos, señales, errores, entregas y resultados. Se añaden eventos durante la operación y una tarea diaria elimina registros fuera de la retención acordada.
 
@@ -49,7 +49,7 @@ Guárdalas como GitHub Actions Secrets; no las escribas en el código ni en el R
 
 `send_telegram()` marca un envío como correcto únicamente si la respuesta de Telegram contiene `ok: true`. Si faltan credenciales o Telegram rechaza el mensaje, el error queda registrado sin guardar la URL que contiene el token.
 
-El workflow usa Python 3.11 e instala desde `requirements.txt`. Ese archivo actualmente deja sin fijar las versiones de `pandas` y `requests`; revisa la sección de próximos pasos antes de cambiar el entorno de ejecución.
+El workflow usa Python 3.11 e instala el conjunto fijado en `requirements.txt`. Las versiones reflejan el entorno instalado en la ejecución correcta #756; cualquier actualización debe revisarse y confirmarse con una ejecución posterior.
 
 ## 4. Obtención de datos y temporalidades
 
@@ -345,7 +345,7 @@ Al actualizar el bot o su configuración:
 
 - Conserva `state.json` y `signals_history.jsonl`; no reinicies el estado para desplegar una nueva versión.
 - Mantén las credenciales como GitHub Secrets y nunca copies sus valores en logs.
-- Revisa `requirements.txt`; sus versiones aún no están fijadas.
+- Conserva las versiones fijadas de `requirements.txt`; actualízalas de forma intencional y confirma la instalación en Actions.
 - Comprueba que el workflow y el script sigan usando la ruta `koncorde_alert.py`.
 - Después de un cambio, confirma en Actions el resultado del ciclo y el `git push` de los ficheros persistentes.
 - Si esperas un aviso, busca la confirmación correspondiente en el historial; los errores quedan registrados para diagnóstico.
@@ -367,6 +367,7 @@ La revisión del script incluye:
 - **Alertas pendientes:** los avisos de datos que fallan permanecen en `state.json` y se reintentan; si falla el resumen diario, no se marca como enviado.
 - **Retención JSONL:** poda diaria, atómica, de registros anteriores a 30 días, sin fecha interpretable, vacíos o inválidos; mantiene intacto el estado operativo.
 - **Workflow:** la configuración y el mecanismo de reintentos se documentan a partir del YAML actual.
+- **Dependencias:** `requirements.txt` fija las versiones directas y transitivas resueltas en una ejecución correcta con Python 3.11.
 
 Este repositorio no incluye una suite de pruebas automatizadas ni una prueba que envíe mensajes de Telegram por sí sola. La validación de la entrega se revisa en los resultados del workflow y en los registros de confirmación.
 
