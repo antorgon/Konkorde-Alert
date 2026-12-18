@@ -6,7 +6,7 @@ independiente H1, H4, D1 y 1W para BitMan/Koncorde y M15/H1 para ML RSI.
 
 Los cambios detectados en la vela viva se notifican como provisionales y
 se resuelven al cierre. Los candidatos pendientes y los avisos enviados
-se conservan en state.json; signals_history.jsonl es un histórico append-only.
+se conservan en state.json; signals_history.jsonl mantiene 30 días de historial.
 Las alertas Koncorde vigilan las entradas/salidas de la línea verde respecto
 al área de volumen delimitada por cero y la línea marrón. TS y ADX/DI son
 informativos, no filtros de esas alertas.
@@ -736,6 +736,101 @@ def _append_history(record: dict):
         f.write(line + "\n")
         f.flush()
         os.fsync(f.fileno())
+
+
+
+def _history_record_time_ms(record: dict) -> int | None:
+    """Obtiene el instante del registro a partir de sus campos de fecha conocidos."""
+    for key in (
+        "event_time_ms", "observed_time_ms", "sent_time_ms",
+        "detected_time_ms", "candle_time_ms", "target_time_ms", "timestamp_ms",
+    ):
+        value = record.get(key)
+        if value is None or isinstance(value, bool):
+            continue
+        try:
+            return int(float(value))
+        except (TypeError, ValueError, OverflowError):
+            continue
+
+    for key in ("event_time_utc", "timestamp", "date", "created_at"):
+        value = record.get(key)
+        if value is None or value == "":
+            continue
+        if isinstance(value, str):
+            text = value.strip()
+            if not text:
+                continue
+            try:
+                parsed = datetime.fromisoformat(text.replace("Z", "+00:00"))
+                if parsed.tzinfo is None:
+                    parsed = parsed.replace(tzinfo=timezone.utc)
+                return int(parsed.timestamp() * 1000)
+            except (ValueError, OverflowError):
+                pass
+        try:
+            numeric = float(value)
+            return int(numeric * 1000 if abs(numeric) < 100_000_000_000 else numeric)
+        except (TypeError, ValueError, OverflowError):
+            continue
+    return None
+
+
+def _prune_history(now_ms: int, retention_days: int = 30) -> int:
+    """Conserva únicamente registros fechados dentro de la ventana acordada."""
+    path = Path(HISTORY_FILE)
+    cutoff_ms = now_ms - retention_days * 24 * 60 * 60 * 1000
+    kept_lines = []
+    removed = 0
+
+    with path.open("r", encoding="utf-8") as history_file:
+        for raw_line in history_file:
+            line = raw_line.strip()
+            if not line:
+                removed += 1
+                continue
+            try:
+                record = json.loads(line)
+            except (json.JSONDecodeError, TypeError):
+                removed += 1
+                continue
+            if not isinstance(record, dict):
+                removed += 1
+                continue
+            record_time_ms = _history_record_time_ms(record)
+            if record_time_ms is None or record_time_ms < cutoff_ms:
+                removed += 1
+                continue
+            try:
+                kept_lines.append(json.dumps(
+                    record, ensure_ascii=False, separators=(",", ":"), allow_nan=False
+                ))
+            except (TypeError, ValueError):
+                removed += 1
+
+    if removed:
+        fd, tmp_name = tempfile.mkstemp(
+            prefix=f".{path.name}.", dir=str(path.parent), text=True
+        )
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as history_file:
+                if kept_lines:
+                    history_file.write("\\n".join(kept_lines) + "\\n")
+                history_file.flush()
+                os.fsync(history_file.fileno())
+            os.replace(tmp_name, path)
+        finally:
+            if os.path.exists(tmp_name):
+                os.remove(tmp_name)
+
+    _append_history({
+        "record_type": "history_retention",
+        "event_time_ms": now_ms,
+        "retention_days": retention_days,
+        "kept_records": len(kept_lines),
+        "removed_records": removed,
+    })
+    return removed
 
 
 def _event_id(system: str, interval: str, kind: str, event_time_ms: int, signal: str) -> str:
@@ -1805,8 +1900,15 @@ def _send_daily_summary(state: dict, now_ms: int, market: dict, current_price: f
 def main():
     state = load_state()
     Path(HISTORY_FILE).touch(exist_ok=True)
-    _restore_history_event_ids(state)
     now_ms = _utc_now_ms()
+    retention_day = datetime.fromtimestamp(
+        now_ms / 1000, tz=timezone.utc
+    ).date().isoformat()
+    if state.get("history_retention_day") != retention_day:
+        removed = _prune_history(now_ms, retention_days=30)
+        state["history_retention_day"] = retention_day
+        print(f"[HISTORY] Retención de 30 días; eliminados: {removed}")
+    _restore_history_event_ids(state)
     previous_cycle = state.get("last_cycle_ms")
     if previous_cycle is not None and now_ms - int(previous_cycle) > 10 * 60 * 1000:
         _append_history({
