@@ -18,27 +18,25 @@ El script separa las velas cerradas de la vela en curso usando los tiempos de Bi
 
 ## 2. Archivos del repositorio
 
-Estructura esperada documentada en las versiones anteriores:
+Estructura actual verificada en `main`:
 
 ```text
 .
-├── koncorde_alert.py              # script ejecutado (nombre esperado por el workflow antiguo)
-├── .github/workflows/koncorde.yml # workflow de GitHub Actions
+├── koncorde_alert.py              # bot de alertas
+├── .github/workflows/koncorde.yml # ejecución y relanzamiento
 ├── requirements.txt               # dependencias Python
 ├── README.md                      # este documento
 ├── state.json                     # estado persistente
-└── signals_history.jsonl          # histórico append-only
+└── signals_history.jsonl          # historial con retención diaria de 30 días
 ```
 
-En este paquete el script corregido se entrega como `koncorde_alert.py`, que coincide con el nombre esperado por la estructura documentada. Comprueba que el workflow del repositorio invoca exactamente esa ruta.
+- **Script Python:** descarga velas, calcula indicadores, procesa BitMan/Koncorde/ML RSI y envía mensajes.
+- **Workflow:** ejecuta `koncorde_alert.py`, sincroniza el repositorio y guarda los ficheros persistentes.
+- **`requirements.txt`:** declara `pandas` y `requests`; las versiones no están fijadas. El script también importa `numpy`.
+- **`state.json`:** conserva candidaturas, marcas de deduplicación, alertas pendientes, errores de datos y estado del resumen diario.
+- **`signals_history.jsonl`:** registra ciclos, señales, errores, entregas y resultados. Se añaden eventos durante la operación y una tarea diaria elimina registros fuera de la retención acordada.
 
-- **Script Python:** descarga velas, calcula indicadores, procesa BitMan/Koncorde/ML RSI, gestiona candidaturas y envía mensajes.
-- **Workflow:** ejecuta el script, sincroniza y persiste los ficheros de estado/histórico y, según la documentación previa, relanza ciclos.
-- **`requirements.txt`:** la documentación previa indica `pandas`, `numpy` y `requests` como dependencias mínimas.
-- **`state.json`:** conserva estado operativo, últimas posiciones, candidaturas pendientes, deduplicación y referencias necesarias entre ciclos.
-- **`signals_history.jsonl`:** histórico JSON Lines; cada línea es un registro independiente. Se añade al final y no debe reescribirse durante la operación normal.
-
-`state.json` y `signals_history.jsonl` no forman parte del ZIP de actualización. **No los sustituyas ni reinicies al actualizar el script.** Haz una copia de seguridad antes de cualquier cambio manual.
+Conserva `state.json` al actualizar el script; reiniciarlo puede perder candidaturas, deduplicación y entregas pendientes. La retención automática modifica únicamente `signals_history.jsonl`.
 
 ## 3. Configuración y credenciales
 
@@ -47,17 +45,17 @@ El script lee estas variables de entorno:
 - `TELEGRAM_TOKEN`: token del bot de Telegram.
 - `TELEGRAM_CHAT_ID`: chat o grupo destinatario.
 
-Guárdalas como GitHub Actions Secrets; no las escribas en el código, README ni logs compartidos. El código utiliza el endpoint público de klines de Binance `https://data-api.binance.vision/api/v3/klines`; no necesita claves API privadas de Binance.
+Guárdalas como GitHub Actions Secrets; no las escribas en el código ni en el README. El script usa el endpoint público de klines de Binance (`https://data-api.binance.vision/api/v3/klines`) y no necesita claves privadas de Binance.
 
-La documentación histórica del repositorio indica que el workflow instala dependencias con `pip install -r requirements.txt` y que el archivo debe estar en la raíz. También indica permisos `contents: write` para guardar el estado/histórico y `actions: write` para solicitar el siguiente ciclo mediante `workflow_dispatch`.
+`send_telegram()` marca un envío como correcto únicamente si la respuesta de Telegram contiene `ok: true`. Si faltan credenciales o Telegram rechaza el mensaje, el error queda registrado sin guardar la URL que contiene el token.
 
-**Importante:** el archivo YAML del workflow no estaba entre los archivos inspeccionados para esta reconstrucción. Por tanto, el nombre real del workflow, sus permisos, horario `schedule`, grupo de concurrencia y estrategia de reintentos deben contrastarse con el `koncorde.yml` que esté actualmente en GitHub antes de dar esos detalles por vigentes.
+El workflow usa Python 3.11 e instala desde `requirements.txt`. Ese archivo actualmente deja sin fijar las versiones de `pandas` y `requests`; revisa la sección de próximos pasos antes de cambiar el entorno de ejecución.
 
 ## 4. Obtención de datos y temporalidades
 
 - Símbolo: `BTCUSDT`.
 - Endpoint: Binance public market data, klines.
-- El código define inicialmente `LOOKBACK = 400` como valor predeterminado de `get_klines()` y posteriormente establece `LOOKBACK = 1000` para el ciclo principal.
+- El ciclo usa `MARKET_LOOKBACK = 1000` para intervalos normales y solicita 2031 velas para M15/H1, que participan en ML RSI. Binance sirve como máximo 1000 velas por petición; `get_klines()` divide solicitudes mayores en lotes.
 - Binance limita cada petición de klines a 1000 velas. Para solicitudes superiores, `get_klines()` encadena lotes hacia atrás mediante `endTime`.
 - BitMan y Koncorde procesan H1, H4, D1 y 1W.
 - ML RSI procesa 15m y 1h. Solicita 2031 velas: 2000 de ventana de clustering, más las velas necesarias para inicializar RSI(27) y SMA(4).
@@ -254,119 +252,120 @@ Contenido implementado:
 
 El resumen Koncorde actual **no** presenta puntuación de filtros ni desglose de tres filtros; esa descripción pertenece a una versión anterior y está superada por el código vigente.
 
-La documentación anterior del workflow mencionaba un `schedule` diario a las 04:13 UTC y ciclos de cinco minutos. Como no se ha inspeccionado el YAML actual, el horario real de disparo y la duración del bucle deben comprobarse directamente en `.github/workflows/koncorde.yml`.
+El workflow actual se dispara a las 04:13 UTC y ejecuta el bucle durante 20 400 segundos. El resumen diario se envía en la primera vuelta que alcanza las 08:00 en `Europe/Madrid`.
 
 ## 8. Estado, histórico, deduplicación y resultados
 
 ### `state.json`
 
-Guarda estado operativo entre ejecuciones, entre otros:
+Guarda el estado que debe sobrevivir entre ciclos:
 
-- Posición viva de la media amarilla Koncorde por temporalidad (`koncorde_live_volume_position_*`).
-- Signo de marrón por temporalidad (`koncorde_live_marron_sign_*`).
-- Candidaturas pendientes por sistema/temporalidad y su vela asociada.
-- Identificadores y marcas de tiempo necesarios para evitar duplicados y resolver eventos.
-- Último ciclo, errores/recuperaciones de datos y marca de resumen diario.
+- Posiciones vivas de Koncorde y candidaturas pendientes por sistema/temporalidad.
+- Hasta 5000 identificadores recientes para deduplicar tras reinicios.
+- Alertas de datos pendientes de entrega en `pending_telegram_alerts`.
+- Errores y recuperaciones de datos, seguimiento de resultados y `daily_summary_sent`.
+- `history_retention_day`, que evita ejecutar la limpieza más de una vez por día UTC.
 
-El script carga y guarda este archivo para mantener continuidad entre ejecuciones.
+El archivo se guarda de forma atómica. La limpieza del historial no borra ni reinicia este estado.
 
 ### `signals_history.jsonl`
 
-Es un histórico append-only. El código añade registros de ciclos, eventos, transiciones, envíos Telegram, posiciones de velas cerradas, invalidaciones, resoluciones, interrupciones, errores/recuperaciones y seguimiento de resultados cuando corresponde. No debe editarse ni regenerarse como parte de una actualización normal.
+Cada línea es un objeto JSON independiente. El historial incluye ciclos, señales, resultados, errores, recuperaciones, avisos Telegram y registros de retención. Durante el ciclo normal se añaden registros; una vez por día UTC se reescribe de forma atómica para conservar 30 días.
 
-El seguimiento de resultados registra variaciones observadas a 1, 3, 6, 12 y 24 horas para señales direccionales emitidas por BitMan (COMPRAR/VENDER), ML RSI (VERDE/ROJO) y eventos Koncorde (dirección alza/baja). Los eventos se incorporan a `tracked_events` al enviarse la alerta. Son datos históricos, no una predicción ni garantía de resultados futuros. ML RSI añade además un registro `closed_bar_classification` por cada nueva vela 15m y 1h cerrada procesada, con el color (`verde`, `rojo`, `gris` o `sin_clasificar`), precio, hora, RSI suavizado y umbrales/centroides disponibles. No se genera un registro repetido para la misma vela cerrada.
+La retención conserva los registros con una fecha interpretable dentro de los últimos 30 días. Elimina registros anteriores al corte, líneas sin fecha interpretable, líneas vacías y JSON inválido. El evento `history_retention` deja constancia de la fecha y de cuántos registros se conservaron o eliminaron.
 
-**No borres ni sustituyas los dos archivos persistentes.** Borrarlos puede reiniciar líneas base/candidaturas, provocar avisos repetidos o perder continuidad histórica. La versión actual utiliza las claves `koncorde_live_volume_position_*` y `koncorde_live_marron_sign_*`; referencias a claves antiguas `koncorde_live_green_*` pertenecen a una iteración previa y no describen el código vigente.
+El código registra como envíos confirmados solo las respuestas Telegram con `ok: true`. Para revisar fallos, busca `processing_error`, `telegram_alert_queued` y `telegram_delivery_error`; para una limpieza, busca `history_retention`.
 
-ML RSI procesa activamente M15 y H1. Los registros históricos de otras temporalidades pueden permanecer en el JSONL aunque ya no se procesen.
+El seguimiento de resultados registra variaciones observadas a 1, 3, 6, 12 y 24 horas para señales direccionales emitidas por BitMan, ML RSI y eventos Koncorde cuando corresponda. Es un histórico, no una predicción. ML RSI también registra una clasificación por cada nueva vela M15/H1 cerrada que procesa.
+
+No borres ni sustituyas manualmente los ficheros persistentes mientras el workflow está activo. Mantén `state.json` para conservar las líneas base, candidaturas y entregas pendientes.
 
 ## 9. Workflow y operación programada
 
-La documentación histórica describe un ciclo aproximado cada cinco minutos, un bucle de unas 5 h 40 min (20 400 segundos), sincronización Git, persistencia de cambios y relanzamiento mediante `workflow_dispatch`. También describe `contents: write`, `actions: write`, `GITHUB_TOKEN` y un grupo de concurrencia `koncorde-loop` con `cancel-in-progress: false`.
+El workflow activo es `.github/workflows/koncorde.yml`:
 
-Estos detalles son **referencias de la documentación previa**, no una verificación del YAML actualmente desplegado. Antes de confiar en ellos, inspecciona el workflow real y comprueba:
+- `schedule`: `13 4 * * *` (04:13 UTC) y también permite `workflow_dispatch`.
+- Grupo de concurrencia `koncorde-loop`, con `cancel-in-progress: false`.
+- Ubuntu y Python 3.11; `timeout-minutes: 350`.
+- El bucle dura hasta 20 400 segundos. Antes de cada ciclo hace `git pull --rebase`, ejecuta `python koncorde_alert.py`, guarda `state.json` y `signals_history.jsonl` en un commit si cambiaron, y espera 300 segundos.
+- El intervalo entre ejecuciones del script es el tiempo de proceso más la pausa de 300 segundos.
+- Los permisos `contents: write` y `actions: write` permiten persistir los ficheros y solicitar el siguiente workflow.
 
-1. Ruta `.github/workflows/koncorde.yml` y nombre del archivo ejecutado.
-2. Evento `schedule` y zona/horario UTC.
-3. Permisos `contents: write` y `actions: write`.
-4. Instalación de `requirements.txt`.
-5. Sincronización Git, commit/push de `state.json` y `signals_history.jsonl`.
-6. Pausa entre ciclos, duración del bucle y mecanismo de relanzamiento.
-7. Política de concurrencia y tratamiento de fallos de push.
+Al terminar correctamente, el paso final solicita otra ejecución con `retry_attempt` reiniciado a 0. Si falla el job, hace hasta tres reintentos automáticos con esperas de 5, 10 y 20 minutos. Tras agotarlos, la cadena se detiene hasta el cron diario o un lanzamiento manual.
 
-No des por persistido un cambio hasta comprobar en los logs que el `git push` finalizó correctamente.
+Un fallo de una señal o de una entrega de Telegram se registra y se maneja dentro del ciclo. Un error fatal distinto puede cerrar el job y activar la política de reintentos del workflow.
 
 ## 10. Diagnóstico
 
-Si no llegan mensajes:
+Si no llega un mensaje o un ciclo termina con error:
 
-1. Abre GitHub → Actions → ejecución del workflow → logs.
-2. Comprueba que se instaló `pandas`, `numpy` y `requests`.
-3. Verifica que Binance devuelve velas válidas para las temporalidades esperadas.
-4. Comprueba `TELEGRAM_TOKEN` y `TELEGRAM_CHAT_ID` en GitHub Secrets.
-5. Confirma que el bot tiene permiso para escribir en el chat/grupo.
-6. Revisa `state.json`: la transición puede no ser nueva, ya estar procesada o existir una candidatura pendiente.
-7. Recuerda que la primera lectura de Koncorde establece una línea base sin alerta retroactiva.
-8. Revisa los registros `processing_error`, `data_error` o `data_recovered` en logs/histórico cuando corresponda.
-9. Comprueba que el workflow guardó los cambios persistentes y no falló el `git push`.
+1. Abre GitHub → Actions → la ejecución más reciente y revisa el resultado del job.
+2. Comprueba los logs de instalación y que el workflow invoque `koncorde_alert.py`.
+3. Verifica los nombres de los secretos `TELEGRAM_TOKEN` y `TELEGRAM_CHAT_ID` sin copiar sus valores a logs o comentarios.
+4. Revisa `processing_error` para fallos de procesamiento; los errores de datos y sus recuperaciones quedan como `data_error` y `data_recovery`.
+5. Para avisos de datos pendientes, comprueba `pending_telegram_alerts` en `state.json` y los registros `telegram_alert_queued`, `telegram_delivery` y `telegram_delivery_error`.
+6. Para el resumen diario, `daily_summary_sent` solo se actualiza tras una confirmación; si falla, el siguiente ciclo vuelve a intentarlo.
+7. Comprueba que el workflow guardó los cambios mediante `git push`.
+8. Para la limpieza diaria, revisa `history_retention_day` en el estado y el evento `history_retention` en el JSONL.
 
-Una alerta provisional no equivale a una confirmación. Puede invalidarse antes del cierre.
+Telegram confirma el envío solo cuando devuelve `ok: true`. El código reintenta errores transitorios hasta tres veces. Para HTTP 429 lee `retry_after`, pero limita la espera a 5 segundos; si Telegram solicita más, un reintento dentro del mismo ciclo puede ser prematuro.
+
+Una alerta provisional puede invalidarse antes del cierre; no equivale a una confirmación.
 
 ## 11. Seguridad y límites
 
-- Mantén credenciales exclusivamente en GitHub Secrets.
-- No publiques tokens ni datos privados en logs.
-- El bot usa datos públicos de mercado Binance y no ejecuta órdenes.
-- Los indicadores son herramientas descriptivas; no garantizan resultados.
-- BBWP no predice por sí solo la dirección del precio.
-- No se han realizado pruebas live contra Binance, Telegram o GitHub Actions como parte de esta reconstrucción documental.
+- Mantén `TELEGRAM_TOKEN` y `TELEGRAM_CHAT_ID` exclusivamente en GitHub Secrets.
+- Los errores de requests no se registran con la URL del endpoint, que contiene el token; se conserva el tipo de error, el estado HTTP y, cuando existe, la descripción de Telegram.
+- Si la llamada termina en timeout, puede quedar ambiguo si Telegram aceptó el mensaje antes de perderse la respuesta. El reintento prioriza no perder el aviso y puede producir un duplicado excepcional.
+- El bot usa datos públicos de mercado de Binance y no ejecuta órdenes.
+- Los indicadores son descriptivos y no garantizan resultados; BBWP no predice por sí solo la dirección del precio.
+- El envío se confirma en el código con `ok: true`; no hay una prueba de integración que envíe mensajes automáticamente.
 
 ## 12. Historial de cambios funcionales documentados
 
-Este apartado conserva la evolución relevante y aclara qué especificación prevalece:
+Este apartado conserva la evolución funcional y aclara qué especificación prevalece:
 
 1. **Sistemas y temporalidades:** BitMan H1/H4/D1/1W, Koncorde H1/H4/D1/1W y ML RSI M15/H1.
 2. **Disparador Koncorde:** se consolidó en la transición de la media amarilla respecto al área entre cero y marrón. Referencias anteriores a la línea verde como disparador están obsoletas.
-3. **Filtros Koncorde:** versiones anteriores documentaron filtro verde, TSA, ADX/DI y puntuaciones 2/3. La especificación posterior y el script actual no aplican esos filtros como requisito de alerta. TS, ADX/DI y BBWP son informativos.
+3. **Filtros Koncorde:** las versiones anteriores describieron filtros y puntuaciones que el script vigente no aplica como requisito de alerta. TS, ADX/DI y BBWP son informativos.
 4. **Cambio de signo de marrón:** se mantiene la protección para evitar eventos artificiales al invertirse el lado de la montaña.
 5. **Eventos intravela:** se conserva una sola candidatura por vela; si se revierte, se invalida y no se crea otra candidatura en esa misma vela.
-6. **Mensajes:** se retiraron valores de media amarilla, línea marrón y posición detallada de los avisos Telegram; se simplificó ADX/DI a una explicación textual.
-7. **Precio:** provisional = precio disponible al detectar el evento; resolución = precio de cierre de la vela correspondiente. Ambos se muestran en negrita.
-8. **Persistencia:** `state.json` y `signals_history.jsonl` deben conservarse entre versiones.
-9. **ML RSI – clasificación de velas:** se corrige el cálculo para clasificar tanto la última vela cerrada como la vela viva, usando en cada caso únicamente datos hasta esa vela. La vela cerrada deja de quedar sin clasificación por depender de un cálculo limitado a la fila viva.
-10. **ML RSI – resolución e histórico:** las candidaturas se resuelven contra la vela exacta; si ya no está disponible se cierran como NO VERIFICABLE. Se registra una clasificación por cada nueva vela M15/H1 cerrada y se evita interpretar un valor ausente (`None`) como un color válido.
-11. **ML RSI – Telegram:** se unificó la prevención de avisos duplicados del cambio a GRIS entre la detección intravela y el procesamiento del cierre.
-12. **Seguimiento de resultados:** las señales direccionales enviadas se incorporan a `tracked_events` para calcular resultados posteriores.
-13. **Robustez operativa:** Telegram dispone de hasta tres intentos ante fallos transitorios; los errores permanentes del cliente no se reintentan. Al iniciar, se recupera la ventana reciente de IDs desde el histórico para reducir duplicados si el proceso se interrumpe antes de guardar `state.json`.
+6. **Mensajes y precio:** los mensajes se simplificaron; el precio provisional corresponde a la detección y el precio de resolución al cierre de la vela.
+7. **ML RSI – clasificación y resolución:** se procesan la última vela cerrada y la viva con datos hasta cada vela; las candidaturas se resuelven contra su vela exacta o como NO VERIFICABLE si ya no está disponible.
+8. **Seguimiento de resultados:** las señales direccionales enviadas se incorporan a `tracked_events`; estados neutros no se consideran operaciones direccionales.
+9. **Confirmación Telegram:** faltan secretos o una respuesta distinta de `ok: true` ya no se tratan como envío correcto.
+10. **Protección del token:** los errores ya no guardan la URL completa del bot en los logs o en el JSONL.
+11. **Continuidad de ciclo:** los errores al enviar el aviso de datos o el resumen diario no terminan el ciclo; los avisos de datos quedan pendientes y se reintentan.
+12. **Retención:** `signals_history.jsonl` conserva 30 días y elimina líneas sin fecha interpretable; la limpieza se ejecuta una vez al día y mantiene `state.json`.
+13. **Workflow vigente:** se verificaron el cron, el bucle, la sincronización Git y los reintentos en `.github/workflows/koncorde.yml`.
 
 ## 13. Lista de comprobación de actualización
 
-- [ ] Confirmar qué nombre de script invoca el workflow y ajustar el nombre/ruta si es necesario.
-- [ ] Conservar `state.json` y `signals_history.jsonl` existentes.
-- [ ] Mantener `TELEGRAM_TOKEN` y `TELEGRAM_CHAT_ID` como secretos.
-- [ ] Confirmar `requirements.txt` y permisos del workflow.
-- [ ] Ejecutar primero una ejecución manual controlada.
-- [ ] Revisar logs de Binance, cálculos, Telegram y persistencia.
-- [ ] Comprobar una alerta provisional y su resolución al cierre.
-- [ ] Verificar que una reversión intravela no genera una segunda alerta en la misma vela.
-- [ ] Verificar que no se generan alertas iniciales por la línea base.
+Al actualizar el bot o su configuración:
 
----
+- Conserva `state.json` y `signals_history.jsonl`; no reinicies el estado para desplegar una nueva versión.
+- Mantén las credenciales como GitHub Secrets y nunca copies sus valores en logs.
+- Revisa `requirements.txt`; sus versiones aún no están fijadas.
+- Comprueba que el workflow y el script sigan usando la ruta `koncorde_alert.py`.
+- Después de un cambio, confirma en Actions el resultado del ciclo y el `git push` de los ficheros persistentes.
+- Si esperas un aviso, busca la confirmación correspondiente en el historial; los errores quedan registrados para diagnóstico.
+- Comprueba periódicamente `history_retention` y que no haya registros sin fecha o anteriores a 30 días.
 
 ## Nota de alcance de esta reconstrucción
 
-Esta edición conserva la organización y el contenido técnico del README completo facilitado como referencia y actualiza la descripción de ML RSI para que coincida con la corrección incluida en `koncorde_alert.py`. No se dispuso del YAML de GitHub Actions ni del Pine Script original en esta revisión; por eso, los detalles del workflow se identifican como históricos pendientes de comprobación y las fórmulas Pine se describen en la medida en que están reflejadas en el código y en la documentación técnica anterior.
-
+Este README se comparó con `koncorde_alert.py`, `requirements.txt` y `.github/workflows/koncorde.yml` de la rama `main`. La configuración del workflow descrita aquí corresponde al YAML inspeccionado. El repositorio no incluye el Pine Script original; las fórmulas se describen según el código Python y la documentación técnica conservada.
 
 ## 14. Correcciones de auditoría incorporadas
 
-La revisión correctiva del script incluye además:
+La revisión del script incluye:
 
-- **Candidaturas antiguas:** `_resolve_pending()` ya no abandona una candidatura cuando la vela exacta no está disponible y se ha marcado `valid=False`. La resuelve como `NO VERIFICABLE` y limpia su clave pendiente.
-- **Cambio ML RSI a GRIS:** se conserva el identificador de la vela que ya generó la alerta intravela. Al procesar el cierre, esa marca impide volver a enviar la misma transición.
-- **Seguimiento de resultados:** `_send_transition()` registra las señales direccionales efectivamente enviadas. Los estados neutros (GRIS/ESPERAR) no se consideran operaciones direccionales.
-- **Telegram:** se añaden hasta tres intentos para errores transitorios de red/servidor y tratamiento de HTTP 429 usando `retry_after` cuando Telegram lo proporciona.
-- **Deduplicación tras reinicio:** al arrancar, se recuperan los últimos 5000 `event_id` del JSONL y se combinan con los IDs guardados en `state.json`.
-- **Documentación:** se actualiza la descarga ML RSI a 2031 velas y se aclara que las temporalidades activas son las definidas por las constantes del script.
+- **Candidaturas antiguas:** `_resolve_pending()` resuelve como NO VERIFICABLE una candidatura cuya vela exacta ya no está disponible y limpia la clave pendiente.
+- **Cambio ML RSI a GRIS:** la marca de vela evita volver a enviar en el cierre una transición ya notificada durante la vela viva.
+- **Seguimiento de resultados:** `_send_transition()` registra señales direccionales enviadas; estados neutros no se consideran operaciones.
+- **Telegram:** hasta tres intentos ante fallos transitorios; validación de `ok: true`; errores con detalles útiles y token/URL redactados.
+- **Alertas pendientes:** los avisos de datos que fallan permanecen en `state.json` y se reintentan; si falla el resumen diario, no se marca como enviado.
+- **Retención JSONL:** poda diaria, atómica, de registros anteriores a 30 días, sin fecha interpretable, vacíos o inválidos; mantiene intacto el estado operativo.
+- **Workflow:** la configuración y el mecanismo de reintentos se documentan a partir del YAML actual.
 
-Las pruebas locales de esta revisión cubren compilación, resolución de candidaturas no recuperables y seguimiento de resultados. No sustituyen una prueba de integración real contra Binance, Telegram o el workflow de GitHub Actions.
+Este repositorio no incluye una suite de pruebas automatizadas ni una prueba que envíe mensajes de Telegram por sí sola. La validación de la entrega se revisa en los resultados del workflow y en los registros de confirmación.
+
