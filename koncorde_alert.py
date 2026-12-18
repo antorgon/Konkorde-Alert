@@ -815,7 +815,7 @@ def _prune_history(now_ms: int, retention_days: int = 30) -> int:
         try:
             with os.fdopen(fd, "w", encoding="utf-8") as history_file:
                 if kept_lines:
-                    history_file.write("\\n".join(kept_lines) + "\\n")
+                    history_file.write("\n".join(kept_lines) + "\n")
                 history_file.flush()
                 os.fsync(history_file.fileno())
             os.replace(tmp_name, path)
