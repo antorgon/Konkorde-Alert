@@ -163,7 +163,7 @@ El código implementa:
 - PVI/NVI.
 - EMA de periodo 15 para suavizar PVI/NVI; `media` es la EMA(15) de `marron`.
 - Ventanas rolling de 90 para máximos/mínimos de PVI/NVI suavizados.
-- `xmf`: ratio de flujo positivo/negativo (longitud 14), sin convertirlo a MFI 0–100 en el código actual. Esto difiere de la fórmula de MFI estándar y de una variante pública de Koncorde, que aplican `100 - 100/(1 + ratio)` ([TradingView](https://www.tradingview.com/support/solutions/43000502348-money-flow-mfi/), [Pine de Koncorde](https://github.com/ferromariano/pinecode-scripts/blob/main/koncorde.md)). El Pine exacto usado como referencia del bot no está en el repositorio; queda pendiente confirmar si el ratio bruto fue una decisión intencional.
+- `xmf`: ratio de flujo positivo/negativo (longitud 14), sin convertirlo a MFI 0–100 en el código actual y devuelve NaN cuando el flujo negativo es cero. Esto difiere de la fórmula de MFI estándar y de una variante pública de Koncorde, que aplican `100 - 100/(1 + ratio)` ([TradingView](https://www.tradingview.com/support/solutions/43000502348-money-flow-mfi/), [Pine de Koncorde](https://github.com/ferromariano/pinecode-scripts/blob/main/koncorde.md)). El Pine exacto usado como referencia del bot no está en el repositorio; queda pendiente confirmar si el ratio bruto fue una decisión intencional.
 - RSI Wilder de OHLC4, longitud 14.
 - Bollinger sobre OHLC4: SMA(25), desviación poblacional (`ddof=0`) ×2.
 - Estocástico (21, 3).
@@ -191,7 +191,7 @@ ADX expresa fuerza de tendencia; DI+ frente a DI− determina la dirección inte
 
 ### 6.4 AO y BitMan
 
-AO se calcula como `SMA(HL2, 5) - SMA(HL2, 34)`. `ao_estado` usa el signo del AO **sin escalar** y el signo de su cambio: positivo y subiendo = `alcista`; positivo y bajando = `retroceso_alcista`; negativo y bajando = `bajista`; negativo y subiendo = `retroceso_bajista`. Si el cambio es cero o falta el dato, no asigna estado. `ao_scaled` se conserva como dato auxiliar, pero no interviene en los estados ni en el veredicto.
+AO se calcula como `SMA(HL2, 5) - SMA(HL2, 34)`. `ao_estado` usa el signo del AO **sin escalar** y el signo de su cambio: `ao >= 0` y subiendo = `alcista`; `ao >= 0` y bajando = `retroceso_alcista`; `ao < 0` y bajando = `bajista`; `ao < 0` y subiendo = `retroceso_bajista`. Si el cambio es cero o falta el dato, no asigna estado. `ao_scaled` se conserva como dato auxiliar, pero no interviene en los estados ni en el veredicto.
 
 El valor Koncorde usado por BitMan se obtiene del mayor valor entre verde y marrón; si ambos son negativos, toma el más negativo.
 
