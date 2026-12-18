@@ -55,10 +55,10 @@ El workflow usa Python 3.11 e instala el conjunto fijado en `requirements.txt`. 
 
 - Símbolo: `BTCUSDT`.
 - Endpoints: Binance public market data, klines (`/api/v3/klines`) para los indicadores y operaciones agregadas (`/api/v3/aggTrades`) para medir resultados.
-- El ciclo usa `MARKET_LOOKBACK = 1000` para intervalos normales y solicita 3015 velas para M15/H1. `get_klines()` divide las solicitudes en lotes de hasta 1000 velas.
+- El ciclo usa `MARKET_LOOKBACK = 1000` para intervalos normales y solicita 3031 velas para M15/H1. `get_klines()` divide las solicitudes en lotes de hasta 1000 velas.
 - Para obtener el histórico adicional, `get_klines()` encadena lotes hacia atrás mediante `endTime`.
 - BitMan y Koncorde procesan H1, H4, D1 y 1W.
-- ML RSI procesa 15m y 1h. Solicita 3015 velas: hasta 3001 valores RSI para clustering y 14 velas anteriores para iniciar RSI(14).
+- ML RSI procesa 15m y 1h. Solicita 3031 velas: hasta 3001 valores RSI para clustering y 30 velas anteriores para iniciar RSI(27) y SMA(4).
 - Se exige un mínimo de 100 velas cerradas válidas para procesar una temporalidad.
 - Cuando vence un horizonte de resultado, se hace una consulta a `aggTrades` con `endTime` igual al objetivo y `limit=1`; esto no cambia la frecuencia de los ciclos del workflow.
 
@@ -182,9 +182,9 @@ BBWP es informativo; no determina dirección ni bloquea las señales.
 
 ### 6.6 ML RSI
 
-ML RSI se ejecuta en 15m y 1h con los valores por defecto del Pine BackQuant adjunto:
+ML RSI se ejecuta en 15m y 1h con los parámetros que has indicado:
 
-- Fuente `close`, RSI Wilder(14), suavizado EMA(4).
+- Fuente `low`, RSI Wilder(27), suavizado SMA(4). El Pine adjunto trae otros valores por defecto, pero el bot usa estos parámetros.
 - K-means unidimensional de tres grupos, con semillas en los percentiles 25, 50 y 75.
 - `maxData=3000`: hasta 3001 valores RSI, incluyendo la barra clasificada; `maxIter=1000`, con el límite inclusivo del bucle Pine.
 - RSI por encima del centroide superior: `verde`; por debajo del inferior: `rojo`; entre ambos: `gris`.
@@ -193,7 +193,7 @@ La función clasifica las tres últimas filas por separado: cierres recientes y 
 
 El Pine declara `minThresh`, `maxThresh`, `step` y `perfAlpha`, pero no los utiliza para formar los centroides ni decidir el color. El código corrige la inicialización de arrays defectuosa del Pine y conserva el centroide anterior cuando un grupo queda vacío.
 
-Se solicitan 3015 velas para mantener hasta 3001 valores RSI completos y las 14 velas anteriores necesarias para inicializar RSI(14). Como Binance limita cada petición a 1000 velas, son cuatro peticiones de klines por cada intervalo ML: dos más por ciclo que con el límite anterior de 2031 velas. La cadencia del workflow sigue igual.
+Se solicitan 3031 velas para mantener hasta 3001 valores RSI completos y las 30 velas anteriores necesarias para inicializar RSI(27) y el suavizado SMA(4). Como Binance limita cada petición a 1000 velas, son cuatro peticiones de klines por cada intervalo ML: dos más por ciclo que con el límite anterior de 2031 velas. La cadencia del workflow sigue igual.
 
 Telegram avisa cada cambio observado de estado rojo, verde o gris en la vela viva. La primera lectura tras cambiar la fórmula solo fija la nueva línea base, para que el reajuste no parezca una transición real.
 
@@ -291,7 +291,7 @@ Este apartado conserva la evolución funcional y aclara qué especificación pre
 4. **Cambio de signo de marrón:** se mantiene la protección para evitar eventos artificiales al invertirse el lado de la montaña.
 5. **Eventos intravela:** se conserva una sola candidatura por vela; si se revierte, se invalida y no se crea otra candidatura en esa misma vela.
 6. **Mensajes y precio:** los mensajes se simplificaron; el precio provisional corresponde a la detección y el precio de resolución al cierre de la vela.
-7. **ML RSI – clasificación y resolución:** RSI(14) sobre `close`, EMA(4) y K-means con `maxData=3000); se avisa cada cambio observado a rojo, verde o gris y se clasifica bajo demanda una candidatura pendiente si su vela sigue disponible.
+7. **ML RSI – clasificación y resolución:** RSI(27) sobre `low`, SMA(4) y K-means con `maxData=3000`; se avisa cada cambio observado a rojo, verde o gris y se clasifica bajo demanda una candidatura pendiente si su vela sigue disponible.
 8. **Seguimiento de resultados:** las señales direccionales enviadas se incorporan a `tracked_events`; estados neutros no se consideran direccionales. Cada horizonte usa el último trade agregado hasta la hora objetivo y registra su desfase.
 9. **Confirmación Telegram:** faltan secretos o una respuesta distinta de `ok: true` ya no se tratan como envío correcto.
 10. **Protección del token:** los errores ya no guardan la URL completa del bot en los logs o en el JSONL.
@@ -330,7 +330,7 @@ La revisión del script incluye:
 - **Workflow:** la configuración y el mecanismo de reintentos se documentan a partir del YAML actual.
 - **Dependencias:** `requirements.txt` fija las versiones directas y transitivas resueltas en una ejecución correcta con Python 3.11.
 
-Revisión de indicadores de esta entrega: `xmf` ya sigue la fórmula del Pine Bitacor; Koncorde vigila la serie `verde` frente al área amarilla; ML RSI usa RSI(14) de `close`, EMA(4) y `maxData=3000`. Las candidaturas ML antiguas se clasifican si su vela continúa en el histórico. Una migración registra el cambio de fórmula, rebasa las líneas base y conserva el historial y los resultados previos.
+Revisión de indicadores de esta entrega: `xmf` ya sigue la fórmula del Pine Bitacor; Koncorde vigila la serie `verde` frente al área amarilla; ML RSI usa RSI(27) de `low`, SMA(4) y `maxData=3000`. Las candidaturas ML antiguas se clasifican si su vela continúa en el histórico. Una migración registra el cambio de fórmula, rebasa las líneas base y conserva el historial y los resultados previos.
 
 Este repositorio no incluye una suite de pruebas automatizadas ni una prueba que envíe mensajes de Telegram por sí sola. La validación de la entrega se revisa en los resultados del workflow y en los registros de confirmación.
 
