@@ -7,8 +7,8 @@ independiente H1, H4, D1 y 1W para BitMan/Koncorde y M15/H1 para ML RSI.
 Los cambios detectados en la vela viva se notifican como provisionales y
 se resuelven al cierre. Los candidatos pendientes y los avisos enviados
 se conservan en state.json; signals_history.jsonl mantiene 30 días de historial.
-Las alertas Koncorde vigilan las entradas/salidas de la línea verde respecto
-al área de volumen delimitada por cero y la línea marrón. TS y ADX/DI son
+Las alertas Koncorde vigilan las entradas/salidas de la serie verde respecto
+al área amarilla delimitada por cero y la línea marrón. TS y ADX/DI son
 informativos, no filtros de esas alertas.
 
 Variables de entorno: TELEGRAM_TOKEN y TELEGRAM_CHAT_ID.
@@ -158,80 +158,121 @@ def _rma(series: pd.Series, length: int) -> pd.Series:
     return out
 
 
+def _ema_sma_seeded(series: pd.Series, length: int) -> pd.Series:
+    """EMA de Bitacor: primera salida con SMA completa y luego recurrencia EMA."""
+    values = series.astype(float)
+    arr = values.to_numpy(dtype=float)
+    out = np.full(len(arr), np.nan, dtype=float)
+    if length <= 0 or len(arr) < length:
+        return pd.Series(out, index=values.index, dtype=float)
+
+    alpha = 2.0 / (length + 1.0)
+    for i in range(len(arr)):
+        previous = out[i - 1] if i > 0 else np.nan
+        if not np.isfinite(previous):
+            if i >= length - 1:
+                window = arr[i - length + 1:i + 1]
+                if np.isfinite(window).all():
+                    out[i] = float(window.mean())
+        elif np.isfinite(arr[i]):
+            out[i] = alpha * arr[i] + (1.0 - alpha) * previous
+    return pd.Series(out, index=values.index, dtype=float)
+
+
 def _rsi_wilder(series: pd.Series, length: int) -> pd.Series:
-    """RSI de Pine ta.rsi: RMA de ganancias y pérdidas con semilla SMA."""
+    """RSI Wilder con RMA inicializada mediante SMA, como ta.rsi de Pine."""
     delta = series.astype(float).diff()
     gain = _rma(delta.clip(lower=0), length)
     loss = _rma((-delta).clip(lower=0), length)
     rs = gain / loss.replace(0, np.nan)
     result = 100 - (100 / (1 + rs))
-    result = result.where(loss != 0, 100.0)
-    result = result.where(~((gain == 0) & (loss == 0)), 50.0)
-    return result
+    return result.where(loss != 0, 100.0)
 
 
 def _mfi(df: pd.DataFrame, length: int = 14) -> pd.Series:
-    """Calc_mfi del Pine adjunto: ratio de flujos, NO MFI normalizado 0-100."""
+    """XMF del Pine: MFI normalizado, con 50 cuando el flujo negativo es cero."""
     hlc3 = (df["high"] + df["low"] + df["close"]) / 3.0
-    change = hlc3.diff()
-    positive = (df["volume"] * hlc3.where(change > 0, 0.0)).rolling(length, min_periods=length).sum()
-    negative = (df["volume"] * hlc3.where(change < 0, 0.0)).rolling(length, min_periods=length).sum()
-    return positive / negative.replace(0, np.nan)
+    volume = df["volume"].fillna(0.0)
+    flow_change = hlc3.diff().fillna(0.0)
+    positive_flow = (volume * hlc3.where(flow_change > 0, 0.0)).rolling(
+        length, min_periods=1
+    ).sum()
+    negative_flow = (volume * hlc3.where(flow_change < 0, 0.0)).rolling(
+        length, min_periods=1
+    ).sum()
+    ratio = positive_flow / negative_flow.replace(0, np.nan)
+    xmf = 100.0 - 100.0 / (1.0 + ratio)
+    return xmf.where(negative_flow != 0, 50.0)
 
 
 def _stoch(series, high, low, length=21, smooth=3):
-    ll, hh = low.rolling(length).min(), high.rolling(length).max()
-    k = 100 * (series - ll) / (hh - ll)
-    return k.rolling(smooth).mean()
+    """Estocástico OHLC4: primera muestra tras length barras; rango cero = 0."""
+    ll = low.rolling(length, min_periods=1).min()
+    hh = high.rolling(length, min_periods=1).max()
+    value_range = hh - ll
+    raw_k = 100.0 * (series - ll) / value_range.replace(0, np.nan)
+    raw_k = raw_k.where(value_range != 0, 0.0)
+    raw_k.iloc[:length - 1] = np.nan
+    return raw_k.rolling(smooth, min_periods=smooth).mean()
 
 
 def _pvi_nvi(df: pd.DataFrame):
-    """Positive/Negative Volume Index, vectorizado con cumprod (equivalente
-    al bucle vela-a-vela, pero sin iterar en Python)."""
-    ret = df["close"].pct_change().fillna(0)
-    vol_change = df["volume"].diff()
-    up = vol_change > 0
-    down = vol_change < 0
-
-    pvi_factor = (1 + ret).where(up, 1.0)
-    nvi_factor = (1 + ret).where(down, 1.0)
-    pvi_factor.iloc[0] = 1.0
-    nvi_factor.iloc[0] = 1.0
-
-    df["pvi"] = 1000.0 * pvi_factor.cumprod()
-    df["nvi"] = 1000.0 * nvi_factor.cumprod()
+    """PVI/NVI recursivos, ambos con valor inicial 100 como en el Pine."""
+    close = df["close"].astype(float)
+    previous_close = close.shift(1)
+    ret = (close - previous_close) / previous_close.replace(0, np.nan)
+    ret = ret.replace([np.inf, -np.inf], np.nan).fillna(0.0)
+    volume = df["volume"].fillna(0.0)
+    volume_change = volume.diff()
+    pvi_factor = (1.0 + ret).where(volume_change > 0, 1.0)
+    nvi_factor = (1.0 + ret).where(volume_change < 0, 1.0)
+    if len(df):
+        pvi_factor.iloc[0] = 1.0
+        nvi_factor.iloc[0] = 1.0
+    df["pvi"] = 100.0 * pvi_factor.cumprod()
+    df["nvi"] = 100.0 * nvi_factor.cumprod()
     return df
 
 
 def compute_koncorde(df: pd.DataFrame, m: int = 15, copy: bool = True) -> pd.DataFrame:
-    """Replica las fórmulas del bloque Koncorde del Pine adjunto."""
+    """Replica las series del Pine Bitacor: verde, montaña amarilla y media."""
     if copy:
         df = df.copy()
     tprice = (df["open"] + df["high"] + df["low"] + df["close"]) / 4.0
     df = _pvi_nvi(df)
 
-    pvim = df["pvi"].ewm(span=m, adjust=False, min_periods=1).mean()
-    pvimax, pvimin = pvim.rolling(90, min_periods=90).max(), pvim.rolling(90, min_periods=90).min()
-    oscp = (df["pvi"] - pvim) * 100.0 / (pvimax - pvimin).replace(0, np.nan)
-
-    nvim = df["nvi"].ewm(span=m, adjust=False, min_periods=1).mean()
-    nvimax, nvimin = nvim.rolling(90, min_periods=90).max(), nvim.rolling(90, min_periods=90).min()
-    azul = (df["nvi"] - nvim) * 100.0 / (nvimax - nvimin).replace(0, np.nan)
+    pvim = _ema_sma_seeded(df["pvi"], m)
+    nvim = _ema_sma_seeded(df["nvi"], m)
+    p_range = pvim.rolling(90, min_periods=1).max() - pvim.rolling(90, min_periods=1).min()
+    n_range = nvim.rolling(90, min_periods=1).max() - nvim.rolling(90, min_periods=1).min()
+    oscp = ((df["pvi"] - pvim) * 100.0 / p_range.replace(0, np.nan)).where(
+        p_range != 0, 0.0
+    )
+    azul = ((df["nvi"] - nvim) * 100.0 / n_range.replace(0, np.nan)).where(
+        n_range != 0, 0.0
+    )
 
     xmf = _mfi(df, 14)
     xrsi = _rsi_wilder(tprice, 14)
     basis = tprice.rolling(25, min_periods=25).mean()
-    dev = 2.0 * tprice.rolling(25, min_periods=25).std(ddof=0)
-    upper, lower = basis + dev, basis - dev
-    ob1, ob2 = (upper + lower) / 2.0, upper - lower
-    boll_osc = (tprice - ob1) / ob2.replace(0, np.nan) * 100.0
+    band_width = 4.0 * tprice.rolling(25, min_periods=25).std(ddof=0)
+    boll_osc = ((tprice - basis) * 100.0 / band_width.replace(0, np.nan)).where(
+        band_width != 0, 0.0
+    )
     stoc = _stoch(tprice, df["high"], df["low"], 21, 3)
 
     marron = (xrsi + xmf + boll_osc + stoc / 3.0) / 2.0
+    df["pvim"] = pvim
+    df["nvim"] = nvim
+    df["xmf"] = xmf
+    df["xrsi"] = xrsi
+    df["boll_osc"] = boll_osc
+    df["stoc"] = stoc
+    df["oscp"] = oscp
     df["marron"] = marron
     df["verde"] = marron + oscp
     df["azul"] = azul
-    df["media"] = marron.ewm(span=m, adjust=False, min_periods=1).mean()
+    df["media"] = _ema_sma_seeded(marron, m)
     return df
 
 
@@ -322,7 +363,7 @@ def compute_adx(df: pd.DataFrame, di_length: int = ADX_DI_LENGTH,
 # la vela EN CURSO (no espera al cierre) para avisar al instante -- la
 # diferencia entre los dos sistemas no es "instantaneo vs no instantaneo"
 # (los dos lo son), sino QUE disparan el aviso: el sistema de cruces avisa
-# en cada cambio de posicion de verde/media, este avisa cuando cambia el
+# cuando la serie verde entra o sale del área amarilla; este avisa cuando cambia el
 # ESTADO combinado (de ESPERAR/VENDER a COMPRAR, o de COMPRAR a
 # VENDER/ESPERAR).
 #
@@ -448,22 +489,22 @@ def motivo_espera(row) -> str:
 
 
 # --------------------------- SISTEMA 3: ML RSI (BackQuant) ---------------------------
-# Reproducción de la lógica de "Machine Learning RSI [BackQuant]" (Pine v5,
-# licencia MPL 2.0), con los parámetros elegidos para este bot:
-# RSI(27) sobre low, SMA(4), K-means 1D de 3 grupos y ventana inclusiva
-# de hasta 2001 valores RSI (maxData=2000, como en el Pine).
+# Reproducción del Pine v5 proporcionado: RSI(14) sobre close, EMA(4),
+# K-means 1D de tres grupos y ventana inclusiva maxData=3000 (3001 valores).
+# Se corrige el defecto de arrays del Pine y se mantienen centroides robustos.
 # Se corrige el uso de array.new_float(3) + array.push() del Pine:
 # las distancias y centroides se construyen con exactamente tres elementos.
 # Los grupos vacíos conservan su centroide anterior para evitar NaN.
 #
 # La clasificación se calcula para la última vela cerrada y la vela viva,
 # cada una usando únicamente los datos disponibles hasta esa misma vela.
-ML_RSI_LENGTH = 27
+ML_RSI_SOURCE = "close"
+ML_RSI_LENGTH = 14
 ML_RSI_SMOOTH_PERIOD = 4
-ML_RSI_MAX_DATA = 2000  # Pine: ventana inclusiva de hasta 2001 valores RSI.
+ML_RSI_MAX_DATA = 3000  # Pine: ventana inclusiva de hasta 3001 valores RSI.
 ML_RSI_MAX_ITER = 1000
-# Velas extra para inicializar RSI(27) y SMA(4) antes de la ventana de clustering.
-ML_RSI_FETCH_LIMIT = ML_RSI_MAX_DATA + 1 + ML_RSI_LENGTH + ML_RSI_SMOOTH_PERIOD - 1
+# 3001 muestras clasificables más las 14 velas previas para iniciar RSI(14).
+ML_RSI_FETCH_LIMIT = ML_RSI_MAX_DATA + 1 + ML_RSI_LENGTH
 # El Pine declara minThresh=10, maxThresh=90 y step=5, pero el array
 # factors resultante no se utiliza en el clustering ni en los umbrales.
 # perfAlpha=10 también está declarado, pero no interviene en el algoritmo.
@@ -518,21 +559,54 @@ def _kmeans_1d_3(values: np.ndarray, max_iter: int = ML_RSI_MAX_ITER) -> np.ndar
     return np.sort(centroids)
 
 
+def _ml_rsi_classification(rsi_arr: np.ndarray, target_idx: int,
+                           max_data: int = ML_RSI_MAX_DATA,
+                           max_iter: int = ML_RSI_MAX_ITER,
+                           window_start: int | None = None) -> dict | None:
+    """Clasifica una barra con el mismo inicio de ventana que usa el Pine."""
+    if target_idx < 0 or target_idx >= len(rsi_arr):
+        return None
+    current_rsi = float(rsi_arr[target_idx])
+    if not np.isfinite(current_rsi):
+        return None
+
+    if window_start is None:
+        window_start = max(0, target_idx - max_data)
+    if target_idx < window_start:
+        return None
+    window = np.asarray(rsi_arr[window_start:target_idx + 1], dtype=float)
+    window = window[np.isfinite(window)]
+    if len(window) < 4:
+        return None
+
+    centroids = _kmeans_1d_3(window, max_iter)
+    if centroids is None or len(centroids) != 3:
+        return None
+
+    short_s, mid_s, high_s = map(float, centroids)
+    signal = (
+        "verde" if current_rsi > high_s
+        else "rojo" if current_rsi < short_s
+        else "gris"
+    )
+    return {
+        "signal": signal,
+        "short": short_s,
+        "mid": mid_s,
+        "high": high_s,
+    }
+
+
 def compute_ml_rsi(df: pd.DataFrame, rsi_length: int = ML_RSI_LENGTH,
                     smooth_period: int = ML_RSI_SMOOTH_PERIOD,
                     max_data: int = ML_RSI_MAX_DATA, max_iter: int = ML_RSI_MAX_ITER,
                     copy: bool = True) -> pd.DataFrame:
-    """Calcula RSI suavizado y clasifica por separado la última vela cerrada
-    y la vela viva con los centroides disponibles hasta cada una.
-
-    No se clasifica todo el histórico: solo las dos filas que consume el
-    procesador de señales. Así la clasificación de una vela cerrada no queda
-    en None ni utiliza datos de la vela posterior.
-    """
+    """RSI(14) sobre close, EMA(4) y clasificación K-means sin lookahead."""
     if copy:
         df = df.copy()
-    rsi = _rsi_wilder(df["low"], rsi_length)
-    rsi = rsi.rolling(smooth_period).mean()
+    rsi = _rsi_wilder(df[ML_RSI_SOURCE], rsi_length)
+    # ta.ema inicia en el primer RSI válido y usa alpha=2/(periodo+1).
+    rsi = rsi.ewm(span=smooth_period, adjust=False, min_periods=1).mean()
     df["ml_rsi"] = rsi
 
     df["ml_long_s"] = np.nan
@@ -545,41 +619,22 @@ def compute_ml_rsi(df: pd.DataFrame, rsi_length: int = ML_RSI_LENGTH,
     if len(rsi_arr) == 0:
         return df
 
-    # Clasificar como máximo las tres últimas filas: dos cierres recientes
-    # y la vela viva. Cada clasificación usa exclusivamente datos hasta esa fila.
-    # La ventana replica la condición Pine last_bar_index - bar_index <= maxData,
-    # que incluye maxData + 1 muestras (2001 si maxData=2000).
+    # Pine fija el inicio en last_bar_index - maxData; la última vela usa
+    # 3001 valores y la vela cerrada anterior, 3000.
+    pine_window_start = max(0, len(rsi_arr) - 1 - max_data)
     first_target = max(0, len(rsi_arr) - 3)
     for target_idx in range(first_target, len(rsi_arr)):
-        current_rsi = rsi_arr[target_idx]
-        if not np.isfinite(current_rsi):
+        classification = _ml_rsi_classification(
+            rsi_arr, target_idx, max_data=max_data, max_iter=max_iter,
+            window_start=pine_window_start
+        )
+        if classification is None:
             continue
-
-        window_start = max(0, target_idx - max_data)  # Pine incluye maxData + 1 barras
-        window = rsi_arr[window_start:target_idx + 1]
-        window = window[np.isfinite(window)]
-        if len(window) < 4:
-            continue
-
-        centroids = _kmeans_1d_3(window, max_iter)
-        if centroids is None or len(centroids) != 3:
-            continue
-
-        short_s, mid_s, high_s = map(float, centroids)
-        # Pine: long_S = centroids[2] (centroide superior).
-        green_threshold = high_s
-        if current_rsi > green_threshold:
-            signal = "verde"
-        elif current_rsi < short_s:
-            signal = "rojo"
-        else:
-            signal = "gris"
-
-        df.iloc[target_idx, df.columns.get_loc("ml_long_s")] = green_threshold
-        df.iloc[target_idx, df.columns.get_loc("ml_short_s")] = short_s
-        df.iloc[target_idx, df.columns.get_loc("ml_mid_s")] = mid_s
-        df.iloc[target_idx, df.columns.get_loc("ml_high_s")] = high_s
-        df.iloc[target_idx, df.columns.get_loc("ml_señal")] = signal
+        df.iloc[target_idx, df.columns.get_loc("ml_long_s")] = classification["high"]
+        df.iloc[target_idx, df.columns.get_loc("ml_short_s")] = classification["short"]
+        df.iloc[target_idx, df.columns.get_loc("ml_mid_s")] = classification["mid"]
+        df.iloc[target_idx, df.columns.get_loc("ml_high_s")] = classification["high"]
+        df.iloc[target_idx, df.columns.get_loc("ml_señal")] = classification["signal"]
 
     return df
 
@@ -721,6 +776,7 @@ HISTORY_FILE = "signals_history.jsonl"
 BITMAN_INTERVALS = ("1h", "4h", "1d", "1w")
 KONCORDE_INTERVALS = ("1h", "4h", "1d", "1w")
 ML_RSI_INTERVALS = ("15m", "1h")
+INDICATOR_REVISION = "koncorde-verde-backquant-rsi14-close-ema4-v1"
 
 INTERVAL_MS = {
     "15m": 15 * 60 * 1000,
@@ -898,6 +954,7 @@ def _record_event(state: dict, *, system: str, interval: str, kind: str,
             "price": float(price),
             "telegram_sent": bool(telegram_sent),
             "indicators": indicators or {},
+            "indicator_revision": state.get("indicator_revision"),
         }
         _append_history(record)
         seen.append(event_id)
@@ -979,7 +1036,8 @@ def _track_outcomes(state: dict, now_ms: int):
 
 
 def _indicators_for_history(row):
-    fields = ("close", "verde", "marron", "media", "tsa_bullish",
+    fields = ("close", "verde", "marron", "media", "xmf", "xrsi",
+              "boll_osc", "stoc", "oscp", "tsa_bullish",
               "adx", "di_plus", "di_minus", "ao", "ao_estado",
               "kon_val", "bbwp", "ml_rsi", "ml_long_s", "ml_mid_s", "ml_high_s", "ml_short_s",
               "ml_señal")
@@ -1108,7 +1166,7 @@ def _resolve_pending(system: str, interval: str, row, state: dict,
         if candidate.get("invalidated") or (valid and final_signal != candidate.get("signal")):
             outcome = "INVALIDADA"
             detail = ("El evento provisional se revirtió antes del cierre o la línea verde "
-                      "no terminó en la posición esperada." if system == "koncorde" else
+                      "no terminó en la posición esperada respecto al área amarilla." if system == "koncorde" else
                       "La señal provisional dejó de cumplirse antes del cierre.")
         elif not valid:
             outcome = "NO VERIFICABLE"
@@ -1116,7 +1174,7 @@ def _resolve_pending(system: str, interval: str, row, state: dict,
                       "no es posible determinar si se mantuvo al cierre.")
         else:
             outcome = "CONFIRMADA"
-            detail = ("La línea verde mantuvo la posición del evento respecto al área de volumen al cierre."
+            detail = ("La línea verde mantuvo la posición del evento respecto al área amarilla al cierre."
                       if system == "koncorde" else
                       "La señal se mantuvo al cierre." if system == "bitman" else
                       "El estado se mantuvo al cierre.")
@@ -1126,9 +1184,9 @@ def _resolve_pending(system: str, interval: str, row, state: dict,
             event_name = str(candidate.get("event", "evento")).capitalize()
             event_side = str(candidate.get("side", ""))
             if event_name.lower() == "entrada":
-                description = f"Entrada en el área de volumen {event_side}"
+                description = f"Línea verde entra en el área amarilla {event_side}"
             elif event_name.lower() == "salida":
-                description = f"Salida del área de volumen {event_side}"
+                description = f"Línea verde sale del área amarilla {event_side}"
             else:
                 description = f"Evento de volumen {event_side}".strip()
             outcome_line = f"{description} · {outcome.lower()}"
@@ -1286,16 +1344,15 @@ def _process_bitman(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFram
 
 def _process_koncorde(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFrame,
                       state: dict):
-    """Detecta entradas/salidas de la media móvil verde en la montaña amarilla."""
+    """Detecta cuando la serie verde entra o sale del área amarilla."""
     if len(df_live) < 3:
         return
 
     row = df_live.iloc[-1]
     candle = _candle_id(row)
     key = f"pending_koncorde_{interval}"
-    # Estado separado del seguimiento anterior de la media amarilla.
-    # Así no se compara una posición amarilla antigua con la nueva línea verde.
-    pos_key = f"koncorde_live_media_volume_position_{interval}"
+    # La zona amarilla se delimita entre cero y marrón; la línea seguida es verde.
+    pos_key = f"koncorde_live_verde_volume_position_{interval}"
     sign_key = f"koncorde_live_marron_sign_{interval}"
 
     current_position = _koncorde_estado_volumen(row)
@@ -1325,8 +1382,8 @@ def _process_koncorde(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFr
                 status="closed",
                 indicators={
                     **_indicators_for_history(closed_row),
-                    "green_media_volume_position": _koncorde_posicion_volumen(closed_row),
-                    "green_media_inside_yellow_mountain": closed_position == "dentro",
+                    "green_line_volume_position": _koncorde_posicion_volumen(closed_row),
+                    "green_line_inside_yellow_area": closed_position == "dentro",
                 },
                 telegram_sent=False,
             )
@@ -1338,11 +1395,10 @@ def _process_koncorde(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFr
     if previous_position is None:
         state[pos_key] = current_position
         state[sign_key] = current_sign
-        # El pending anterior, si existe, pertenecía al seguimiento de la
-        # media amarilla: no debe resolverse como si fuera una señal verde.
+        # No se arrastra una candidatura antigua al iniciar una línea base nueva.
         state.pop(key, None)
         print(
-            f"[KONCORDE {interval}] Línea base de media móvil verde: "
+            f"[KONCORDE {interval}] Línea base verde: "
             f"{current_position}; sin aviso inicial."
         )
         return
@@ -1376,7 +1432,7 @@ def _process_koncorde(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFr
                     "previous_event_id": pending_candidate.get("event_id"),
                     "candidate_position": pending_candidate.get("signal"),
                     "current_position": current_position,
-                    "reason": "La media móvil verde volvió a salir de la montaña amarilla antes del cierre.",
+                    "reason": "La línea verde volvió a salir del área amarilla antes del cierre.",
                 },
                 telegram_sent=False,
             )
@@ -1397,12 +1453,12 @@ def _process_koncorde(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFr
         event_type = "entrada"
         side = "desde arriba" if previous_position == "fuera_arriba" else "desde abajo"
         direction = "baja" if previous_position == "fuera_arriba" else "alza"
-        event_label = f"Entrada en el área de volumen {side}"
+        event_label = f"Línea verde entra en el área amarilla {side}"
     else:
         event_type = "salida"
         side = "por arriba" if current_position == "fuera_arriba" else "por abajo"
         direction = "alza" if current_position == "fuera_arriba" else "baja"
-        event_label = f"Salida del área de volumen {side}"
+        event_label = f"Línea verde sale del área amarilla {side}"
 
     event_ms = _utc_now_ms()
     tsa_bullish = bool(row.get("tsa_bullish"))
@@ -1423,7 +1479,7 @@ def _process_koncorde(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFr
             **_indicators_for_history(row),
             "event": event_type,
             "side": side,
-            "green_media_volume_position": _koncorde_posicion_volumen(row),
+            "green_line_volume_position": _koncorde_posicion_volumen(row),
             "informative": {"ts": ts_text, "adx": adx_value,
                             "di_plus": di_plus, "di_minus": di_minus},
         },
@@ -1484,6 +1540,27 @@ def _process_ml_rsi(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFram
         pending_close, pending_valid = _pending_close_row(
             "ml_rsi", interval, df_closed, state
         )
+        if (pending_close is not None and pending_valid
+                and pending_close.get("ml_señal") not in ("verde", "rojo", "gris")):
+            pending_id = _candle_id(pending_close)
+            target_idx = next((
+                i for i, close_time in enumerate(df_live["close_time"])
+                if str(int(pd.Timestamp(close_time).timestamp() * 1000)) == pending_id
+            ), None)
+            if target_idx is not None:
+                live_rsi = df_live["ml_rsi"].to_numpy(dtype=float)
+                classification = _ml_rsi_classification(
+                    live_rsi, target_idx,
+                    window_start=max(0, len(live_rsi) - 1 - ML_RSI_MAX_DATA)
+                )
+                if classification is not None:
+                    pending_close = pending_close.copy()
+                    pending_close["ml_señal"] = classification["signal"]
+                    pending_close["ml_short_s"] = classification["short"]
+                    pending_close["ml_mid_s"] = classification["mid"]
+                    pending_close["ml_high_s"] = classification["high"]
+                    pending_close["ml_long_s"] = classification["high"]
+
         pending_item_before_resolve = state.get(key) or {}
         pending_for_resolved_candle = bool(
             pending_close is not None
@@ -1573,9 +1650,9 @@ def _process_ml_rsi(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFram
 
     previous = state.get(live_key)
     if previous is None:
-        # Primera lectura: si ya existe una señal activa, se notifica una vez;
-        # no se pierde un verde/rojo por inicializar el estado en ese momento.
-        if signal in ("verde", "rojo"):
+        # Una migración de fórmulas usa esta primera lectura solo como línea base.
+        suppress_initial = bool(state.pop(f"ml_rsi_suppress_initial_{interval}", False))
+        if signal in ("verde", "rojo") and not suppress_initial:
             event_ms = _utc_now_ms()
             indicators = {
                 "RSI": _safe_float(row.get("ml_rsi")),
@@ -1831,17 +1908,11 @@ def _bitman_resumen(interval: str, item: dict, state: dict) -> str:
 
 
 def _koncorde_estado_volumen(row) -> str:
-    """Clasifica la línea verde dibujada (media móvil) respecto a la montaña amarilla.
-
-    En el Pine adjunto, la única serie trazada en verde es
-    kcd_media_movil = EMA(marron, 15). La serie interna `verde` se dibuja
-    también en amarillo; por tanto, no debe usarse como línea de seguimiento.
-    La montaña amarilla está delimitada por la línea marrón y la base cero.
-    """
-    linea_verde = _safe_float(row.get("media"))
+    """Clasifica la serie verde respecto al área amarilla entre cero y marrón."""
+    linea_verde = _safe_float(row.get("verde"))
     marron = _safe_float(row.get("marron"))
     if linea_verde is None or marron is None:
-        raise ValueError("Línea verde (media) o montaña marrón no finitas en Koncorde")
+        raise ValueError("Línea verde o área amarilla no finitas en Koncorde")
 
     lower, upper = sorted((0.0, marron))
     if lower <= linea_verde <= upper:
@@ -1850,12 +1921,12 @@ def _koncorde_estado_volumen(row) -> str:
 
 
 def _koncorde_posicion_volumen(row) -> str:
-    """Devuelve la posición de la media móvil verde respecto a la montaña amarilla."""
+    """Devuelve la posición de la línea verde respecto al área amarilla."""
     state = _koncorde_estado_volumen(row)
     return {
-        "dentro": "dentro del área de volumen",
-        "fuera_arriba": "fuera por arriba",
-        "fuera_abajo": "fuera por abajo",
+        "dentro": "dentro del área amarilla",
+        "fuera_arriba": "fuera por arriba del área amarilla",
+        "fuera_abajo": "fuera por abajo del área amarilla",
     }[state]
 
 
@@ -1865,27 +1936,26 @@ def _koncorde_signo_marron(value) -> int:
 
 
 def _koncorde_audit_indicators(row) -> dict:
-    """Datos auditables del evento; no intervienen en filtros ni decisiones."""
-    media = _safe_float(row.get("media"))
-    marron = float(row["marron"])
-    verde = float(row["verde"])
+    """Guarda la geometría usada para el aviso; no aplica filtros adicionales."""
+    verde = _safe_float(row.get("verde"))
+    marron = _safe_float(row.get("marron"))
     position = _koncorde_posicion_volumen(row)
     return {
-        "media": media,
+        "green_line_value": verde,
+        "green_line_volume_position": position,
+        "green_line_inside_yellow_area": position == "dentro del área amarilla",
+        "yellow_area_lower": min(0.0, marron),
+        "yellow_area_upper": max(0.0, marron),
+        "media": _safe_float(row.get("media")),
         "marron": marron,
         "verde": verde,
-        "green_line_volume_position": position,
-        "green_line_inside_volume_area": position == "dentro del área de volumen",
-        "volume_area_lower": min(0.0, marron),
-        "volume_area_upper": max(0.0, marron),
     }
 
 
 def _koncorde_resumen(interval: str, item: dict, state: dict) -> str:
     row = item["live"].iloc[-1]
     position = _koncorde_posicion_volumen(row)
-    event_text = ("dentro del área de volumen" if position == "dentro del área de volumen"
-                  else f"fuera del área de volumen {position.replace('fuera por ', 'por ')}")
+    event_text = position
     ts_text = "alcista" if bool(row.get("tsa_bullish")) else "bajista"
     return f"{interval.upper()}: <b>{event_text}</b> · TS {ts_text}"
 
@@ -1947,6 +2017,85 @@ def _send_daily_summary(state: dict, now_ms: int, market: dict, current_price: f
     })
 
 
+def _migrate_indicator_state(state: dict, now_ms: int):
+    """Rebasa una sola vez las señales dependientes de fórmulas corregidas."""
+    previous_revision = state.get("indicator_revision")
+    if previous_revision == INDICATOR_REVISION:
+        return
+
+    discarded = []
+
+    def discard_pending(system: str, interval: str):
+        key = f"pending_{system}_{interval}"
+        pending = state.pop(key, None)
+        if not pending:
+            return
+        candidate = pending.get("candidate") or {}
+        _append_history({
+            "record_type": "indicator_rebase",
+            "system": system,
+            "interval": interval,
+            "event_time_ms": int(now_ms),
+            "previous_revision": previous_revision,
+            "indicator_revision": INDICATOR_REVISION,
+            "result": "NO VERIFICABLE",
+            "reason": "La fórmula del indicador cambió antes de poder resolver la vela pendiente.",
+            "pending_candle": pending.get("candle"),
+            "previous_event_id": candidate.get("event_id"),
+            "candidate_signal": candidate.get("signal"),
+            "candidate_invalidated": bool(candidate.get("invalidated")),
+        })
+        discarded.append({
+            "system": system,
+            "interval": interval,
+            "event_id": candidate.get("event_id"),
+        })
+
+    for interval in BITMAN_INTERVALS:
+        discard_pending("bitman", interval)
+        state.pop(f"bitman_live_signal_{interval}", None)
+        state.pop(f"bitman_live_candle_{interval}", None)
+        state.pop(f"bitman_last_signal_{interval}", None)
+
+    for interval in KONCORDE_INTERVALS:
+        discard_pending("koncorde", interval)
+        for key in list(state):
+            if (key.startswith("koncorde_live_")
+                    and key.endswith(f"_{interval}")
+                    and "position" in key):
+                state.pop(key, None)
+
+    for interval in ML_RSI_INTERVALS:
+        had_ml_baseline = any(
+            key in state for key in (
+                f"ml_rsi_live_signal_{interval}",
+                f"ml_rsi_last_closed_signal_{interval}",
+                f"ml_rsi_last_closed_candle_{interval}",
+                f"pending_ml_rsi_{interval}",
+            )
+        )
+        discard_pending("ml_rsi", interval)
+        state.pop(f"ml_rsi_live_signal_{interval}", None)
+        state.pop(f"ml_rsi_last_closed_signal_{interval}", None)
+        state.pop(f"ml_rsi_gray_notified_candle_{interval}", None)
+        if previous_revision is not None or had_ml_baseline:
+            state[f"ml_rsi_suppress_initial_{interval}"] = True
+        else:
+            state.pop(f"ml_rsi_suppress_initial_{interval}", None)
+
+    # Se conservan history_event_ids y tracked_events: la migración rebasa
+    # las referencias de señal, no borra el historial ni sus resultados.
+    state["indicator_revision"] = INDICATOR_REVISION
+    _append_history({
+        "record_type": "indicator_revision",
+        "event_time_ms": int(now_ms),
+        "previous_revision": previous_revision,
+        "indicator_revision": INDICATOR_REVISION,
+        "discarded_pending": discarded,
+        "tracked_events_preserved": True,
+    })
+
+
 def main():
     state = load_state()
     Path(HISTORY_FILE).touch(exist_ok=True)
@@ -1959,6 +2108,7 @@ def main():
         state["history_retention_day"] = retention_day
         print(f"[HISTORY] Retención de 30 días; eliminados: {removed}")
     _restore_history_event_ids(state)
+    _migrate_indicator_state(state, now_ms)
     previous_cycle = state.get("last_cycle_ms")
     if previous_cycle is not None and now_ms - int(previous_cycle) > 10 * 60 * 1000:
         _append_history({
