@@ -11,7 +11,7 @@ El bot consulta datos públicos de mercado de Binance para `BTCUSDT`, calcula in
 | Sistema | Temporalidades | Función |
 |---|---|---|
 | BitMan | H1, H4, D1, 1W | Veredicto `COMPRAR`, `VENDER` o `ESPERAR`. |
-| Koncorde | H1, H4, D1, 1W | Detecta transiciones de la media amarilla respecto al área de volumen. |
+| Koncorde | H1, H4, D1, 1W | Detecta transiciones de la serie `media` respecto al área de volumen. |
 | ML RSI | 15m y 1h | Clasifica el RSI suavizado en verde, rojo o gris mediante K-means 1D. |
 
 El script separa las velas cerradas de la vela en curso usando los tiempos de Binance. Las transiciones detectadas en la vela viva pueden notificarse como provisionales y se resuelven cuando se dispone del cierre de esa vela.
@@ -68,7 +68,7 @@ Las velas cerradas y la vela viva se separan por `close_time`. Los indicadores s
 
 ### 5.1 Qué línea genera el evento
 
-El único disparador de las alertas Koncorde es la **media amarilla (`media`)** cuando cambia de posición respecto al área de volumen delimitada por cero y la línea marrón (`marron`). La línea verde (`verde`) no dispara eventos y el cruce verde/media tampoco es un disparador.
+El único disparador de las alertas Koncorde es la serie `media` (EMA de `marron`) cuando cambia de posición respecto al área delimitada por cero y `marron`. La serie `verde` no dispara eventos; tampoco lo hace el cruce entre `verde` y `media`.
 
 El área se calcula geométricamente como:
 
@@ -77,7 +77,7 @@ limite_inferior = min(0, marron)
 limite_superior = max(0, marron)
 ```
 
-La posición de la media amarilla se clasifica en:
+La posición de la serie `media` se clasifica en:
 
 - `dentro`: está entre ambos límites, incluidos.
 - `fuera_arriba`: está por encima del límite superior.
@@ -110,7 +110,7 @@ Esta protección evita alertas repetidas por oscilaciones intravela alrededor de
 
 La candidatura guarda el identificador de la vela, la posición objetivo, el evento, el lado y el ID del evento original. Si la vela exacta ya no está disponible en el histórico descargado, se resuelve como NO VERIFICABLE y se elimina la candidatura para evitar que quede bloqueada.
 
-- **CONFIRMADA:** la media amarilla termina al cierre en la posición objetivo de la candidatura y esta no fue invalidada.
+- **CONFIRMADA:** la serie `media` termina al cierre en la posición objetivo de la candidatura y esta no fue invalidada.
 - **INVALIDADA:** la candidatura se revirtió intravela o la media no terminó en la posición esperada.
 - **NO VERIFICABLE:** no se pudo recuperar la vela exacta para comprobar el resultado.
 
@@ -120,7 +120,7 @@ TS y ADX/DI son informativos: no intervienen en la decisión de confirmar o inva
 
 En documentación intermedia existieron referencias a tres filtros (valor verde, TSA y ADX/DI), así como a una puntuación de 2/3 filtros. Otras revisiones posteriores especificaron expresamente la eliminación de esos filtros como condición de disparo.
 
-**En el script vigente inspeccionado, `_process_koncorde()` no aplica filtros ni una puntuación mínima para generar el evento.** La transición geométrica de la media amarilla es suficiente. TSA, ADX/DI y BBWP se calculan y se muestran como información, pero no bloquean ni generan la alerta Koncorde. La línea verde se calcula como parte del indicador y se conserva para los demás usos del pipeline/BitMan, pero no dispara el evento Koncorde.
+**En el script vigente inspeccionado, `_process_koncorde()` no aplica filtros ni una puntuación mínima para generar el evento.** La transición geométrica de `media` es suficiente. TSA, ADX/DI y BBWP se calculan y se muestran como información, pero no bloquean ni generan la alerta Koncorde. La serie `verde` se calcula y se conserva para BitMan, pero no dispara el evento Koncorde.
 
 ### 5.6 Mensajes Telegram y precio
 
@@ -161,13 +161,13 @@ El código implementa:
 
 - Precio típico `OHLC4`.
 - PVI/NVI.
-- EMA de periodo 15 para suavizar PVI/NVI y obtener la media amarilla de marrón.
+- EMA de periodo 15 para suavizar PVI/NVI; `media` es la EMA(15) de `marron`.
 - Ventanas rolling de 90 para máximos/mínimos de PVI/NVI suavizados.
-- MFI de flujo personalizado del Pine, con longitud 14.
+- `xmf`: ratio de flujo positivo/negativo (longitud 14), sin convertirlo a MFI 0–100 en el código actual. Esto difiere de la fórmula de MFI estándar y de una variante pública de Koncorde, que aplican `100 - 100/(1 + ratio)` ([TradingView](https://www.tradingview.com/support/solutions/43000502348-money-flow-mfi/), [Pine de Koncorde](https://github.com/ferromariano/pinecode-scripts/blob/main/koncorde.md)). El Pine exacto usado como referencia del bot no está en el repositorio; queda pendiente confirmar si el ratio bruto fue una decisión intencional.
 - RSI Wilder de OHLC4, longitud 14.
 - Bollinger sobre OHLC4: SMA(25), desviación poblacional (`ddof=0`) ×2.
 - Estocástico (21, 3).
-- Línea marrón como combinación de RSI, MFI, oscilador Bollinger y estocástico; línea verde como marrón más oscilador PVI; línea azul como oscilador NVI; media amarilla como EMA(15) de marrón.
+- `marron` combina RSI, `xmf`, oscilador Bollinger y estocástico; `verde` es `marron` más el oscilador PVI; `azul` es el oscilador NVI; `media` es EMA(15) de `marron`. Se usan los nombres de las series para evitar ambigüedad con los colores de cada variante visual.
 
 ### 6.2 Trend Speed Analyzer (TS/TSA)
 
@@ -185,13 +185,13 @@ TS se presenta como información separada y no interviene en la confirmación de
 - ADX Smoothing: 14.
 - Suavizado Wilder/RMA.
 - Sin EMA(3) adicional.
-- `ADX_MEDIO = 20` se conserva como constante del script.
+- `_adx_interpretacion()` usa los umbrales 20 y 25; el script actual no define una constante `ADX_MEDIO`.
 
 ADX expresa fuerza de tendencia; DI+ frente a DI− determina la dirección interpretada en el texto de las alertas. La implementación de BitMan usa además si ADX está subiendo, que es una condición distinta.
 
 ### 6.4 AO y BitMan
 
-AO se calcula como `SMA(HL2, 5) - SMA(HL2, 34)`. El código lo escala con el rango de 50 barras y determina el estado alcista/bajista según el signo del cambio del AO escalado.
+AO se calcula como `SMA(HL2, 5) - SMA(HL2, 34)`. `ao_estado` usa el signo del AO **sin escalar** y el signo de su cambio: positivo y subiendo = `alcista`; positivo y bajando = `retroceso_alcista`; negativo y bajando = `bajista`; negativo y subiendo = `retroceso_bajista`. Si el cambio es cero o falta el dato, no asigna estado. `ao_scaled` se conserva como dato auxiliar, pero no interviene en los estados ni en el veredicto.
 
 El valor Koncorde usado por BitMan se obtiene del mayor valor entre verde y marrón; si ambos son negativos, toma el más negativo.
 
@@ -233,9 +233,9 @@ ML RSI se ejecuta solo en 15m y 1h:
 - RSI por debajo del centroide inferior (`short_S = centroids[0]`): `rojo`.
 - Entre ambos centroides: `gris`.
 
-La clasificación se calcula únicamente para las dos últimas filas que consume el procesador: la última vela cerrada y la vela viva. Cada fila se clasifica con una ventana histórica que termina en esa misma fila; por tanto, la clasificación de la vela cerrada no utiliza información de la vela viva posterior (sin *lookahead*). No se reclasifica todo el histórico.
+La función calcula la clasificación como máximo para las tres últimas filas: las dos velas cerradas más recientes y la viva; el procesador consume la última cerrada y la viva. Cada fila usa una ventana histórica que termina en ella, por lo que la clasificación de la vela cerrada no utiliza información de la vela viva posterior (sin *lookahead*). No se reclasifica todo el histórico.
 
-Esta corrección evita que la fila cerrada llegue al procesador con `ml_señal = None` por haber clasificado únicamente la vela viva. También permite resolver una candidatura pendiente buscando la vela exacta asociada a ella, en lugar de compararla indiscriminadamente con la última vela cerrada disponible. Si no se puede recuperar la vela exacta o su clasificación válida, la resolución se registra como no verificable en vez de convertir `None` en una señal. Cuando la vela exacta ya no está en el conjunto descargado, la candidatura se cierra explícitamente como NO VERIFICABLE y se retira del estado.
+Esta corrección evita que la última vela cerrada llegue al procesador con `ml_señal = None` por haber clasificado únicamente la vela viva. También permite buscar la vela exacta asociada a una candidatura. Si la vela no está descargada o no tiene una clasificación válida, la resolución se registra como no verificable. **Límite detectado:** si la vela pendiente sigue descargada pero queda fuera de las tres filas clasificadas, tendrá `ml_señal = None` y se resolverá como NO VERIFICABLE igualmente; el código no la clasifica bajo demanda.
 
 La implementación conserva los parámetros solicitados para el bot (fuente `low`, RSI 27 y SMA(4)) y aplica el resto de la configuración algorítmica del Pine: `maxData=2000`, `maxIter=1000`, semillas en percentiles 25/50/75 y clasificación verde por el centroide superior y roja por el inferior. El Pine declara `minThresh=10`, `maxThresh=90`, `step=5` y `perfAlpha=10`, pero esas entradas no intervienen en el cálculo de centroides ni en la clasificación del código compartido. Se corrige además la inicialización de arrays del Pine (`array.new_float(3)` seguida de `array.push()`), que introduce tres elementos `na` antes de los valores calculados. Los grupos vacíos conservan su centroide anterior como protección frente a `NaN`; por ello, esta es una implementación Python robusta de la lógica pretendida, no una reproducción de los efectos del defecto de arrays del Pine.
 
@@ -247,7 +247,7 @@ Contenido implementado:
 
 - Precio actual BTCUSDT.
 - BitMan H1/H4/D1/1W: veredicto, motivo, AO, ADX subiendo/sin subir, estado positivo/negativo/neutro o cruce de Koncorde y BBWP.
-- Koncorde H1/H4/D1/1W: posición de la media amarilla respecto al área de volumen y TS.
+- Koncorde H1/H4/D1/1W: posición de la serie `media` respecto al área de volumen y TS.
 - ML RSI 15m y 1h: color, RSI y posible candidatura provisional pendiente.
 - Si faltan datos de una temporalidad, se informa en esa línea.
 
@@ -327,7 +327,7 @@ Una alerta provisional puede invalidarse antes del cierre; no equivale a una con
 Este apartado conserva la evolución funcional y aclara qué especificación prevalece:
 
 1. **Sistemas y temporalidades:** BitMan H1/H4/D1/1W, Koncorde H1/H4/D1/1W y ML RSI M15/H1.
-2. **Disparador Koncorde:** se consolidó en la transición de la media amarilla respecto al área entre cero y marrón. Referencias anteriores a la línea verde como disparador están obsoletas.
+2. **Disparador Koncorde:** se consolidó en la transición de la serie `media` respecto al área entre cero y `marron`. La serie `verde` y su cruce con `media` no disparan el evento.
 3. **Filtros Koncorde:** las versiones anteriores describieron filtros y puntuaciones que el script vigente no aplica como requisito de alerta. TS, ADX/DI y BBWP son informativos.
 4. **Cambio de signo de marrón:** se mantiene la protección para evitar eventos artificiales al invertirse el lado de la montaña.
 5. **Eventos intravela:** se conserva una sola candidatura por vela; si se revierte, se invalida y no se crea otra candidatura en esa misma vela.
@@ -369,6 +369,8 @@ La revisión del script incluye:
 - **Retención JSONL:** poda diaria, atómica, de registros anteriores a 30 días, sin fecha interpretable, vacíos o inválidos; mantiene intacto el estado operativo.
 - **Workflow:** la configuración y el mecanismo de reintentos se documentan a partir del YAML actual.
 - **Dependencias:** `requirements.txt` fija las versiones directas y transitivas resueltas en una ejecución correcta con Python 3.11.
+
+Primera revisión de indicadores: se detectó una diferencia material en la fórmula de `xmf`, una descripción antigua de los estados AO en este README y una limitación de clasificación de velas ML RSI pendientes que quedan fuera de las tres filas calculadas. La fórmula de `xmf` aún necesita confirmación antes de alterar señales en producción.
 
 Este repositorio no incluye una suite de pruebas automatizadas ni una prueba que envíe mensajes de Telegram por sí sola. La validación de la entrega se revisa en los resultados del workflow y en los registros de confirmación.
 
