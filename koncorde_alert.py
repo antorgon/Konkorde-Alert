@@ -2050,19 +2050,25 @@ def _migrate_indicator_state(state: dict, now_ms: int):
             "event_id": candidate.get("event_id"),
         })
 
-    for interval in BITMAN_INTERVALS:
-        discard_pending("bitman", interval)
-        state.pop(f"bitman_live_signal_{interval}", None)
-        state.pop(f"bitman_live_candle_{interval}", None)
-        state.pop(f"bitman_last_signal_{interval}", None)
+    # La revisión anterior ya migró Koncorde/BitMan. Si solo cambia
+    # la configuración del ML RSI, conservar sus posiciones y candidaturas.
+    rsi_only_migration = (
+        previous_revision == "koncorde-verde-backquant-rsi14-close-ema4-v1"
+    )
+    if not rsi_only_migration:
+        for interval in BITMAN_INTERVALS:
+            discard_pending("bitman", interval)
+            state.pop(f"bitman_live_signal_{interval}", None)
+            state.pop(f"bitman_live_candle_{interval}", None)
+            state.pop(f"bitman_last_signal_{interval}", None)
 
-    for interval in KONCORDE_INTERVALS:
-        discard_pending("koncorde", interval)
-        for key in list(state):
-            if (key.startswith("koncorde_live_")
-                    and key.endswith(f"_{interval}")
-                    and "position" in key):
-                state.pop(key, None)
+        for interval in KONCORDE_INTERVALS:
+            discard_pending("koncorde", interval)
+            for key in list(state):
+                if (key.startswith("koncorde_live_")
+                        and key.endswith(f"_{interval}")
+                        and "position" in key):
+                    state.pop(key, None)
 
     for interval in ML_RSI_INTERVALS:
         had_ml_baseline = any(
@@ -2091,6 +2097,7 @@ def _migrate_indicator_state(state: dict, now_ms: int):
         "previous_revision": previous_revision,
         "indicator_revision": INDICATOR_REVISION,
         "discarded_pending": discarded,
+        "rebase_scope": "ml_rsi" if rsi_only_migration else "all_indicators",
         "tracked_events_preserved": True,
     })
 
