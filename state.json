@@ -37,8 +37,6 @@
   "koncorde_last_position_15m": "baja",
   "ml_rsi_last_closed_candle_1h": "1797670799999",
   "history_event_ids": [
-    "921c59024dcaa1fd076dc89a",
-    "b40ace7ef378e386a33279d6",
     "bb5a60fc30e61ad02cf0516c",
     "6c3dcbcda27c5edd46e09df8",
     "ed17e6488609b2873b5e0af8",
@@ -5036,7 +5034,9 @@
     "8ccbb8cf3f968e9e82885b6b",
     "e3c826ec5ee92c7b406a3468",
     "96f8d7d504b0c41b9859b69c",
-    "6112b9e84b6cda4e97584971"
+    "6112b9e84b6cda4e97584971",
+    "93bf66558f43d8e616f6b02a",
+    "329773be6e2419f99f3f3a3b"
   ],
   "ml_rsi_live_signal_1d": "gris",
   "ml_rsi_last_closed_candle_1d": "1793836799999",
@@ -5674,7 +5674,7 @@
       "telegram_sent_at_ms": 1794225659367
     }
   },
-  "last_cycle_ms": 1797671584925,
+  "last_cycle_ms": 1797671890676,
   "bitman_last_closed_1h": "1797670799999",
   "bitman_last_closed_4h": "1797667199999",
   "bitman_last_closed_1d": "1797638399999",
@@ -5684,11 +5684,11 @@
   "koncorde_last_closed_15m": "1794388499999",
   "koncorde_live_position_15m": "baja",
   "daily_summary_sent": "2026-12-19",
-  "last_data_ok_15m": 1797671584925,
-  "last_data_ok_1h": 1797671584925,
-  "last_data_ok_4h": 1797671584925,
-  "last_data_ok_1d": 1797671584925,
-  "last_data_ok_1w": 1797671584925,
+  "last_data_ok_15m": 1797671890676,
+  "last_data_ok_1h": 1797671890676,
+  "last_data_ok_4h": 1797671890676,
+  "last_data_ok_1d": 1797671890676,
+  "last_data_ok_1w": 1797671890676,
   "bitman_last_closed_1w": "1797206399999",
   "koncorde_last_closed_1w": "1797206399999",
   "koncorde_live_marron_sign_1h": 1,
@@ -5699,7 +5699,7 @@
   "koncorde_live_green_marron_sign_4h": -1,
   "koncorde_live_green_marron_sign_1d": -1,
   "koncorde_live_green_marron_sign_1w": 1,
-  "ml_rsi_last_closed_candle_15m": "1797670799999",
+  "ml_rsi_last_closed_candle_15m": "1797671699999",
   "history_retention_day": "2026-12-19",
   "indicator_revision": "koncorde-verde-backquant-rsi27-low-sma4-v2",
   "bitman_live_signal_1h": "ESPERAR",
@@ -5715,8 +5715,8 @@
   "koncorde_live_verde_volume_position_1d": "dentro",
   "koncorde_live_verde_volume_position_1w": "fuera_abajo",
   "ml_rsi_last_closed_signal_15m": "verde",
-  "ml_rsi_live_signal_15m": "verde",
+  "ml_rsi_live_signal_15m": "gris",
   "ml_rsi_last_closed_signal_1h": "gris",
   "ml_rsi_live_signal_1h": "gris",
-  "ml_rsi_gray_notified_candle_15m": "1797642899999"
+  "ml_rsi_gray_notified_candle_15m": "1797672599999"
 }
