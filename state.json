@@ -35,12 +35,8 @@
   "koncorde_last_position_1d": "baja",
   "koncorde_last_candle_15m": "1794243599999",
   "koncorde_last_position_15m": "baja",
-  "ml_rsi_last_closed_candle_1h": "1797670799999",
+  "ml_rsi_last_closed_candle_1h": "1797674399999",
   "history_event_ids": [
-    "ed17e6488609b2873b5e0af8",
-    "2afc6fb1dd1b2a0ef09eca65",
-    "c179dda4dba59ffce843d536",
-    "be32c9d9d2d20fca720cbb63",
     "00da8b8b9f99458611a98d39",
     "055cff99cee97f55aba742c4",
     "c3197994eaf7358c27983ef5",
@@ -5036,44 +5032,15 @@
     "93bf66558f43d8e616f6b02a",
     "329773be6e2419f99f3f3a3b",
     "72601665165fc7667c95864d",
-    "76b17377fa511984cd1ca3b0"
+    "76b17377fa511984cd1ca3b0",
+    "7496eba5f109fe3b189faaac",
+    "60488973072f8e3c75fdd60d",
+    "f9506deb2e7a583897ab1b06",
+    "aed62e69d1b111ba05eb23cc"
   ],
   "ml_rsi_live_signal_1d": "gris",
   "ml_rsi_last_closed_candle_1d": "1793836799999",
   "tracked_events": {
-    "9c9e7d31dca3b8bdcde83e1d": {
-      "system": "bitman",
-      "interval": "1h",
-      "event_time_ms": 1797588216856,
-      "price": 44368.92,
-      "direction": "bearish",
-      "outcomes": {
-        "1h": {
-          "observed_time_ms": 1797591815629,
-          "observation_delay_ms": 1227,
-          "observed_price": 44607.78,
-          "return_pct": 0.53835
-        },
-        "3h": {
-          "observed_time_ms": 1797599016759,
-          "observation_delay_ms": 97,
-          "observed_price": 44314.01,
-          "return_pct": -0.123758
-        },
-        "6h": {
-          "observed_time_ms": 1797609816587,
-          "observation_delay_ms": 269,
-          "observed_price": 45203.58,
-          "return_pct": 1.881182
-        },
-        "12h": {
-          "observed_time_ms": 1797631416597,
-          "observation_delay_ms": 259,
-          "observed_price": 46053.97,
-          "return_pct": 3.797816
-        }
-      }
-    },
     "4b85d68bdf1d85f358533aaa": {
       "system": "ml_rsi",
       "interval": "15m",
@@ -5437,6 +5404,12 @@
           "observation_delay_ms": 17,
           "observed_price": 47035.27,
           "return_pct": 0.147276
+        },
+        "6h": {
+          "observed_time_ms": 1797674435485,
+          "observation_delay_ms": 81,
+          "observed_price": 47042.33,
+          "return_pct": 0.162309
         }
       }
     },
@@ -5680,21 +5653,21 @@
       "telegram_sent_at_ms": 1794225659367
     }
   },
-  "last_cycle_ms": 1797674336520,
-  "bitman_last_closed_1h": "1797670799999",
+  "last_cycle_ms": 1797674642322,
+  "bitman_last_closed_1h": "1797674399999",
   "bitman_last_closed_4h": "1797667199999",
   "bitman_last_closed_1d": "1797638399999",
-  "koncorde_last_closed_1h": "1797670799999",
+  "koncorde_last_closed_1h": "1797674399999",
   "koncorde_last_closed_4h": "1797667199999",
   "koncorde_last_closed_1d": "1797638399999",
   "koncorde_last_closed_15m": "1794388499999",
   "koncorde_live_position_15m": "baja",
   "daily_summary_sent": "2026-12-19",
-  "last_data_ok_15m": 1797674336520,
-  "last_data_ok_1h": 1797674336520,
-  "last_data_ok_4h": 1797674336520,
-  "last_data_ok_1d": 1797674336520,
-  "last_data_ok_1w": 1797674336520,
+  "last_data_ok_15m": 1797674642322,
+  "last_data_ok_1h": 1797674642322,
+  "last_data_ok_4h": 1797674642322,
+  "last_data_ok_1d": 1797674642322,
+  "last_data_ok_1w": 1797674642322,
   "bitman_last_closed_1w": "1797206399999",
   "koncorde_last_closed_1w": "1797206399999",
   "koncorde_live_marron_sign_1h": 1,
@@ -5705,11 +5678,11 @@
   "koncorde_live_green_marron_sign_4h": -1,
   "koncorde_live_green_marron_sign_1d": -1,
   "koncorde_live_green_marron_sign_1w": 1,
-  "ml_rsi_last_closed_candle_15m": "1797673499999",
+  "ml_rsi_last_closed_candle_15m": "1797674399999",
   "history_retention_day": "2026-12-19",
   "indicator_revision": "koncorde-verde-backquant-rsi27-low-sma4-v2",
   "bitman_live_signal_1h": "ESPERAR",
-  "bitman_live_candle_1h": "1797674399999",
+  "bitman_live_candle_1h": "1797677999999",
   "bitman_live_signal_4h": "COMPRAR",
   "bitman_live_candle_4h": "1797681599999",
   "bitman_live_signal_1d": "ESPERAR",
