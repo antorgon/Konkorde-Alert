@@ -13318,3 +13318,4 @@
 {"record_type":"outcome","event_id":"be8f45b73cc8e98268e5d3b9","symbol":"BTCUSDT","system":"bitman","interval":"4h","horizon":"3h","target_time_ms":1797663635566,"observed_time_ms":1797663635549,"observation_delay_ms":17,"price_source":"binance_aggTrades","observation_method":"last_agg_trade_at_or_before_target","entry_price":46966.1,"observed_price":47035.27,"return_pct":0.147276,"directional_success":true}
 {"record_type":"daily_status_snapshot_sent","event_time_ms":1797663867268,"day":"2026-12-19","snapshot":{"market_intervals":["15m","1d","1h","1w","4h"],"price":47050.01}}
 {"record_type":"bot_cycle","event_time_ms":1797664174741}
+{"record_type":"bot_cycle","event_time_ms":1797664481589}
