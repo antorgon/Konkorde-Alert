@@ -13457,3 +13457,4 @@
 {"record_type":"bot_cycle","event_time_ms":1797749361429}
 {"record_type":"signal","event_id":"619cc60c8b24e2473debc0e6","symbol":"BTCUSDT","system":"ml_rsi","interval":"15m","kind":"closed_bar_classification","signal":"gris","status":"closed","event_time_ms":1797749099999,"event_time_utc":"2026-12-20T06:44:59.999000+00:00","detected_time_ms":1797749365354,"sent_time_ms":null,"candle_time_ms":null,"price":46614.32,"telegram_sent":false,"indicators":{"close":46614.32,"ml_rsi":44.89867569804602,"ml_long_s":62.47263571290639,"ml_mid_s":50.20854798117441,"ml_high_s":62.47263571290639,"ml_short_s":39.33880918934599,"ml_señal":"gris"},"indicator_revision":"koncorde-verde-backquant-rsi27-low-sma4-v2"}
 {"record_type":"bot_cycle","event_time_ms":1797749667539}
+{"record_type":"bot_cycle","event_time_ms":1797749973269}
