@@ -37,7 +37,6 @@
   "koncorde_last_position_15m": "baja",
   "ml_rsi_last_closed_candle_1h": "1797775199999",
   "history_event_ids": [
-    "859496f9bed1d18bfc43018c",
     "c7858e8db886e1c47498cd1f",
     "fc10c3a8ddcc868468bd9e08",
     "795857448c94af24c5e0c525",
@@ -5036,7 +5035,8 @@
     "60d5bfb1c17c855bc2f1dff1",
     "dd59e17912ed02d6be9636e1",
     "3e0895a0a70e17dd72a59af1",
-    "d46b77cd8ed2e217b66994a6"
+    "d46b77cd8ed2e217b66994a6",
+    "87aed2b17818d4e9ecfb72dc"
   ],
   "ml_rsi_live_signal_1d": "gris",
   "ml_rsi_last_closed_candle_1d": "1793836799999",
@@ -5576,7 +5576,7 @@
       "telegram_sent_at_ms": 1794225659367
     }
   },
-  "last_cycle_ms": 1797775423574,
+  "last_cycle_ms": 1797775730143,
   "bitman_last_closed_1h": "1797775199999",
   "bitman_last_closed_4h": "1797767999999",
   "bitman_last_closed_1d": "1797724799999",
@@ -5586,11 +5586,11 @@
   "koncorde_last_closed_15m": "1794388499999",
   "koncorde_live_position_15m": "baja",
   "daily_summary_sent": "2026-12-20",
-  "last_data_ok_15m": 1797775423574,
-  "last_data_ok_1h": 1797775423574,
-  "last_data_ok_4h": 1797775423574,
-  "last_data_ok_1d": 1797775423574,
-  "last_data_ok_1w": 1797775423574,
+  "last_data_ok_15m": 1797775730143,
+  "last_data_ok_1h": 1797775730143,
+  "last_data_ok_4h": 1797775730143,
+  "last_data_ok_1d": 1797775730143,
+  "last_data_ok_1w": 1797775730143,
   "bitman_last_closed_1w": "1797206399999",
   "koncorde_last_closed_1w": "1797206399999",
   "koncorde_live_marron_sign_1h": 1,
@@ -5613,7 +5613,7 @@
   "bitman_live_signal_1w": "VENDER",
   "bitman_live_candle_1w": "1797811199999",
   "koncorde_live_verde_volume_position_1h": "fuera_arriba",
-  "koncorde_live_verde_volume_position_4h": "fuera_arriba",
+  "koncorde_live_verde_volume_position_4h": "dentro",
   "koncorde_live_verde_volume_position_1d": "dentro",
   "koncorde_live_verde_volume_position_1w": "fuera_abajo",
   "ml_rsi_last_closed_signal_15m": "gris",
@@ -5629,7 +5629,8 @@
       "side": "por arriba",
       "direction": "alza",
       "event_id": "fca6aac83e852c8bfff3b084",
-      "detected_ms": 1797772979024
+      "detected_ms": 1797772979024,
+      "invalidated": true
     }
   }
 }
