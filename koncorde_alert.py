@@ -1092,11 +1092,22 @@ def _send_transition(system: str, interval: str, label: str, old: str,
             f"\nID: <code>{_format_event_id(eid)}</code>"
         )
     if indicators:
-        block += "\n" + "\n".join(
-            (str(v) if k == "Tendencia" else
-             f"{k}: {v:.2f}" if isinstance(v, (float, np.floating)) else f"{k}: {v}")
-            for k, v in indicators.items() if v is not None
-        )
+        hidden_ml_rsi_fields = {
+            "RSI", "Umbral rojo", "Umbral verde",
+            "Centroide medio", "Centroide superior",
+        }
+        visible_indicators = [
+            (k, v) for k, v in indicators.items()
+            if v is not None and not (
+                system == "ml_rsi" and k in hidden_ml_rsi_fields
+            )
+        ]
+        if visible_indicators:
+            block += "\n" + "\n".join(
+                (str(v) if k == "Tendencia" else
+                 f"{k}: {v:.2f}" if isinstance(v, (float, np.floating)) else f"{k}: {v}")
+                for k, v in visible_indicators
+            )
     send_telegram(block)
     _record_event(
         state, system=system, interval=interval, kind="telegram_sent",
@@ -1608,10 +1619,6 @@ def _process_ml_rsi(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFram
                     f"<b>ML RSI {SYMBOL} {interval.upper()}</b>\n"
                     f"<b>CAMBIO DE ESTADO A GRIS</b> · "
                     f"{prior_signal.upper()} → GRIS\n"
-                    f"RSI: "
-                    f"{float(closed_row['ml_rsi']):.2f} · "
-                    f"Umbral rojo: {float(closed_row['ml_short_s']):.2f} · "
-                    f"Umbral verde: {float(closed_row['ml_long_s']):.2f} · "
                     f"Precio de cierre: <b>{float(closed_row['close']):.2f}</b>"
                 )
                 closed_alert_sent = True
@@ -1722,9 +1729,6 @@ def _process_ml_rsi(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFram
             send_telegram(
                 f"<b>ML RSI {SYMBOL} {interval.upper()}</b>\n"
                 f"<b>{message_type}</b> · {previous} → GRIS\n"
-                f"RSI: {float(row['ml_rsi']):.2f} · "
-                f"Umbral rojo: {float(row['ml_short_s']):.2f} · "
-                f"Umbral verde: {float(row['ml_long_s']):.2f} · "
                 f"Precio: <b>{float(row['close']):.2f}</b>"
             )
             state[gray_notified_key] = candle
@@ -2002,9 +2006,7 @@ def _send_daily_summary(state: dict, now_ms: int, market: dict, current_price: f
         icon = "🟢" if signal == "verde" else "🔴" if signal == "rojo" else "⚪"
         candidate = state.get(f"pending_ml_rsi_{interval}", {}).get("candidate")
         suffix = f" · provisional pendiente: {candidate.get('signal')}" if candidate else ""
-        rsi = _safe_float(row.get("ml_rsi"))
-        rsi_text = f" · RSI {rsi:.1f}" if rsi is not None else ""
-        lines.append(f"{interval.upper()}: {icon} <b>{signal.upper()}</b>{rsi_text}{suffix}")
+        lines.append(f"{interval.upper()}: {icon} <b>{signal.upper()}</b>{suffix}")
 
     send_telegram("\n".join(lines))
     state["daily_summary_sent"] = day_key
