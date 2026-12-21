@@ -7,8 +7,8 @@ independiente H1, H4, D1 y 1W para BitMan/Koncorde y M15/H1 para ML RSI.
 Los cambios detectados en la vela viva se notifican como provisionales y
 se resuelven al cierre. Los candidatos pendientes y los avisos enviados
 se conservan en state.json; signals_history.jsonl mantiene 30 días de historial.
-Las alertas Koncorde vigilan las entradas/salidas de la serie verde respecto
-al área amarilla delimitada por cero y la línea marrón. TS y ADX/DI son
+Las alertas Koncorde siguen la curva que el HTML pinta en verde (media) respecto
+a la zona amarilla formada por los rellenos de verde, marrón y azul. TS y ADX/DI son
 informativos, no filtros de esas alertas.
 
 Variables de entorno: TELEGRAM_TOKEN y TELEGRAM_CHAT_ID.
@@ -273,6 +273,93 @@ def compute_koncorde(df: pd.DataFrame, m: int = 15, copy: bool = True) -> pd.Dat
     df["verde"] = marron + oscp
     df["azul"] = azul
     df["media"] = _ema_sma_seeded(marron, m)
+    return df
+
+
+def _ema_html_seeded(series: pd.Series, length: int) -> pd.Series:
+    """Replica la EMA del helper ema() del HTML, incluidos sus huecos null."""
+    values = series.astype(float).to_numpy(dtype=float)
+    out = np.full(len(values), np.nan, dtype=float)
+    if length <= 0:
+        return pd.Series(out, index=series.index, dtype=float)
+
+    alpha = 2.0 / (length + 1.0)
+    seed_total = 0.0
+    seed_count = 0
+    seeded = False
+    for i, value in enumerate(values):
+        if not np.isfinite(value):
+            continue
+        if not seeded:
+            seed_total += value
+            seed_count += 1
+            if seed_count == length:
+                out[i] = seed_total / length
+                seeded = True
+        else:
+            # JavaScript null * (1 - alpha) vale cero en el helper del HTML.
+            previous = out[i - 1] if i > 0 and np.isfinite(out[i - 1]) else 0.0
+            out[i] = alpha * value + (1.0 - alpha) * previous
+    return pd.Series(out, index=series.index, dtype=float)
+
+
+def compute_koncorde_html_visual(df: pd.DataFrame, copy: bool = True) -> pd.DataFrame:
+    """Calcula exactamente las series del panel KONCORDE de index.html.
+
+    La curva que el HTML pinta en verde es kon_html_media. Su área amarilla
+    es la unión de los rellenos desde cero de kon_html_verde, kon_html_marron
+    y kon_html_azul. Se mantienen aparte las series estándar usadas por BitMan.
+    """
+    if copy:
+        df = df.copy()
+    if "pvi" not in df or "nvi" not in df:
+        df = _pvi_nvi(df)
+
+    tprice = (df["open"] + df["high"] + df["low"] + df["close"]) / 4.0
+    hlc3 = (df["high"] + df["low"] + df["close"]) / 3.0
+    volume = df["volume"].fillna(0.0)
+
+    # El HTML inicia PVI/NVI en 1000; la normalización por su rango hace que
+    # multiplicar las series del bot, iniciadas en 100, por 10 sea equivalente.
+    pvi_html = df["pvi"].astype(float) * 10.0
+    nvi_html = df["nvi"].astype(float) * 10.0
+    pvim = _ema_sma_seeded(pvi_html, 15)
+    nvim = _ema_sma_seeded(nvi_html, 15)
+    p_range = pvim.rolling(90, min_periods=90).max() - pvim.rolling(90, min_periods=90).min()
+    n_range = nvim.rolling(90, min_periods=90).max() - nvim.rolling(90, min_periods=90).min()
+    oscp = ((pvi_html - pvim) * 100.0 / p_range).where(p_range > 0)
+    azul = ((nvi_html - nvim) * 100.0 / n_range).where(n_range > 0)
+
+    flow_change = hlc3.diff().fillna(0.0)
+    positive_flow = (volume * hlc3.where(flow_change > 0, 0.0)).rolling(
+        14, min_periods=1
+    ).sum()
+    negative_flow = (volume * hlc3.where(flow_change < 0, 0.0)).rolling(
+        14, min_periods=1
+    ).sum()
+    # calcKon() del HTML usa la razón de flujos sin escalarla a MFI 0–100.
+    xmf = positive_flow / negative_flow.replace(0.0, np.nan)
+
+    xrsi = _rsi_wilder(tprice, 14)
+    basis = tprice.rolling(25, min_periods=25).mean()
+    band_width = 4.0 * tprice.rolling(25, min_periods=25).std(ddof=0)
+    boll_osc = ((tprice - basis) * 100.0 / band_width).where(band_width != 0)
+
+    hh = df["high"].rolling(21, min_periods=21).max()
+    ll = df["low"].rolling(21, min_periods=21).min()
+    stoch_range = hh - ll
+    raw_k = ((tprice - ll) * 100.0 / stoch_range).where(stoch_range != 0)
+    smooth_k = raw_k.rolling(3, min_periods=3).mean()
+
+    marron = (xrsi + xmf + boll_osc + smooth_k / 3.0) / 2.0
+    verde = marron + oscp
+    media = _ema_html_seeded(marron, 15)
+
+    df["kon_html_xmf"] = xmf
+    df["kon_html_verde"] = verde
+    df["kon_html_marron"] = marron
+    df["kon_html_azul"] = azul
+    df["kon_html_media"] = media
     return df
 
 
@@ -775,7 +862,7 @@ HISTORY_FILE = "signals_history.jsonl"
 BITMAN_INTERVALS = ("1h", "4h", "1d", "1w")
 KONCORDE_INTERVALS = ("1h", "4h", "1d", "1w")
 ML_RSI_INTERVALS = ("15m", "1h")
-INDICATOR_REVISION = "koncorde-verde-backquant-rsi27-low-sma4-v2"
+INDICATOR_REVISION = "koncorde-html-media-yellow-union-rsi27-low-sma4-v3"
 
 INTERVAL_MS = {
     "15m": 15 * 60 * 1000,
@@ -1036,6 +1123,8 @@ def _track_outcomes(state: dict, now_ms: int):
 
 def _indicators_for_history(row):
     fields = ("close", "verde", "marron", "media", "xmf", "xrsi",
+              "kon_html_xmf", "kon_html_verde", "kon_html_marron",
+              "kon_html_azul", "kon_html_media",
               "boll_osc", "stoc", "oscp", "tsa_bullish",
               "adx", "di_plus", "di_minus", "ao", "ao_estado",
               "kon_val", "bbwp", "ml_rsi", "ml_long_s", "ml_mid_s", "ml_high_s", "ml_short_s",
@@ -1354,19 +1443,18 @@ def _process_bitman(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFram
 
 def _process_koncorde(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFrame,
                       state: dict):
-    """Detecta cuando la serie verde entra o sale del área amarilla."""
+    """Detecta entradas/salidas de la curva verde y del relleno del HTML."""
     if len(df_live) < 3:
         return
 
     row = df_live.iloc[-1]
     candle = _candle_id(row)
     key = f"pending_koncorde_{interval}"
-    # La zona amarilla se delimita entre cero y marrón; la línea seguida es verde.
-    pos_key = f"koncorde_live_verde_volume_position_{interval}"
-    sign_key = f"koncorde_live_marron_sign_{interval}"
+    # La curva dibujada en verde es kon_html_media; el relleno amarillo agrupa
+    # kon_html_verde, kon_html_marron y kon_html_azul desde la línea base.
+    pos_key = f"koncorde_live_html_position_{interval}"
 
     current_position = _koncorde_estado_volumen(row)
-    current_sign = _koncorde_signo_marron(row["marron"])
 
     # Resolver la candidatura de la vela anterior al disponer de su cierre.
     if not df_closed.empty:
@@ -1375,7 +1463,7 @@ def _process_koncorde(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFr
             close_position = _koncorde_estado_volumen(pending_close)
             _resolve_pending(
                 "koncorde", interval, pending_close, state,
-                close_position, pending_valid
+                close_position, pending_valid and close_position != "sin_datos"
             )
 
         closed_row = df_closed.iloc[-1]
@@ -1392,19 +1480,21 @@ def _process_koncorde(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFr
                 status="closed",
                 indicators={
                     **_indicators_for_history(closed_row),
-                    "green_line_volume_position": _koncorde_posicion_volumen(closed_row),
-                    "green_line_inside_yellow_area": closed_position == "dentro",
+                    **_koncorde_audit_indicators(closed_row),
                 },
                 telegram_sent=False,
             )
 
+    if current_position == "sin_datos":
+        state.pop(pos_key, None)
+        print(f"[KONCORDE {interval}] Curva HTML sin dato; se omite esta pasada.")
+        return
+
     previous_position = state.get(pos_key)
-    previous_sign = state.get(sign_key)
 
     # Primera lectura: establecer referencia sin generar alerta.
     if previous_position is None:
         state[pos_key] = current_position
-        state[sign_key] = current_sign
         # No se arrastra una candidatura antigua al iniciar una línea base nueva.
         state.pop(key, None)
         print(
@@ -1413,11 +1503,9 @@ def _process_koncorde(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFr
         )
         return
 
-    # El cambio de signo de marrón NO debe cancelar la evaluación.
-    # La zona amarilla siempre se define entre cero y marrón; si al moverse
-    # marrón cambia la posición relativa de verde (fuera -> dentro o dentro
-    # -> fuera), también debe evaluarse como transición real de zona.
-    # Se conserva current_sign en el estado únicamente para diagnóstico.
+    # La zona amarilla reproduce la unión de los tres rellenos del HTML
+    # (verde, marrón y azul) desde el nivel base cero. La curva seguida es media,
+    # que es la serie que el HTML pinta en verde.
 
     # Una vela solo puede generar una candidatura de evento. La posición viva
     # puede oscilar alrededor del límite (especialmente si marrón se mueve) en
@@ -1442,12 +1530,11 @@ def _process_koncorde(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFr
                     "previous_event_id": pending_candidate.get("event_id"),
                     "candidate_position": pending_candidate.get("signal"),
                     "current_position": current_position,
-                    "reason": "La línea verde volvió a salir del área amarilla antes del cierre.",
+                    "reason": "La curva visual del HTML volvió al estado anterior antes del cierre.",
                 },
                 telegram_sent=False,
             )
         state[pos_key] = current_position
-        state[sign_key] = current_sign
         return
 
     # Solo hay evento al cambiar entre dentro y fuera. Cambiar de fuera-arriba
@@ -1456,7 +1543,6 @@ def _process_koncorde(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFr
     is_inside = current_position == "dentro"
     if was_inside == is_inside:
         state[pos_key] = current_position
-        state[sign_key] = current_sign
         return
 
     if not was_inside and is_inside:
@@ -1487,9 +1573,9 @@ def _process_koncorde(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFr
         status="candidate",
         indicators={
             **_indicators_for_history(row),
+            **_koncorde_audit_indicators(row),
             "event": event_type,
             "side": side,
-            "green_line_volume_position": _koncorde_posicion_volumen(row),
             "informative": {"ts": ts_text, "adx": adx_value,
                             "di_plus": di_plus, "di_minus": di_minus},
         },
@@ -1520,7 +1606,6 @@ def _process_koncorde(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFr
         },
     }
     state[pos_key] = current_position
-    state[sign_key] = current_sign
 
 
 def _process_ml_rsi(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFrame,
@@ -1911,53 +1996,68 @@ def _bitman_resumen(interval: str, item: dict, state: dict) -> str:
 
 
 def _koncorde_estado_volumen(row) -> str:
-    """Clasifica la serie verde respecto al área amarilla entre cero y marrón."""
-    linea_verde = _safe_float(row.get("verde"))
-    marron = _safe_float(row.get("marron"))
-    if linea_verde is None or marron is None:
-        raise ValueError("Línea verde o área amarilla no finitas en Koncorde")
+    """Clasifica la curva que el HTML pinta en verde respecto al relleno amarillo."""
+    linea_verde = _safe_float(row.get("kon_html_media"))
+    if linea_verde is None:
+        return "sin_datos"
 
-    lower, upper = sorted((0.0, marron))
+    area_series = [0.0]
+    for name in ("kon_html_verde", "kon_html_marron", "kon_html_azul"):
+        value = _safe_float(row.get(name))
+        if value is not None:
+            area_series.append(value)
+
+    lower, upper = min(area_series), max(area_series)
     if lower <= linea_verde <= upper:
         return "dentro"
     return "fuera_arriba" if linea_verde > upper else "fuera_abajo"
 
 
 def _koncorde_posicion_volumen(row) -> str:
-    """Devuelve la posición de la línea verde respecto al área amarilla."""
+    """Devuelve la posición de la curva verde del HTML respecto al relleno amarillo."""
     state = _koncorde_estado_volumen(row)
     return {
         "dentro": "dentro del área amarilla",
         "fuera_arriba": "fuera por arriba del área amarilla",
         "fuera_abajo": "fuera por abajo del área amarilla",
+        "sin_datos": "curva verde sin dato",
     }[state]
 
 
-def _koncorde_signo_marron(value) -> int:
-    value = float(value)
-    return 1 if value > 0 else -1 if value < 0 else 0
-
-
 def _koncorde_audit_indicators(row) -> dict:
-    """Guarda la geometría usada para el aviso; no aplica filtros adicionales."""
-    verde = _safe_float(row.get("verde"))
-    marron = _safe_float(row.get("marron"))
+    """Guarda la geometría del relleno HTML usada para el aviso."""
+    linea_verde = _safe_float(row.get("kon_html_media"))
+    html_verde = _safe_float(row.get("kon_html_verde"))
+    html_marron = _safe_float(row.get("kon_html_marron"))
+    html_azul = _safe_float(row.get("kon_html_azul"))
     position = _koncorde_posicion_volumen(row)
+    area_series = [0.0] + [
+        value for value in (html_verde, html_marron, html_azul)
+        if value is not None
+    ]
     return {
-        "green_line_value": verde,
+        "green_line_value": linea_verde,
+        "green_line_source": "HTML media (curva dibujada en verde)",
         "green_line_volume_position": position,
         "green_line_inside_yellow_area": position == "dentro del área amarilla",
-        "yellow_area_lower": min(0.0, marron),
-        "yellow_area_upper": max(0.0, marron),
+        "yellow_area_lower": min(area_series),
+        "yellow_area_upper": max(area_series),
+        "html_kon_verde": html_verde,
+        "html_kon_marron": html_marron,
+        "html_kon_azul": html_azul,
+        "html_kon_media": linea_verde,
+        "marron": _safe_float(row.get("marron")),
+        "verde": _safe_float(row.get("verde")),
         "media": _safe_float(row.get("media")),
-        "marron": marron,
-        "verde": verde,
     }
 
 
 def _koncorde_resumen(interval: str, item: dict, state: dict) -> str:
     row = item["live"].iloc[-1]
-    position = _koncorde_posicion_volumen(row)
+    try:
+        position = _koncorde_posicion_volumen(row)
+    except (ValueError, TypeError):
+        position = "curva verde sin dato"
     event_text = position
     ts_text = "alcista" if bool(row.get("tsa_bullish")) else "bajista"
     return f"{interval.upper()}: <b>{event_text}</b> · TS {ts_text}"
@@ -2052,18 +2152,22 @@ def _migrate_indicator_state(state: dict, now_ms: int):
             "event_id": candidate.get("event_id"),
         })
 
-    # La revisión anterior ya migró Koncorde/BitMan. Si solo cambia
-    # la configuración del ML RSI, conservar sus posiciones y candidaturas.
+    # Un cambio exclusivo de Koncorde vuelve a baselinar sus alertas sin
+    # reiniciar BitMan ni ML RSI. El cambio RSI anterior conserva el flujo propio.
     rsi_only_migration = (
         previous_revision == "koncorde-verde-backquant-rsi14-close-ema4-v1"
     )
-    if not rsi_only_migration:
+    koncorde_html_only_migration = (
+        previous_revision == "koncorde-verde-backquant-rsi27-low-sma4-v2"
+    )
+    if not rsi_only_migration and not koncorde_html_only_migration:
         for interval in BITMAN_INTERVALS:
             discard_pending("bitman", interval)
             state.pop(f"bitman_live_signal_{interval}", None)
             state.pop(f"bitman_live_candle_{interval}", None)
             state.pop(f"bitman_last_signal_{interval}", None)
 
+    if not rsi_only_migration:
         for interval in KONCORDE_INTERVALS:
             discard_pending("koncorde", interval)
             for key in list(state):
@@ -2071,24 +2175,26 @@ def _migrate_indicator_state(state: dict, now_ms: int):
                         and key.endswith(f"_{interval}")
                         and "position" in key):
                     state.pop(key, None)
+            state.pop(f"koncorde_live_marron_sign_{interval}", None)
 
-    for interval in ML_RSI_INTERVALS:
-        had_ml_baseline = any(
-            key in state for key in (
-                f"ml_rsi_live_signal_{interval}",
-                f"ml_rsi_last_closed_signal_{interval}",
-                f"ml_rsi_last_closed_candle_{interval}",
-                f"pending_ml_rsi_{interval}",
+    if not koncorde_html_only_migration:
+        for interval in ML_RSI_INTERVALS:
+            had_ml_baseline = any(
+                key in state for key in (
+                    f"ml_rsi_live_signal_{interval}",
+                    f"ml_rsi_last_closed_signal_{interval}",
+                    f"ml_rsi_last_closed_candle_{interval}",
+                    f"pending_ml_rsi_{interval}",
+                )
             )
-        )
-        discard_pending("ml_rsi", interval)
-        state.pop(f"ml_rsi_live_signal_{interval}", None)
-        state.pop(f"ml_rsi_last_closed_signal_{interval}", None)
-        state.pop(f"ml_rsi_gray_notified_candle_{interval}", None)
-        if previous_revision is not None or had_ml_baseline:
-            state[f"ml_rsi_suppress_initial_{interval}"] = True
-        else:
-            state.pop(f"ml_rsi_suppress_initial_{interval}", None)
+            discard_pending("ml_rsi", interval)
+            state.pop(f"ml_rsi_live_signal_{interval}", None)
+            state.pop(f"ml_rsi_last_closed_signal_{interval}", None)
+            state.pop(f"ml_rsi_gray_notified_candle_{interval}", None)
+            if previous_revision is not None or had_ml_baseline:
+                state[f"ml_rsi_suppress_initial_{interval}"] = True
+            else:
+                state.pop(f"ml_rsi_suppress_initial_{interval}", None)
 
     # Se conservan history_event_ids y tracked_events: la migración rebasa
     # las referencias de señal, no borra el historial ni sus resultados.
@@ -2099,7 +2205,11 @@ def _migrate_indicator_state(state: dict, now_ms: int):
         "previous_revision": previous_revision,
         "indicator_revision": INDICATOR_REVISION,
         "discarded_pending": discarded,
-        "rebase_scope": "ml_rsi" if rsi_only_migration else "all_indicators",
+        "rebase_scope": (
+            "koncorde" if koncorde_html_only_migration
+            else "ml_rsi" if rsi_only_migration
+            else "all_indicators"
+        ),
         "tracked_events_preserved": True,
     })
 
@@ -2141,6 +2251,7 @@ def main():
             # Indicadores calculados sobre la misma serie que incluye la vela viva.
             combined = pd.concat([closed_raw, live_raw], ignore_index=True) if not live_raw.empty else closed_raw.copy()
             df_all = compute_koncorde(combined.copy())
+            df_all = compute_koncorde_html_visual(df_all, copy=False)
             df_all = compute_trend_speed(df_all)
             df_all = compute_adx(df_all)
             df_all = compute_veredicto(df_all)
