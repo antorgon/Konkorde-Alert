@@ -11,7 +11,7 @@ El bot consulta datos públicos de mercado de Binance para `BTCUSDT`, calcula in
 | Sistema | Temporalidades | Función |
 |---|---|---|
 | BitMan | H1, H4, D1, 1W | Veredicto `COMPRAR`, `VENDER` o `ESPERAR`. |
-| Koncorde | H1, H4, D1, 1W | Avisa cuando la serie `verde` entra o sale del área amarilla de Koncorde. |
+| Koncorde | H1, H4, D1, 1W | Avisa cuando la curva que el HTML dibuja en verde entra o sale del relleno amarillo. |
 | ML RSI | 15m y 1h | Clasifica el RSI suavizado en verde, rojo o gris mediante K-means 1D. |
 
 El script separa las velas cerradas de la vela en curso usando los tiempos de Binance. Las transiciones detectadas en la vela viva pueden notificarse como provisionales y se resuelven cuando se dispone del cierre de esa vela.
@@ -68,18 +68,18 @@ Las velas cerradas y la vela viva se separan por `close_time`. Los indicadores s
 
 ### 5.1 Series que aparecen en la captura
 
-El Pine adjunto dibuja la montaña amarilla con la serie `marron`, entre esa línea y el nivel cero. La serie verde que se debe seguir es `verde = marron + oscp`. La serie `media` es la EMA(15) de `marron`; no es la línea verde ni determina estos avisos.
+En el HTML, la curva que se ve verde es `media`, la EMA(15) de `marron`. Las series `verde`, `marron` y `azul` se rellenan en amarillo hasta la línea base cero (el HTML suma 100 solo para dibujarlas).
 
-La comprobación del bot usa la misma geometría:
+El área amarilla visible es la unión de esos tres rellenos. Para cada vela, el bot obtiene sus límites a partir de las series HTML:
 
 ```python
-limite_inferior = min(0, marron)
-limite_superior = max(0, marron)
-dentro = limite_inferior <= verde <= limite_superior
+limite_inferior = min(0, html_verde, html_marron, html_azul)
+limite_superior = max(0, html_verde, html_marron, html_azul)
+dentro = limite_inferior <= html_media <= limite_superior
 ```
 
-Esto también funciona cuando `marron` está bajo cero.
-
+Así, el aviso sigue la curva verde dibujada en el HTML y comprueba si esa curva queda dentro o fuera del relleno amarillo. Las series calculadas para estas alertas se guardan por separado; no reemplazan las series de Konkorde que usa BITMAN.
+  
 ### 5.2 Avisos de entrada y salida
 
 | Cambio observado | Aviso |
@@ -93,7 +93,7 @@ El bot evalúa la vela en curso y envía el cambio como provisional. Permanecer 
 
 ### 5.3 Oscilaciones intravela
 
-Cada vela puede crear como máximo una candidatura Koncorde. Si la línea vuelve a salir del área antes del cierre, la candidatura se marca como invalidada y no se envía otra candidatura en esa misma vela aunque vuelva a cruzar el borde.
+Cada vela puede crear como máximo una candidatura Koncorde. Si la curva visual vuelve a la posición anterior antes del cierre, la candidatura se marca como invalidada y no se envía otra candidatura en esa misma vela aunque vuelva a cruzar el borde.
 
 Al cerrar la vela, el bot compara el estado final con la candidatura:
 
@@ -118,17 +118,15 @@ Los parámetros siguientes se leen del script vigente. Las referencias al Pine o
 
 ### 6.1 Koncorde
 
-El código reproduce las series del Pine adjunto:
+Las alertas usan las series del panel Koncorde de `index.html`, calculadas sobre las velas Spot de Binance. Se mantienen aparte de las series `compute_koncorde()` que BITMAN utiliza.
 
-- Precio `OHLC4`; PVI/NVI inicializados en 100 y actualizados con la variación del cierre cuando sube/baja el volumen.
-- EMA(15) de PVI/NVI y del área marrón, sembrada con la primera SMA completa. Los rangos del oscilador PVI/NVI usan hasta 90 muestras desde que existe la EMA.
-- `xmf`: flujo positivo/negativo de HLC3 en una ventana de 14 barras, convertido a 0–100 mediante `100 - 100/(1 + ratio)`; devuelve 50 cuando el flujo negativo es cero.
-- RSI Wilder(14) de OHLC4; si la pérdida media es cero, devuelve 100, como el Pine.
-- Oscilador Bollinger de OHLC4: SMA(25), desviación poblacional y ancho de banda de cuatro desviaciones; devuelve cero si el ancho es cero.
-- Estocástico de OHLC4 (21, 3); si el rango máximo/mínimo es cero, el %K bruto vale cero.
-- `marron = (xrsi + xmf + boll_osc + stoc/3) / 2`; `verde = marron + oscp`; `azul` usa el oscilador NVI; `media` es EMA(15) de `marron`.
+- OHLC4 para RSI, Bollinger y estocástico. PVI/NVI parten de 1000 en el HTML; el bot parte de 100 y escala por 10, lo que conserva los osciladores normalizados.
+- EMA(15) de PVI/NVI; sus osciladores usan rangos móviles de 90 muestras.
+- `xmf`: razón sin escalar entre los flujos positivos y negativos de HLC3 en 14 barras. Si el flujo negativo es cero, el HTML deja `xmf` sin dato; no lo convierte a MFI 0–100 ni a 50.
+- RSI Wilder(14), Bollinger de 25 barras con desviación poblacional y estocástico OHLC4(21, 3), con las mismas reglas de valores ausentes que el HTML.
+- `marron = (xrsi + xmf + boll + stoc/3) / 2`; `verde = marron + oscp`; `azul` usa el oscilador NVI; `media` es EMA(15) de `marron`.
 
-La alerta de la captura compara `verde` con el área entre cero y `marron`. `media` se conserva como serie del indicador y dato de auditoría, pero no es el disparador de Koncorde.
+La alerta compara `media`, que es la curva verde visible, con la envolvente amarilla formada por los rellenos desde cero de `verde`, `marron` y `azul`. Los valores de la curva y los límites del área se registran en el historial para auditar cada transición.
 
 ### 6.2 Trend Speed Analyzer (TS/TSA)
 
