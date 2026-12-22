@@ -158,7 +158,7 @@ Veredicto:
 
 - **COMPRAR:** AO alcista, ADX subiendo y valor Koncorde positivo.
 - **VENDER:** AO bajista, ADX subiendo y valor Koncorde negativo.
-- **ESPERAR:** cualquier otra combinación. El resumen explica el motivo, por ejemplo falta de impulso del ADX, retroceso, falta de confirmación Koncorde o señales no alineadas.
+- **ESPERAR:** cualquier otra combinación. El resumen muestra el régimen del AO, el movimiento del ADX y el signo de Koncorde para dejar visibles las condiciones que faltan.
 
 BitMan es un sistema independiente de las alertas de transición de Koncorde.
 
