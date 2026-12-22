@@ -13818,3 +13818,5 @@
 {"record_type":"daily_status_snapshot_sent","event_time_ms":1797922984279,"day":"2026-12-22","snapshot":{"market_intervals":["15m","1d","1h","1w","4h"],"price":44771.99}}
 {"record_type":"bot_cycle","event_time_ms":1797923293122}
 {"record_type":"outcome","event_id":"d70a1ce7eee7fa59b353cc17","symbol":"BTCUSDT","system":"koncorde","interval":"1h","horizon":"12h","target_time_ms":1797923010084,"observed_time_ms":1797923009623,"observation_delay_ms":461,"price_source":"binance_aggTrades","observation_method":"last_agg_trade_at_or_before_target","entry_price":44794.8,"observed_price":44777.77,"return_pct":-0.038018,"directional_success":true}
+{"record_type":"bot_cycle","event_time_ms":1797923601498}
+{"record_type":"outcome","event_id":"90eb682d45d6107c48f82a02","symbol":"BTCUSDT","system":"ml_rsi","interval":"1h","horizon":"12h","target_time_ms":1797923315918,"observed_time_ms":1797923314662,"observation_delay_ms":1256,"price_source":"binance_aggTrades","observation_method":"last_agg_trade_at_or_before_target","entry_price":44764.64,"observed_price":44803.41,"return_pct":0.086609,"directional_success":false}
