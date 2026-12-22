@@ -35,15 +35,8 @@
   "koncorde_last_position_1d": "baja",
   "koncorde_last_candle_15m": "1794243599999",
   "koncorde_last_position_15m": "baja",
-  "ml_rsi_last_closed_candle_1h": "1797962399999",
+  "ml_rsi_last_closed_candle_1h": "1797965999999",
   "history_event_ids": [
-    "5e078852b4e76755b88d9938",
-    "cece12db7d4505996fb2c906",
-    "655ede1fedf39d22c2245fb2",
-    "662acaf15c71615111755a15",
-    "fbe1ea91fb50ac43fd669d02",
-    "148de3cdc42142dafde726ff",
-    "76e7a4fcc51af67976fc492f",
     "6cd0ec16b83703f565bc4922",
     "2bf09c6eb928053bc9a3519c",
     "53a098de3bd0ce41c2341811",
@@ -5036,7 +5029,14 @@
     "3c0f8c4e747213235189432d",
     "618586f4ab4582a205ee84cb",
     "ed218327fad524c0ae347518",
-    "ff2349a230f31db1cee84e78"
+    "ff2349a230f31db1cee84e78",
+    "06bf38077ec564b5cb7321a0",
+    "11b3384a95fb34c336ba061d",
+    "c89127f51d5db7d843b74d7b",
+    "48fed61607aa7d037a3641f8",
+    "0cf3a9a42987990c068feada",
+    "1aff824856d5a96f3cfab201",
+    "52b917f891d48daf6592f83a"
   ],
   "ml_rsi_live_signal_1d": "gris",
   "ml_rsi_last_closed_candle_1d": "1793836799999",
@@ -5295,6 +5295,14 @@
           "return_pct": 0.42974
         }
       }
+    },
+    "48fed61607aa7d037a3641f8": {
+      "system": "koncorde",
+      "interval": "1h",
+      "event_time_ms": 1797966061794,
+      "price": 45326.4,
+      "direction": "bearish",
+      "outcomes": {}
     }
   },
   "koncorde_provisional_candle_1h": "1794247199999",
@@ -5521,32 +5529,32 @@
       "telegram_sent_at_ms": 1794225659367
     }
   },
-  "last_cycle_ms": 1797965752339,
-  "bitman_last_closed_1h": "1797962399999",
+  "last_cycle_ms": 1797966058146,
+  "bitman_last_closed_1h": "1797965999999",
   "bitman_last_closed_4h": "1797955199999",
   "bitman_last_closed_1d": "1797897599999",
-  "koncorde_last_closed_1h": "1797962399999",
+  "koncorde_last_closed_1h": "1797965999999",
   "koncorde_last_closed_4h": "1797955199999",
   "koncorde_last_closed_1d": "1797897599999",
   "koncorde_last_closed_15m": "1794388499999",
   "koncorde_live_position_15m": "baja",
   "daily_summary_sent": "2026-12-22",
-  "last_data_ok_15m": 1797965752339,
-  "last_data_ok_1h": 1797965752339,
-  "last_data_ok_4h": 1797965752339,
-  "last_data_ok_1d": 1797965752339,
-  "last_data_ok_1w": 1797965752339,
+  "last_data_ok_15m": 1797966058146,
+  "last_data_ok_1h": 1797966058146,
+  "last_data_ok_4h": 1797966058146,
+  "last_data_ok_1d": 1797966058146,
+  "last_data_ok_1w": 1797966058146,
   "bitman_last_closed_1w": "1797811199999",
   "koncorde_last_closed_1w": "1797811199999",
   "koncorde_live_green_marron_sign_1h": -1,
   "koncorde_live_green_marron_sign_4h": -1,
   "koncorde_live_green_marron_sign_1d": -1,
   "koncorde_live_green_marron_sign_1w": 1,
-  "ml_rsi_last_closed_candle_15m": "1797965099999",
+  "ml_rsi_last_closed_candle_15m": "1797965999999",
   "history_retention_day": "2026-12-22",
   "indicator_revision": "koncorde-html-media-yellow-union-rsi27-low-sma4-v3",
   "bitman_live_signal_1h": "ESPERAR",
-  "bitman_live_candle_1h": "1797965999999",
+  "bitman_live_candle_1h": "1797969599999",
   "bitman_live_signal_4h": "ESPERAR",
   "bitman_live_candle_4h": "1797969599999",
   "bitman_live_signal_1d": "ESPERAR",
@@ -5559,7 +5567,7 @@
   "ml_rsi_live_signal_1h": "gris",
   "ml_rsi_gray_notified_candle_15m": "1797915599999",
   "ml_rsi_gray_notified_candle_1h": "1797897599999",
-  "koncorde_live_html_position_1h": "fuera_arriba",
+  "koncorde_live_html_position_1h": "dentro",
   "koncorde_live_html_position_4h": "fuera_arriba",
   "koncorde_live_html_position_1d": "dentro",
   "koncorde_live_html_position_1w": "fuera_arriba",
@@ -5573,6 +5581,17 @@
       "event_id": "4ddcd95a6f2ec2df5a10a6d7",
       "detected_ms": 1797955272032,
       "invalidated": true
+    }
+  },
+  "pending_koncorde_1h": {
+    "candle": "1797969599999",
+    "candidate": {
+      "signal": "dentro",
+      "event": "entrada",
+      "side": "desde arriba",
+      "direction": "baja",
+      "event_id": "48fed61607aa7d037a3641f8",
+      "detected_ms": 1797966061794
     }
   }
 }
