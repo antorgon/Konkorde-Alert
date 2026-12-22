@@ -1960,6 +1960,13 @@ def _bitman_resumen(interval: str, item: dict, state: dict) -> str:
     previous_row = df.iloc[-2]
     signal = str(row["veredicto"])
     ao_state = str(row.get("ao_estado") or "sin clasificar")
+    ao_labels = {
+        "alcista": "impulso alcista",
+        "retroceso_alcista": "retroceso alcista",
+        "bajista": "impulso bajista",
+        "retroceso_bajista": "retroceso bajista",
+    }
+    ao_text = ao_labels.get(ao_state, ao_state.replace("_", " "))
     adx_rising = float(row["adx"]) > float(previous_row["adx"])
     kon_value = float(row["kon_val"])
     previous_kon = float(previous_row["kon_val"])
@@ -1975,22 +1982,17 @@ def _bitman_resumen(interval: str, item: dict, state: dict) -> str:
     else:
         kon_state = "valor Koncorde neutro"
 
-    if signal == "COMPRAR":
-        reason, icon = "AO alcista + ADX subiendo + Koncorde positivo", "🟢"
-    elif signal == "VENDER":
-        reason, icon = "AO bajista + ADX subiendo + Koncorde negativo", "🔴"
-    else:
-        reason, icon = motivo_espera({**dict(row), "_adx_subiendo": adx_rising}), "⚪"
-
+    icon = "🟢" if signal == "COMPRAR" else "🔴" if signal == "VENDER" else "⚪"
     pending = state.get(f"pending_bitman_{interval}", {}).get("candidate")
-    if pending:
-        reason += f" · provisional: {pending.get('signal', 'sin detalle')}"
+    provisional = (
+        f" · provisional: {pending.get('signal', 'sin detalle')}" if pending else ""
+    )
 
     return (
-        f"{interval.upper()}: {icon} <b>{signal}</b> · {reason} · "
-        f"AO {ao_state.replace('_', ' ')} · "
-        f"ADX {'subiendo' if adx_rising else 'sin subir'} · "
+        f"{interval.upper()}: {icon} <b>{signal}</b> · "
+        f"AO {ao_text} · ADX {'subiendo' if adx_rising else 'sin subir'} · "
         f"{kon_state} · Volatilidad {_volatilidad_resumen(row.get('bbwp'))}"
+        f"{provisional}"
     )
 
 
@@ -2078,7 +2080,7 @@ def _send_daily_summary(state: dict, now_ms: int, market: dict, current_price: f
     lines = [
         f"<b>ESTADO ACTUAL · {SYMBOL}</b> · Precio: <b>{price_text}</b>",
         "",
-        "<b>BITMAN · ESTADO Y MOTIVO</b>",
+        "<b>BITMAN · ESTADO ACTUAL</b>",
     ]
     for interval in BITMAN_INTERVALS:
         item = market.get(interval)
