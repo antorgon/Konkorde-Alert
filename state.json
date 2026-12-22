@@ -37,7 +37,6 @@
   "koncorde_last_position_15m": "baja",
   "ml_rsi_last_closed_candle_1h": "1797962399999",
   "history_event_ids": [
-    "6aea99cfb3e178784a905044",
     "e1c6ff105d615a847e0b3050",
     "5e078852b4e76755b88d9938",
     "cece12db7d4505996fb2c906",
@@ -5036,7 +5035,8 @@
     "f415b45e7c62de3edaa21dec",
     "af2e6ea9de9e5c7598b8899e",
     "3c0f8c4e747213235189432d",
-    "618586f4ab4582a205ee84cb"
+    "618586f4ab4582a205ee84cb",
+    "ed218327fad524c0ae347518"
   ],
   "ml_rsi_live_signal_1d": "gris",
   "ml_rsi_last_closed_candle_1d": "1793836799999",
@@ -5287,7 +5287,14 @@
       "event_time_ms": 1797960550070,
       "price": 44994.63,
       "direction": "bullish",
-      "outcomes": {}
+      "outcomes": {
+        "1h": {
+          "observed_time_ms": 1797964149491,
+          "observation_delay_ms": 579,
+          "observed_price": 45187.99,
+          "return_pct": 0.42974
+        }
+      }
     }
   },
   "koncorde_provisional_candle_1h": "1794247199999",
@@ -5514,7 +5521,7 @@
       "telegram_sent_at_ms": 1794225659367
     }
   },
-  "last_cycle_ms": 1797963915071,
+  "last_cycle_ms": 1797964221049,
   "bitman_last_closed_1h": "1797962399999",
   "bitman_last_closed_4h": "1797955199999",
   "bitman_last_closed_1d": "1797897599999",
@@ -5524,18 +5531,18 @@
   "koncorde_last_closed_15m": "1794388499999",
   "koncorde_live_position_15m": "baja",
   "daily_summary_sent": "2026-12-22",
-  "last_data_ok_15m": 1797963915071,
-  "last_data_ok_1h": 1797963915071,
-  "last_data_ok_4h": 1797963915071,
-  "last_data_ok_1d": 1797963915071,
-  "last_data_ok_1w": 1797963915071,
+  "last_data_ok_15m": 1797964221049,
+  "last_data_ok_1h": 1797964221049,
+  "last_data_ok_4h": 1797964221049,
+  "last_data_ok_1d": 1797964221049,
+  "last_data_ok_1w": 1797964221049,
   "bitman_last_closed_1w": "1797811199999",
   "koncorde_last_closed_1w": "1797811199999",
   "koncorde_live_green_marron_sign_1h": -1,
   "koncorde_live_green_marron_sign_4h": -1,
   "koncorde_live_green_marron_sign_1d": -1,
   "koncorde_live_green_marron_sign_1w": 1,
-  "ml_rsi_last_closed_candle_15m": "1797963299999",
+  "ml_rsi_last_closed_candle_15m": "1797964199999",
   "history_retention_day": "2026-12-22",
   "indicator_revision": "koncorde-html-media-yellow-union-rsi27-low-sma4-v3",
   "bitman_live_signal_1h": "ESPERAR",
