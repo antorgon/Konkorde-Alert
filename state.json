@@ -5041,39 +5041,6 @@
   "ml_rsi_live_signal_1d": "gris",
   "ml_rsi_last_closed_candle_1d": "1793836799999",
   "tracked_events": {
-    "bf55f2e313c21386a4ab9f0d": {
-      "system": "koncorde",
-      "interval": "1h",
-      "event_time_ms": 1797869039505,
-      "price": 45176.4,
-      "direction": "bullish",
-      "outcomes": {
-        "1h": {
-          "observed_time_ms": 1797872639471,
-          "observation_delay_ms": 34,
-          "observed_price": 45188.33,
-          "return_pct": 0.026408
-        },
-        "3h": {
-          "observed_time_ms": 1797879839450,
-          "observation_delay_ms": 55,
-          "observed_price": 44742.13,
-          "return_pct": -0.961276
-        },
-        "6h": {
-          "observed_time_ms": 1797890639411,
-          "observation_delay_ms": 94,
-          "observed_price": 44969.22,
-          "return_pct": -0.458602
-        },
-        "12h": {
-          "observed_time_ms": 1797912238924,
-          "observation_delay_ms": 581,
-          "observed_price": 45780.99,
-          "return_pct": 1.338287
-        }
-      }
-    },
     "e289a49915bad9786c1a1536": {
       "system": "ml_rsi",
       "interval": "1h",
@@ -5296,6 +5263,12 @@
           "observation_delay_ms": 95,
           "observed_price": 45361.91,
           "return_pct": -1.004059
+        },
+        "12h": {
+          "observed_time_ms": 1797955335729,
+          "observation_delay_ms": 51,
+          "observed_price": 45536.68,
+          "return_pct": -0.622649
         }
       }
     },
@@ -5586,7 +5559,7 @@
       "telegram_sent_at_ms": 1794225659367
     }
   },
-  "last_cycle_ms": 1797955268282,
+  "last_cycle_ms": 1797955653041,
   "bitman_last_closed_1h": "1797955199999",
   "bitman_last_closed_4h": "1797955199999",
   "bitman_last_closed_1d": "1797897599999",
@@ -5596,11 +5569,11 @@
   "koncorde_last_closed_15m": "1794388499999",
   "koncorde_live_position_15m": "baja",
   "daily_summary_sent": "2026-12-22",
-  "last_data_ok_15m": 1797955268282,
-  "last_data_ok_1h": 1797955268282,
-  "last_data_ok_4h": 1797955268282,
-  "last_data_ok_1d": 1797955268282,
-  "last_data_ok_1w": 1797955268282,
+  "last_data_ok_15m": 1797955653041,
+  "last_data_ok_1h": 1797955653041,
+  "last_data_ok_4h": 1797955653041,
+  "last_data_ok_1d": 1797955653041,
+  "last_data_ok_1w": 1797955653041,
   "bitman_last_closed_1w": "1797811199999",
   "koncorde_last_closed_1w": "1797811199999",
   "koncorde_live_green_marron_sign_1h": -1,
