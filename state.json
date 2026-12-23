@@ -37,7 +37,6 @@
   "koncorde_last_position_15m": "baja",
   "ml_rsi_last_closed_candle_1h": "1798059599999",
   "history_event_ids": [
-    "ec6f061094b115c71b510a19",
     "32245a1ec44775bba7eb6d27",
     "6415724b84e774a476fae7c3",
     "7370599de48a30d0542e3a7c",
@@ -5036,7 +5035,8 @@
     "244b077203608eff558adb9b",
     "1be60278b4003ea29b3a050f",
     "f9d36d4029d11d9c81c7d804",
-    "f300480271e23c4eb49ae8e4"
+    "f300480271e23c4eb49ae8e4",
+    "8128f88f402c6a7407061a88"
   ],
   "ml_rsi_live_signal_1d": "gris",
   "ml_rsi_last_closed_candle_1d": "1793836799999",
@@ -5421,7 +5421,7 @@
       "telegram_sent_at_ms": 1794225659367
     }
   },
-  "last_cycle_ms": 1798059945206,
+  "last_cycle_ms": 1798060252372,
   "bitman_last_closed_1h": "1798059599999",
   "bitman_last_closed_4h": "1798055999999",
   "bitman_last_closed_1d": "1797983999999",
@@ -5431,11 +5431,11 @@
   "koncorde_last_closed_15m": "1794388499999",
   "koncorde_live_position_15m": "baja",
   "daily_summary_sent": "2026-12-23",
-  "last_data_ok_15m": 1798059945206,
-  "last_data_ok_1h": 1798059945206,
-  "last_data_ok_4h": 1798059945206,
-  "last_data_ok_1d": 1798059945206,
-  "last_data_ok_1w": 1798059945206,
+  "last_data_ok_15m": 1798060252372,
+  "last_data_ok_1h": 1798060252372,
+  "last_data_ok_4h": 1798060252372,
+  "last_data_ok_1d": 1798060252372,
+  "last_data_ok_1w": 1798060252372,
   "bitman_last_closed_1w": "1797811199999",
   "koncorde_last_closed_1w": "1797811199999",
   "koncorde_live_green_marron_sign_1h": -1,
@@ -5459,7 +5459,7 @@
   "ml_rsi_live_signal_1h": "gris",
   "ml_rsi_gray_notified_candle_15m": "1798042499999",
   "ml_rsi_gray_notified_candle_1h": "1797897599999",
-  "koncorde_live_html_position_1h": "dentro",
+  "koncorde_live_html_position_1h": "fuera_arriba",
   "koncorde_live_html_position_4h": "dentro",
   "koncorde_live_html_position_1d": "dentro",
   "koncorde_live_html_position_1w": "fuera_arriba",
@@ -5480,7 +5480,8 @@
       "side": "desde arriba",
       "direction": "baja",
       "event_id": "244b077203608eff558adb9b",
-      "detected_ms": 1798059642657
+      "detected_ms": 1798059642657,
+      "invalidated": true
     }
   }
 }
