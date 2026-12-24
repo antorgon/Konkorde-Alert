@@ -209,7 +209,7 @@ Contenido implementado:
 
 El resumen Koncorde actual **no** presenta puntuación de filtros ni desglose de tres filtros; esa descripción pertenece a una versión anterior y está superada por el código vigente.
 
-El workflow actual se dispara a las 04:13 UTC y ejecuta el bucle durante 20 400 segundos. El resumen diario se envía en la primera vuelta que alcanza las 08:00 en `Europe/Madrid`.
+El workflow actual se programa cada hora (minuto 13) como vigilante y ejecuta el bucle durante 20 400 segundos. El resumen diario se envía en la primera vuelta que alcanza las 08:00 en `Europe/Madrid`.
 
 ## 8. Estado, histórico, deduplicación y resultados
 
@@ -242,14 +242,14 @@ No borres ni sustituyas manualmente los ficheros persistentes mientras el workfl
 
 El workflow activo es `.github/workflows/koncorde.yml`:
 
-- `schedule`: `13 4 * * *` (04:13 UTC) y también permite `workflow_dispatch`.
+- `schedule`: `13 * * * *` (cada hora, minuto 13) y también permite `workflow_dispatch`.
 - Grupo de concurrencia `koncorde-loop`, con `cancel-in-progress: false`.
 - Ubuntu y Python 3.11; `timeout-minutes: 350`.
 - El bucle dura hasta 20 400 segundos. Antes de cada ciclo hace `git pull --rebase`, ejecuta `python koncorde_alert.py`, guarda `state.json` y `signals_history.jsonl` en un commit si cambiaron, y espera 300 segundos.
 - El intervalo entre ejecuciones del script es el tiempo de proceso más la pausa de 300 segundos.
 - Los permisos `contents: write` y `actions: write` permiten persistir los ficheros y solicitar el siguiente workflow.
 
-Al terminar correctamente, el paso final solicita otra ejecución con `retry_attempt` reiniciado a 0. Si falla el job, hace hasta tres reintentos automáticos con esperas de 5, 10 y 20 minutos. Tras agotarlos, la cadena se detiene hasta el cron diario o un lanzamiento manual.
+Al terminar correctamente, el paso final solicita otra ejecución con `retry_attempt` reiniciado a 0. Si falla el job, hace hasta tres reintentos automáticos con esperas de 5, 10 y 20 minutos. Tras agotarlos, la cadena se detiene hasta el cron horario o un lanzamiento manual.
 
 Un fallo de una señal o de una entrega de Telegram se registra y se maneja dentro del ciclo. Un error fatal distinto puede cerrar el job y activar la política de reintentos del workflow.
 

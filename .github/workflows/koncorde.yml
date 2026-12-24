@@ -9,7 +9,7 @@ on:
         default: 0
         type: number
   schedule:
-    - cron: "13 4 * * *"
+    - cron: "13 * * * *"  # cada hora: relanza el bucle si la cadena se corta
 
 permissions:
   contents: write
@@ -61,7 +61,15 @@ jobs:
             git add state.json signals_history.jsonl
             if ! git diff --staged --quiet; then
               git commit -m "Update alert state and signal history [skip ci]"
-              git push origin "HEAD:$GITHUB_REF_NAME"
+              for attempt in 1 2 3 4 5; do
+                git push origin "HEAD:$GITHUB_REF_NAME" && break
+                if (( attempt == 5 )); then
+                  echo "::error::No se pudo subir el estado tras 5 intentos"
+                  exit 1
+                fi
+                sleep $((attempt * 5))
+                git pull --rebase origin "$GITHUB_REF_NAME" || git rebase --abort || true
+              done
             fi
 
             sleep 300
