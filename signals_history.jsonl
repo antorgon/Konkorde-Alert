@@ -14169,3 +14169,4 @@
 {"record_type":"bot_cycle","event_time_ms":1798198075137}
 {"record_type":"bot_cycle","event_time_ms":1798198381634}
 {"record_type":"signal","event_id":"ae71181feea9b08669ea011d","symbol":"BTCUSDT","system":"ml_rsi","interval":"15m","kind":"closed_bar_classification","signal":"verde","status":"closed","event_time_ms":1798198199999,"event_time_utc":"2026-12-25T11:29:59.999000+00:00","detected_time_ms":1798198386309,"sent_time_ms":null,"candle_time_ms":null,"price":50220.12,"telegram_sent":false,"indicators":{"close":50220.12,"ml_rsi":66.07539863563109,"ml_long_s":64.09029895268688,"ml_mid_s":51.49205013148847,"ml_high_s":64.09029895268688,"ml_short_s":40.356015630398595,"ml_señal":"verde"},"indicator_revision":"koncorde-html-media-yellow-union-rsi27-low-sma4-v3"}
+{"record_type":"bot_cycle","event_time_ms":1798198688405}
