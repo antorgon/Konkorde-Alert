@@ -5338,6 +5338,12 @@
           "observation_delay_ms": 20,
           "observed_price": 50268.49,
           "return_pct": 0.606902
+        },
+        "6h": {
+          "observed_time_ms": 1798207369223,
+          "observation_delay_ms": 341,
+          "observed_price": 49758.41,
+          "return_pct": -0.413968
         }
       }
     },
@@ -5383,7 +5389,14 @@
       "event_time_ms": 1798203905823,
       "price": 49984.46,
       "direction": "bullish",
-      "outcomes": {}
+      "outcomes": {
+        "1h": {
+          "observed_time_ms": 1798207505786,
+          "observation_delay_ms": 37,
+          "observed_price": 49743.91,
+          "return_pct": -0.48125
+        }
+      }
     }
   },
   "koncorde_provisional_candle_1h": "1794247199999",
@@ -5610,7 +5623,7 @@
       "telegram_sent_at_ms": 1794225659367
     }
   },
-  "last_cycle_ms": 1798207271990,
+  "last_cycle_ms": 1798207579137,
   "bitman_last_closed_1h": "1798207199999",
   "bitman_last_closed_4h": "1798199999999",
   "bitman_last_closed_1d": "1798156799999",
@@ -5620,11 +5633,11 @@
   "koncorde_last_closed_15m": "1794388499999",
   "koncorde_live_position_15m": "baja",
   "daily_summary_sent": "2026-12-25",
-  "last_data_ok_15m": 1798207271990,
-  "last_data_ok_1h": 1798207271990,
-  "last_data_ok_4h": 1798207271990,
-  "last_data_ok_1d": 1798207271990,
-  "last_data_ok_1w": 1798207271990,
+  "last_data_ok_15m": 1798207579137,
+  "last_data_ok_1h": 1798207579137,
+  "last_data_ok_4h": 1798207579137,
+  "last_data_ok_1d": 1798207579137,
+  "last_data_ok_1w": 1798207579137,
   "bitman_last_closed_1w": "1797811199999",
   "koncorde_last_closed_1w": "1797811199999",
   "koncorde_live_green_marron_sign_1h": -1,
