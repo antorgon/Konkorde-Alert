@@ -5041,39 +5041,6 @@
   "ml_rsi_live_signal_1d": "gris",
   "ml_rsi_last_closed_candle_1d": "1793836799999",
   "tracked_events": {
-    "2735e2f37fc5796a95856d35": {
-      "system": "bitman",
-      "interval": "1h",
-      "event_time_ms": 1798202064506,
-      "price": 50382.41,
-      "direction": "bullish",
-      "outcomes": {
-        "1h": {
-          "observed_time_ms": 1798205664428,
-          "observation_delay_ms": 78,
-          "observed_price": 49674.98,
-          "return_pct": -1.404121
-        },
-        "3h": {
-          "observed_time_ms": 1798212863658,
-          "observation_delay_ms": 848,
-          "observed_price": 49311.96,
-          "return_pct": -2.12465
-        },
-        "6h": {
-          "observed_time_ms": 1798223663275,
-          "observation_delay_ms": 1231,
-          "observed_price": 49453.59,
-          "return_pct": -1.84354
-        },
-        "12h": {
-          "observed_time_ms": 1798245263589,
-          "observation_delay_ms": 917,
-          "observed_price": 49927.95,
-          "return_pct": -0.902021
-        }
-      }
-    },
     "e504f22517504d1ac939e87b": {
       "system": "koncorde",
       "interval": "1h",
@@ -5578,7 +5545,7 @@
       "telegram_sent_at_ms": 1794225659367
     }
   },
-  "last_cycle_ms": 1798288281822,
+  "last_cycle_ms": 1798288588100,
   "bitman_last_closed_1h": "1798286399999",
   "bitman_last_closed_4h": "1798286399999",
   "bitman_last_closed_1d": "1798243199999",
@@ -5588,11 +5555,11 @@
   "koncorde_last_closed_15m": "1794388499999",
   "koncorde_live_position_15m": "baja",
   "daily_summary_sent": "2026-12-26",
-  "last_data_ok_15m": 1798288281822,
-  "last_data_ok_1h": 1798288281822,
-  "last_data_ok_4h": 1798288281822,
-  "last_data_ok_1d": 1798288281822,
-  "last_data_ok_1w": 1798288281822,
+  "last_data_ok_15m": 1798288588100,
+  "last_data_ok_1h": 1798288588100,
+  "last_data_ok_4h": 1798288588100,
+  "last_data_ok_1d": 1798288588100,
+  "last_data_ok_1w": 1798288588100,
   "bitman_last_closed_1w": "1797811199999",
   "koncorde_last_closed_1w": "1797811199999",
   "koncorde_live_green_marron_sign_1h": -1,
