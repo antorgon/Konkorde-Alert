@@ -37,9 +37,6 @@
   "koncorde_last_position_15m": "baja",
   "ml_rsi_last_closed_candle_1h": "1798379999999",
   "history_event_ids": [
-    "8874b1c1408b22efa8d3bf04",
-    "eb9b77aa04a7493275ec48b9",
-    "ff4e5244578e089b6b53e21c",
     "bce8c1e141888c88b64d1426",
     "6e9f7b7fc0e0ba47beb1b5df",
     "882781fd2e3d49c0a26bcab3",
@@ -5036,7 +5033,10 @@
     "18fccabfdbc0a6393c2de0f3",
     "4c66f9faecf90b6ec010f337",
     "37cec14ccbc3df32ab9f3d37",
-    "279c161b8b2c09459e4faf09"
+    "279c161b8b2c09459e4faf09",
+    "ac8751186caa0e206ee0f6e8",
+    "83ab37e90e92017114e8f58d",
+    "f3a6d8b827f6133fcb2a5d79"
   ],
   "ml_rsi_live_signal_1d": "gris",
   "ml_rsi_last_closed_candle_1d": "1793836799999",
@@ -5336,6 +5336,14 @@
       "price": 49445.39,
       "direction": "bullish",
       "outcomes": {}
+    },
+    "83ab37e90e92017114e8f58d": {
+      "system": "koncorde",
+      "interval": "1h",
+      "event_time_ms": 1798380838643,
+      "price": 49780.15,
+      "direction": "bearish",
+      "outcomes": {}
     }
   },
   "koncorde_provisional_candle_1h": "1794247199999",
@@ -5562,7 +5570,7 @@
       "telegram_sent_at_ms": 1794225659367
     }
   },
-  "last_cycle_ms": 1798380527835,
+  "last_cycle_ms": 1798380834646,
   "bitman_last_closed_1h": "1798379999999",
   "bitman_last_closed_4h": "1798372799999",
   "bitman_last_closed_1d": "1798329599999",
@@ -5572,11 +5580,11 @@
   "koncorde_last_closed_15m": "1794388499999",
   "koncorde_live_position_15m": "baja",
   "daily_summary_sent": "2026-12-27",
-  "last_data_ok_15m": 1798380527835,
-  "last_data_ok_1h": 1798380527835,
-  "last_data_ok_4h": 1798380527835,
-  "last_data_ok_1d": 1798380527835,
-  "last_data_ok_1w": 1798380527835,
+  "last_data_ok_15m": 1798380834646,
+  "last_data_ok_1h": 1798380834646,
+  "last_data_ok_4h": 1798380834646,
+  "last_data_ok_1d": 1798380834646,
+  "last_data_ok_1w": 1798380834646,
   "bitman_last_closed_1w": "1797811199999",
   "koncorde_last_closed_1w": "1797811199999",
   "koncorde_live_green_marron_sign_1h": -1,
@@ -5620,5 +5628,16 @@
       "invalidated": true
     }
   },
-  "koncorde_live_html_position_1h": "fuera_arriba"
+  "koncorde_live_html_position_1h": "dentro",
+  "pending_koncorde_1h": {
+    "candle": "1798383599999",
+    "candidate": {
+      "signal": "dentro",
+      "event": "entrada",
+      "side": "desde arriba",
+      "direction": "baja",
+      "event_id": "83ab37e90e92017114e8f58d",
+      "detected_ms": 1798380838643
+    }
+  }
 }
