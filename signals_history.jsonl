@@ -14680,3 +14680,4 @@
 {"record_type":"outcome","event_id":"67803fe4adbcf60756d84832","symbol":"BTCUSDT","system":"bitman","interval":"1h","horizon":"3h","target_time_ms":1798405417375,"observed_time_ms":1798405416563,"observation_delay_ms":812,"price_source":"binance_aggTrades","observation_method":"last_agg_trade_at_or_before_target","entry_price":50199.64,"observed_price":49799.5,"return_pct":-0.797097,"directional_success":false}
 {"record_type":"outcome","event_id":"03aee6b0b876c071644c7694","symbol":"BTCUSDT","system":"bitman","interval":"4h","horizon":"3h","target_time_ms":1798405417913,"observed_time_ms":1798405417835,"observation_delay_ms":78,"price_source":"binance_aggTrades","observation_method":"last_agg_trade_at_or_before_target","entry_price":50213.48,"observed_price":49789.7,"return_pct":-0.843957,"directional_success":false}
 {"record_type":"bot_cycle","event_time_ms":1798405774654}
+{"record_type":"bot_cycle","event_time_ms":1798406082671}
