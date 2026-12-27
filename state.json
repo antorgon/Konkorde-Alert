@@ -35,12 +35,8 @@
   "koncorde_last_position_1d": "baja",
   "koncorde_last_candle_15m": "1794243599999",
   "koncorde_last_position_15m": "baja",
-  "ml_rsi_last_closed_candle_1h": "1798408799999",
+  "ml_rsi_last_closed_candle_1h": "1798412399999",
   "history_event_ids": [
-    "3e8c0fc0f18f5790c029c15b",
-    "407add6b9977cb4f10f46c92",
-    "f52d942b2ef7ddae7ce1174a",
-    "0d1369239d653e318241dc81",
     "6b8d9e9ebce9deebede69043",
     "798f3b1715f2b6a1cb27685f",
     "372293509e63506349e33a76",
@@ -5036,44 +5032,15 @@
     "8874103eb2ade99fa880b990",
     "5a6dadcd8d41960a8bf5c6cf",
     "a3d4c2c467f882539d88c6b2",
-    "29428fd4f0052cb23d27bcbc"
+    "29428fd4f0052cb23d27bcbc",
+    "95417e6e85e946f5c5c71272",
+    "42fc10a50a05f0062dc547eb",
+    "7a3c309bd712ee159737fcb9",
+    "e521cb01996d7ee2dba13ebe"
   ],
   "ml_rsi_live_signal_1d": "gris",
   "ml_rsi_last_closed_candle_1d": "1793836799999",
   "tracked_events": {
-    "f34b0f7a97a8e4b88859502c": {
-      "system": "koncorde",
-      "interval": "1h",
-      "event_time_ms": 1798326024113,
-      "price": 49274.18,
-      "direction": "bearish",
-      "outcomes": {
-        "1h": {
-          "observed_time_ms": 1798329622761,
-          "observation_delay_ms": 1352,
-          "observed_price": 49338.71,
-          "return_pct": 0.130961
-        },
-        "3h": {
-          "observed_time_ms": 1798336823662,
-          "observation_delay_ms": 451,
-          "observed_price": 49299.76,
-          "return_pct": 0.051914
-        },
-        "6h": {
-          "observed_time_ms": 1798347623522,
-          "observation_delay_ms": 591,
-          "observed_price": 49214.04,
-          "return_pct": -0.122052
-        },
-        "12h": {
-          "observed_time_ms": 1798369223376,
-          "observation_delay_ms": 737,
-          "observed_price": 49770.87,
-          "return_pct": 1.008013
-        }
-      }
-    },
     "b0699b67d0f940b535df8af5": {
       "system": "koncorde",
       "interval": "1h",
@@ -5683,32 +5650,32 @@
       "telegram_sent_at_ms": 1794225659367
     }
   },
-  "last_cycle_ms": 1798412243492,
-  "bitman_last_closed_1h": "1798408799999",
+  "last_cycle_ms": 1798412551424,
+  "bitman_last_closed_1h": "1798412399999",
   "bitman_last_closed_4h": "1798401599999",
   "bitman_last_closed_1d": "1798329599999",
-  "koncorde_last_closed_1h": "1798408799999",
+  "koncorde_last_closed_1h": "1798412399999",
   "koncorde_last_closed_4h": "1798401599999",
   "koncorde_last_closed_1d": "1798329599999",
   "koncorde_last_closed_15m": "1794388499999",
   "koncorde_live_position_15m": "baja",
   "daily_summary_sent": "2026-12-27",
-  "last_data_ok_15m": 1798412243492,
-  "last_data_ok_1h": 1798412243492,
-  "last_data_ok_4h": 1798412243492,
-  "last_data_ok_1d": 1798412243492,
-  "last_data_ok_1w": 1798412243492,
+  "last_data_ok_15m": 1798412551424,
+  "last_data_ok_1h": 1798412551424,
+  "last_data_ok_4h": 1798412551424,
+  "last_data_ok_1d": 1798412551424,
+  "last_data_ok_1w": 1798412551424,
   "bitman_last_closed_1w": "1797811199999",
   "koncorde_last_closed_1w": "1797811199999",
   "koncorde_live_green_marron_sign_1h": -1,
   "koncorde_live_green_marron_sign_4h": -1,
   "koncorde_live_green_marron_sign_1d": -1,
   "koncorde_live_green_marron_sign_1w": 1,
-  "ml_rsi_last_closed_candle_15m": "1798411499999",
+  "ml_rsi_last_closed_candle_15m": "1798412399999",
   "history_retention_day": "2026-12-27",
   "indicator_revision": "koncorde-html-media-yellow-union-rsi27-low-sma4-v3",
   "bitman_live_signal_1h": "ESPERAR",
-  "bitman_live_candle_1h": "1798412399999",
+  "bitman_live_candle_1h": "1798415999999",
   "bitman_live_signal_4h": "ESPERAR",
   "bitman_live_candle_4h": "1798415999999",
   "bitman_live_signal_1d": "ESPERAR",
@@ -5723,7 +5690,7 @@
   "ml_rsi_gray_notified_candle_1h": "1798214399999",
   "koncorde_live_html_position_4h": "fuera_arriba",
   "koncorde_live_html_position_1d": "dentro",
-  "koncorde_live_html_position_1w": "fuera_arriba",
+  "koncorde_live_html_position_1w": "dentro",
   "pending_bitman_1w": {
     "candle": "1798415999999",
     "candidate": null,
