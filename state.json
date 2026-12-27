@@ -35,16 +35,8 @@
   "koncorde_last_position_1d": "baja",
   "koncorde_last_candle_15m": "1794243599999",
   "koncorde_last_position_15m": "baja",
-  "ml_rsi_last_closed_candle_1h": "1798390799999",
+  "ml_rsi_last_closed_candle_1h": "1798394399999",
   "history_event_ids": [
-    "17b4d299eec8d27d62392e0b",
-    "1994f50f825f8ee0b39ff80b",
-    "ffdc726195fe266cc2291335",
-    "7c6edcf3969b603cb8c61c4d",
-    "a2f15df8a82e4d3951340d24",
-    "ec793456e159e2e947df9749",
-    "2267e484facc176c3b1631f0",
-    "cc421ebd70e4e13bf68ce7f7",
     "e5a16a733bab4aec7900f38c",
     "7192ff990df75e574cc3b5f5",
     "af10fc71c65a8788d9615fbb",
@@ -5036,7 +5028,15 @@
     "3749dfa8adaba2793b2f9c18",
     "e69c3055f991601d44b49586",
     "01101c7378c5bcc715e68312",
-    "c0f623b54044d445aa421fac"
+    "c0f623b54044d445aa421fac",
+    "7a70ddac851ddcb949290510",
+    "67803fe4adbcf60756d84832",
+    "27bb2b538c1880ef4f5e08af",
+    "03aee6b0b876c071644c7694",
+    "b8fe1aa0c485f6c63bc06d7a",
+    "a98f6ffd014005283bf25522",
+    "25d3212b0d217bfa4d2d8af9",
+    "abf67558c3192fbdb544443f"
   ],
   "ml_rsi_live_signal_1d": "gris",
   "ml_rsi_last_closed_candle_1d": "1793836799999",
@@ -5403,6 +5403,22 @@
           "return_pct": 0.098086
         }
       }
+    },
+    "67803fe4adbcf60756d84832": {
+      "system": "bitman",
+      "interval": "1h",
+      "event_time_ms": 1798394617375,
+      "price": 50199.64,
+      "direction": "bullish",
+      "outcomes": {}
+    },
+    "03aee6b0b876c071644c7694": {
+      "system": "bitman",
+      "interval": "4h",
+      "event_time_ms": 1798394617913,
+      "price": 50213.48,
+      "direction": "bullish",
+      "outcomes": {}
     }
   },
   "koncorde_provisional_candle_1h": "1794247199999",
@@ -5629,33 +5645,33 @@
       "telegram_sent_at_ms": 1794225659367
     }
   },
-  "last_cycle_ms": 1798394307335,
-  "bitman_last_closed_1h": "1798390799999",
+  "last_cycle_ms": 1798394613336,
+  "bitman_last_closed_1h": "1798394399999",
   "bitman_last_closed_4h": "1798387199999",
   "bitman_last_closed_1d": "1798329599999",
-  "koncorde_last_closed_1h": "1798390799999",
+  "koncorde_last_closed_1h": "1798394399999",
   "koncorde_last_closed_4h": "1798387199999",
   "koncorde_last_closed_1d": "1798329599999",
   "koncorde_last_closed_15m": "1794388499999",
   "koncorde_live_position_15m": "baja",
   "daily_summary_sent": "2026-12-27",
-  "last_data_ok_15m": 1798394307335,
-  "last_data_ok_1h": 1798394307335,
-  "last_data_ok_4h": 1798394307335,
-  "last_data_ok_1d": 1798394307335,
-  "last_data_ok_1w": 1798394307335,
+  "last_data_ok_15m": 1798394613336,
+  "last_data_ok_1h": 1798394613336,
+  "last_data_ok_4h": 1798394613336,
+  "last_data_ok_1d": 1798394613336,
+  "last_data_ok_1w": 1798394613336,
   "bitman_last_closed_1w": "1797811199999",
   "koncorde_last_closed_1w": "1797811199999",
   "koncorde_live_green_marron_sign_1h": -1,
   "koncorde_live_green_marron_sign_4h": -1,
   "koncorde_live_green_marron_sign_1d": -1,
   "koncorde_live_green_marron_sign_1w": 1,
-  "ml_rsi_last_closed_candle_15m": "1798393499999",
+  "ml_rsi_last_closed_candle_15m": "1798394399999",
   "history_retention_day": "2026-12-27",
   "indicator_revision": "koncorde-html-media-yellow-union-rsi27-low-sma4-v3",
-  "bitman_live_signal_1h": "ESPERAR",
-  "bitman_live_candle_1h": "1798394399999",
-  "bitman_live_signal_4h": "ESPERAR",
+  "bitman_live_signal_1h": "COMPRAR",
+  "bitman_live_candle_1h": "1798397999999",
+  "bitman_live_signal_4h": "COMPRAR",
   "bitman_live_candle_4h": "1798401599999",
   "bitman_live_signal_1d": "ESPERAR",
   "bitman_live_candle_1d": "1798415999999",
@@ -5687,5 +5703,23 @@
       "invalidated": true
     }
   },
-  "koncorde_live_html_position_1h": "dentro"
+  "koncorde_live_html_position_1h": "dentro",
+  "pending_bitman_1h": {
+    "candle": "1798397999999",
+    "candidate": {
+      "signal": "COMPRAR",
+      "event_id": "67803fe4adbcf60756d84832",
+      "detected_ms": 1798394617913
+    },
+    "final_filter_count": 3
+  },
+  "pending_bitman_4h": {
+    "candle": "1798401599999",
+    "candidate": {
+      "signal": "COMPRAR",
+      "event_id": "03aee6b0b876c071644c7694",
+      "detected_ms": 1798394618100
+    },
+    "final_filter_count": 3
+  }
 }
