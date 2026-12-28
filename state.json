@@ -37,7 +37,6 @@
   "koncorde_last_position_15m": "baja",
   "ml_rsi_last_closed_candle_1h": "1798441199999",
   "history_event_ids": [
-    "2fbaddb08a140b5b4f46dc7c",
     "f62ede647280766870a26abd",
     "52c77c87c545c5062f24ea49",
     "fa743626319ffbd8819bc774",
@@ -5036,7 +5035,8 @@
     "0d32906174711cab39bab79b",
     "0caddefdb16c3fe35e507b5a",
     "be78d826af0c3f76d8a20a6e",
-    "884d10bbfb8832313eaac780"
+    "884d10bbfb8832313eaac780",
+    "95f7ed505cfaf5cec199150a"
   ],
   "ml_rsi_live_signal_1d": "gris",
   "ml_rsi_last_closed_candle_1d": "1793836799999",
@@ -5726,7 +5726,7 @@
       "telegram_sent_at_ms": 1794225659367
     }
   },
-  "last_cycle_ms": 1798441827287,
+  "last_cycle_ms": 1798442135383,
   "bitman_last_closed_1h": "1798441199999",
   "bitman_last_closed_4h": "1798430399999",
   "bitman_last_closed_1d": "1798415999999",
@@ -5736,18 +5736,18 @@
   "koncorde_last_closed_15m": "1794388499999",
   "koncorde_live_position_15m": "baja",
   "daily_summary_sent": "2026-12-28",
-  "last_data_ok_15m": 1798441827287,
-  "last_data_ok_1h": 1798441827287,
-  "last_data_ok_4h": 1798441827287,
-  "last_data_ok_1d": 1798441827287,
-  "last_data_ok_1w": 1798441827287,
+  "last_data_ok_15m": 1798442135383,
+  "last_data_ok_1h": 1798442135383,
+  "last_data_ok_4h": 1798442135383,
+  "last_data_ok_1d": 1798442135383,
+  "last_data_ok_1w": 1798442135383,
   "bitman_last_closed_1w": "1798415999999",
   "koncorde_last_closed_1w": "1798415999999",
   "koncorde_live_green_marron_sign_1h": -1,
   "koncorde_live_green_marron_sign_4h": -1,
   "koncorde_live_green_marron_sign_1d": -1,
   "koncorde_live_green_marron_sign_1w": 1,
-  "ml_rsi_last_closed_candle_15m": "1798441199999",
+  "ml_rsi_last_closed_candle_15m": "1798442099999",
   "history_retention_day": "2026-12-28",
   "indicator_revision": "koncorde-html-media-yellow-union-rsi27-low-sma4-v3",
   "bitman_live_signal_1h": "VENDER",
@@ -5767,7 +5767,7 @@
   "koncorde_live_html_position_4h": "fuera_arriba",
   "koncorde_live_html_position_1d": "dentro",
   "koncorde_live_html_position_1w": "fuera_arriba",
-  "koncorde_live_html_position_1h": "fuera_arriba",
+  "koncorde_live_html_position_1h": "dentro",
   "pending_koncorde_1h": {
     "candle": "1798444799999",
     "candidate": {
