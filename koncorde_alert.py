@@ -7,7 +7,7 @@ independiente H1, H4, D1 y 1W para BitMan/Koncorde y M15/H1 para ML RSI.
 Los cambios detectados en la vela viva se notifican como provisionales y
 se resuelven al cierre. Los candidatos pendientes y los avisos enviados
 se conservan en state.json; signals_history.jsonl mantiene 30 días de historial.
-Las alertas Koncorde siguen la curva que el HTML pinta en verde (media) respecto
+Las alertas Koncorde siguen la línea media respecto
 a la zona amarilla formada por los rellenos de verde, marrón y azul. TS y ADX/DI son
 informativos, no filtros de esas alertas.
 
@@ -273,93 +273,6 @@ def compute_koncorde(df: pd.DataFrame, m: int = 15, copy: bool = True) -> pd.Dat
     df["verde"] = marron + oscp
     df["azul"] = azul
     df["media"] = _ema_sma_seeded(marron, m)
-    return df
-
-
-def _ema_html_seeded(series: pd.Series, length: int) -> pd.Series:
-    """Replica la EMA del helper ema() del HTML, incluidos sus huecos null."""
-    values = series.astype(float).to_numpy(dtype=float)
-    out = np.full(len(values), np.nan, dtype=float)
-    if length <= 0:
-        return pd.Series(out, index=series.index, dtype=float)
-
-    alpha = 2.0 / (length + 1.0)
-    seed_total = 0.0
-    seed_count = 0
-    seeded = False
-    for i, value in enumerate(values):
-        if not np.isfinite(value):
-            continue
-        if not seeded:
-            seed_total += value
-            seed_count += 1
-            if seed_count == length:
-                out[i] = seed_total / length
-                seeded = True
-        else:
-            # JavaScript null * (1 - alpha) vale cero en el helper del HTML.
-            previous = out[i - 1] if i > 0 and np.isfinite(out[i - 1]) else 0.0
-            out[i] = alpha * value + (1.0 - alpha) * previous
-    return pd.Series(out, index=series.index, dtype=float)
-
-
-def compute_koncorde_html_visual(df: pd.DataFrame, copy: bool = True) -> pd.DataFrame:
-    """Calcula exactamente las series del panel KONCORDE de index.html.
-
-    La curva que el HTML pinta en verde es kon_html_media. Su área amarilla
-    es la unión de los rellenos desde cero de kon_html_verde, kon_html_marron
-    y kon_html_azul. Se mantienen aparte las series estándar usadas por BitMan.
-    """
-    if copy:
-        df = df.copy()
-    if "pvi" not in df or "nvi" not in df:
-        df = _pvi_nvi(df)
-
-    tprice = (df["open"] + df["high"] + df["low"] + df["close"]) / 4.0
-    hlc3 = (df["high"] + df["low"] + df["close"]) / 3.0
-    volume = df["volume"].fillna(0.0)
-
-    # El HTML inicia PVI/NVI en 1000; la normalización por su rango hace que
-    # multiplicar las series del bot, iniciadas en 100, por 10 sea equivalente.
-    pvi_html = df["pvi"].astype(float) * 10.0
-    nvi_html = df["nvi"].astype(float) * 10.0
-    pvim = _ema_sma_seeded(pvi_html, 15)
-    nvim = _ema_sma_seeded(nvi_html, 15)
-    p_range = pvim.rolling(90, min_periods=90).max() - pvim.rolling(90, min_periods=90).min()
-    n_range = nvim.rolling(90, min_periods=90).max() - nvim.rolling(90, min_periods=90).min()
-    oscp = ((pvi_html - pvim) * 100.0 / p_range).where(p_range > 0)
-    azul = ((nvi_html - nvim) * 100.0 / n_range).where(n_range > 0)
-
-    flow_change = hlc3.diff().fillna(0.0)
-    positive_flow = (volume * hlc3.where(flow_change > 0, 0.0)).rolling(
-        14, min_periods=1
-    ).sum()
-    negative_flow = (volume * hlc3.where(flow_change < 0, 0.0)).rolling(
-        14, min_periods=1
-    ).sum()
-    # calcKon() del HTML usa la razón de flujos sin escalarla a MFI 0–100.
-    xmf = positive_flow / negative_flow.replace(0.0, np.nan)
-
-    xrsi = _rsi_wilder(tprice, 14)
-    basis = tprice.rolling(25, min_periods=25).mean()
-    band_width = 4.0 * tprice.rolling(25, min_periods=25).std(ddof=0)
-    boll_osc = ((tprice - basis) * 100.0 / band_width).where(band_width != 0)
-
-    hh = df["high"].rolling(21, min_periods=21).max()
-    ll = df["low"].rolling(21, min_periods=21).min()
-    stoch_range = hh - ll
-    raw_k = ((tprice - ll) * 100.0 / stoch_range).where(stoch_range != 0)
-    smooth_k = raw_k.rolling(3, min_periods=3).mean()
-
-    marron = (xrsi + xmf + boll_osc + smooth_k / 3.0) / 2.0
-    verde = marron + oscp
-    media = _ema_html_seeded(marron, 15)
-
-    df["kon_html_xmf"] = xmf
-    df["kon_html_verde"] = verde
-    df["kon_html_marron"] = marron
-    df["kon_html_azul"] = azul
-    df["kon_html_media"] = media
     return df
 
 
@@ -1123,8 +1036,7 @@ def _track_outcomes(state: dict, now_ms: int):
 
 def _indicators_for_history(row):
     fields = ("close", "verde", "marron", "media", "xmf", "xrsi",
-              "kon_html_xmf", "kon_html_verde", "kon_html_marron",
-              "kon_html_azul", "kon_html_media",
+              "azul",
               "boll_osc", "stoc", "oscp", "tsa_bullish",
               "adx", "di_plus", "di_minus", "ao", "ao_estado",
               "kon_val", "bbwp", "ml_rsi", "ml_long_s", "ml_mid_s", "ml_high_s", "ml_short_s",
@@ -1476,16 +1388,19 @@ def _process_bitman(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFram
 
 def _process_koncorde(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFrame,
                       state: dict):
-    """Detecta entradas/salidas de la curva verde y del relleno del HTML."""
+    """Detecta entradas/salidas de la media en el área amarilla."""
     if len(df_live) < 3:
         return
 
     row = df_live.iloc[-1]
     candle = _candle_id(row)
     key = f"pending_koncorde_{interval}"
-    # La curva dibujada en verde es kon_html_media; el relleno amarillo agrupa
-    # kon_html_verde, kon_html_marron y kon_html_azul desde la línea base.
-    pos_key = f"koncorde_live_html_position_{interval}"
+    # Como en el gráfico: la línea es la media y el área amarilla agrupa
+    # verde y azul desde cero (la marrón está oculta).
+    pos_key = f"koncorde_live_std_position_{interval}"
+    # Sin referencia con esta fórmula: descartar candidaturas de la anterior.
+    if pos_key not in state:
+        state.pop(key, None)
 
     current_position = _koncorde_estado_volumen(row)
 
@@ -1520,7 +1435,7 @@ def _process_koncorde(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFr
 
     if current_position == "sin_datos":
         state.pop(pos_key, None)
-        print(f"[KONCORDE {interval}] Curva HTML sin dato; se omite esta pasada.")
+        print(f"[KONCORDE {interval}] Media sin dato; se omite esta pasada.")
         return
 
     previous_position = state.get(pos_key)
@@ -1535,10 +1450,6 @@ def _process_koncorde(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFr
             f"{current_position}; sin aviso inicial."
         )
         return
-
-    # La zona amarilla reproduce la unión de los tres rellenos del HTML
-    # (verde, marrón y azul) desde el nivel base cero. La curva seguida es media,
-    # que es la serie que el HTML pinta en verde.
 
     # Una vela solo puede generar una candidatura de evento. La posición viva
     # puede oscilar alrededor del límite (especialmente si marrón se mueve) en
@@ -1563,7 +1474,7 @@ def _process_koncorde(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFr
                     "previous_event_id": pending_candidate.get("event_id"),
                     "candidate_position": pending_candidate.get("signal"),
                     "current_position": current_position,
-                    "reason": "La curva visual del HTML volvió al estado anterior antes del cierre.",
+                    "reason": "La media volvió al estado anterior antes del cierre.",
                 },
                 telegram_sent=False,
             )
@@ -2069,13 +1980,13 @@ def _bitman_resumen(interval: str, item: dict, state: dict) -> str:
 
 
 def _koncorde_estado_volumen(row) -> str:
-    """Clasifica la curva que el HTML pinta en verde respecto al relleno amarillo."""
-    linea_verde = _safe_float(row.get("kon_html_media"))
+    """Clasifica la media respecto al área amarilla (verde y azul)."""
+    linea_verde = _safe_float(row.get("media"))
     if linea_verde is None:
         return "sin_datos"
 
     area_series = [0.0]
-    for name in ("kon_html_verde", "kon_html_marron", "kon_html_azul"):
+    for name in ("verde", "azul"):
         value = _safe_float(row.get(name))
         if value is not None:
             area_series.append(value)
@@ -2087,7 +1998,7 @@ def _koncorde_estado_volumen(row) -> str:
 
 
 def _koncorde_posicion_volumen(row) -> str:
-    """Devuelve la posición de la curva verde del HTML respecto al relleno amarillo."""
+    """Describe la posición de la media respecto al área amarilla."""
     state = _koncorde_estado_volumen(row)
     return {
         "dentro": "dentro del área amarilla",
@@ -2098,30 +2009,23 @@ def _koncorde_posicion_volumen(row) -> str:
 
 
 def _koncorde_audit_indicators(row) -> dict:
-    """Guarda la geometría del relleno HTML usada para el aviso."""
-    linea_verde = _safe_float(row.get("kon_html_media"))
-    html_verde = _safe_float(row.get("kon_html_verde"))
-    html_marron = _safe_float(row.get("kon_html_marron"))
-    html_azul = _safe_float(row.get("kon_html_azul"))
+    """Guarda la geometría del área amarilla usada para el aviso."""
+    linea_verde = _safe_float(row.get("media"))
+    verde = _safe_float(row.get("verde"))
+    azul = _safe_float(row.get("azul"))
     position = _koncorde_posicion_volumen(row)
-    area_series = [0.0] + [
-        value for value in (html_verde, html_marron, html_azul)
-        if value is not None
-    ]
+    area_series = [0.0] + [v for v in (verde, azul) if v is not None]
     return {
         "green_line_value": linea_verde,
-        "green_line_source": "HTML media (curva dibujada en verde)",
+        "green_line_source": "Media estándar",
         "green_line_volume_position": position,
         "green_line_inside_yellow_area": position == "dentro del área amarilla",
         "yellow_area_lower": min(area_series),
         "yellow_area_upper": max(area_series),
-        "html_kon_verde": html_verde,
-        "html_kon_marron": html_marron,
-        "html_kon_azul": html_azul,
-        "html_kon_media": linea_verde,
         "marron": _safe_float(row.get("marron")),
-        "verde": _safe_float(row.get("verde")),
-        "media": _safe_float(row.get("media")),
+        "verde": verde,
+        "azul": azul,
+        "media": linea_verde,
     }
 
 
@@ -2324,7 +2228,6 @@ def main():
             # Indicadores calculados sobre la misma serie que incluye la vela viva.
             combined = pd.concat([closed_raw, live_raw], ignore_index=True) if not live_raw.empty else closed_raw.copy()
             df_all = compute_koncorde(combined.copy())
-            df_all = compute_koncorde_html_visual(df_all, copy=False)
             df_all = compute_trend_speed(df_all)
             df_all = compute_adx(df_all)
             df_all = compute_veredicto(df_all)
