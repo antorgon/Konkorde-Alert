@@ -37,7 +37,6 @@
   "koncorde_last_position_15m": "baja",
   "ml_rsi_last_closed_candle_1h": "1798498799999",
   "history_event_ids": [
-    "56e16b7f0650612e0fbc85b9",
     "14c9bfc8122cf03a07f003a7",
     "003f04a2ef7d76cca32c73cd",
     "73ec2d43eb108eadbb24bf2e",
@@ -5036,7 +5035,8 @@
     "fdcc182d856a87e3cb7ef838",
     "49281bc9422280d7f9f3f0c6",
     "8b7861fc011cf4e7789cb583",
-    "d9f0c1e4e2621a67714d7ecb"
+    "d9f0c1e4e2621a67714d7ecb",
+    "23fb8528ea2ce30603562c94"
   ],
   "ml_rsi_live_signal_1d": "gris",
   "ml_rsi_last_closed_candle_1d": "1793836799999",
@@ -5658,7 +5658,7 @@
       "telegram_sent_at_ms": 1794225659367
     }
   },
-  "last_cycle_ms": 1798501705622,
+  "last_cycle_ms": 1798502013086,
   "bitman_last_closed_1h": "1798498799999",
   "bitman_last_closed_4h": "1798487999999",
   "bitman_last_closed_1d": "1798415999999",
@@ -5668,11 +5668,11 @@
   "koncorde_last_closed_15m": "1794388499999",
   "koncorde_live_position_15m": "baja",
   "daily_summary_sent": "2026-12-28",
-  "last_data_ok_15m": 1798501705622,
-  "last_data_ok_1h": 1798501705622,
-  "last_data_ok_4h": 1798501705622,
-  "last_data_ok_1d": 1798501705622,
-  "last_data_ok_1w": 1798501705622,
+  "last_data_ok_15m": 1798502013086,
+  "last_data_ok_1h": 1798502013086,
+  "last_data_ok_4h": 1798502013086,
+  "last_data_ok_1d": 1798502013086,
+  "last_data_ok_1w": 1798502013086,
   "bitman_last_closed_1w": "1798415999999",
   "koncorde_last_closed_1w": "1798415999999",
   "koncorde_live_green_marron_sign_1h": -1,
@@ -5701,7 +5701,7 @@
   "koncorde_live_html_position_1w": "fuera_arriba",
   "koncorde_live_html_position_1h": "dentro",
   "koncorde_live_std_position_1h": "dentro",
-  "koncorde_live_std_position_4h": "dentro",
+  "koncorde_live_std_position_4h": "fuera_arriba",
   "koncorde_live_std_position_1d": "dentro",
   "koncorde_live_std_position_1w": "fuera_arriba",
   "pending_koncorde_4h": {
@@ -5712,7 +5712,8 @@
       "side": "desde arriba",
       "direction": "baja",
       "event_id": "49281bc9422280d7f9f3f0c6",
-      "detected_ms": 1798501710525
+      "detected_ms": 1798501710525,
+      "invalidated": true
     }
   }
 }
