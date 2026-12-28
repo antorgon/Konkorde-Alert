@@ -35,12 +35,8 @@
   "koncorde_last_position_1d": "baja",
   "koncorde_last_candle_15m": "1794243599999",
   "koncorde_last_position_15m": "baja",
-  "ml_rsi_last_closed_candle_1h": "1798426799999",
+  "ml_rsi_last_closed_candle_1h": "1798430399999",
   "history_event_ids": [
-    "83f74d92ddde224d43a01286",
-    "22591c2a1dbdc0b8997b66a0",
-    "9d229f8f195f80678016138a",
-    "b69eda8af58c8659c6126aae",
     "43000116b899b4c31a816866",
     "1248851e2ad7993060bd3d24",
     "2525b4bd5fd0b03812195be2",
@@ -5036,7 +5032,11 @@
     "cb70381b24fd63dab59bbe52",
     "a9aa07246d30dcb339242574",
     "17a3c5d5b1027ea760b15da9",
-    "373472a8726449e06f482ea0"
+    "373472a8726449e06f482ea0",
+    "e656a489f864037fcbf20ee1",
+    "49e49f8729ddc1e931fd95eb",
+    "24a361e8e327b08b6065da57",
+    "d699763847456acbb3a7ca88"
   ],
   "ml_rsi_live_signal_1d": "gris",
   "ml_rsi_last_closed_candle_1d": "1793836799999",
@@ -5690,21 +5690,21 @@
       "telegram_sent_at_ms": 1794225659367
     }
   },
-  "last_cycle_ms": 1798430091970,
-  "bitman_last_closed_1h": "1798426799999",
+  "last_cycle_ms": 1798430398403,
+  "bitman_last_closed_1h": "1798430399999",
   "bitman_last_closed_4h": "1798415999999",
   "bitman_last_closed_1d": "1798415999999",
-  "koncorde_last_closed_1h": "1798426799999",
+  "koncorde_last_closed_1h": "1798430399999",
   "koncorde_last_closed_4h": "1798415999999",
   "koncorde_last_closed_1d": "1798415999999",
   "koncorde_last_closed_15m": "1794388499999",
   "koncorde_live_position_15m": "baja",
   "daily_summary_sent": "2026-12-27",
-  "last_data_ok_15m": 1798430091970,
-  "last_data_ok_1h": 1798430091970,
+  "last_data_ok_15m": 1798430398403,
+  "last_data_ok_1h": 1798430398403,
   "last_data_ok_4h": 1798430091970,
-  "last_data_ok_1d": 1798430091970,
-  "last_data_ok_1w": 1798430091970,
+  "last_data_ok_1d": 1798430398403,
+  "last_data_ok_1w": 1798430398403,
   "bitman_last_closed_1w": "1798415999999",
   "koncorde_last_closed_1w": "1798415999999",
   "koncorde_live_green_marron_sign_1h": -1,
@@ -5732,13 +5732,11 @@
   "koncorde_live_html_position_1d": "dentro",
   "koncorde_live_html_position_1w": "fuera_arriba",
   "koncorde_live_html_position_1h": "fuera_arriba",
-  "pending_bitman_1h": {
-    "candle": "1798430399999",
-    "candidate": {
-      "signal": "VENDER",
-      "event_id": "17a3c5d5b1027ea760b15da9",
-      "detected_ms": 1798430096274
-    },
-    "final_filter_count": 3
+  "data_error_4h": {
+    "first_ms": 1798430398403,
+    "last_ms": 1798430398403,
+    "count": 1,
+    "message": "500 Server Error: Internal Server Error for url: https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=4h&limit=1000",
+    "telegram_alert_sent": false
   }
 }
