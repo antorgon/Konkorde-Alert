@@ -37,7 +37,6 @@
   "koncorde_last_position_15m": "baja",
   "ml_rsi_last_closed_candle_1h": "1798415999999",
   "history_event_ids": [
-    "32f1103aff1b8c3ecdb9d5ab",
     "d96e39f782c01b4e655c93b3",
     "fef97582e9cfae6ce7b595a1",
     "b6a16f636a7542a8938c7793",
@@ -5036,7 +5035,8 @@
     "ef3727aea32f1b781ec48efa",
     "d5f772d9ce0bf4746f1c9a93",
     "7d64e40cb68452e30ad94e89",
-    "713678d4e6ab4ef1bb691313"
+    "713678d4e6ab4ef1bb691313",
+    "efb24e874636debfd136f23c"
   ],
   "ml_rsi_live_signal_1d": "gris",
   "ml_rsi_last_closed_candle_1d": "1793836799999",
@@ -5440,6 +5440,12 @@
           "observation_delay_ms": 108,
           "observed_price": 49413.5,
           "return_pct": -0.271373
+        },
+        "3h": {
+          "observed_time_ms": 1798418737236,
+          "observation_delay_ms": 7,
+          "observed_price": 49080.81,
+          "return_pct": -0.942824
         }
       }
     },
@@ -5683,7 +5689,7 @@
       "telegram_sent_at_ms": 1794225659367
     }
   },
-  "last_cycle_ms": 1798418466297,
+  "last_cycle_ms": 1798418771966,
   "bitman_last_closed_1h": "1798415999999",
   "bitman_last_closed_4h": "1798415999999",
   "bitman_last_closed_1d": "1798415999999",
@@ -5693,18 +5699,18 @@
   "koncorde_last_closed_15m": "1794388499999",
   "koncorde_live_position_15m": "baja",
   "daily_summary_sent": "2026-12-27",
-  "last_data_ok_15m": 1798418466297,
-  "last_data_ok_1h": 1798418466297,
-  "last_data_ok_4h": 1798418466297,
-  "last_data_ok_1d": 1798418466297,
-  "last_data_ok_1w": 1798418466297,
+  "last_data_ok_15m": 1798418771966,
+  "last_data_ok_1h": 1798418771966,
+  "last_data_ok_4h": 1798418771966,
+  "last_data_ok_1d": 1798418771966,
+  "last_data_ok_1w": 1798418771966,
   "bitman_last_closed_1w": "1798415999999",
   "koncorde_last_closed_1w": "1798415999999",
   "koncorde_live_green_marron_sign_1h": -1,
   "koncorde_live_green_marron_sign_4h": -1,
   "koncorde_live_green_marron_sign_1d": -1,
   "koncorde_live_green_marron_sign_1w": 1,
-  "ml_rsi_last_closed_candle_15m": "1798417799999",
+  "ml_rsi_last_closed_candle_15m": "1798418699999",
   "history_retention_day": "2026-12-28",
   "indicator_revision": "koncorde-html-media-yellow-union-rsi27-low-sma4-v3",
   "bitman_live_signal_1h": "ESPERAR",
