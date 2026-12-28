@@ -47,10 +47,29 @@ jobs:
           git config user.name "koncorde-bot"
           git config user.email "actions@github.com"
 
+          # Sube el estado y el historial pendientes, con reintentos.
+          save_changes() {
+            git add state.json signals_history.jsonl
+            git diff --staged --quiet && return 0
+            git commit -m "Update alert state and signal history [skip ci]"
+            for attempt in 1 2 3 4 5; do
+              git push origin "HEAD:$GITHUB_REF_NAME" && return 0
+              if (( attempt == 5 )); then
+                echo "::error::No se pudo subir el estado tras 5 intentos"
+                return 1
+              fi
+              sleep $((attempt * 5))
+              git pull --rebase --autostash origin "$GITHUB_REF_NAME" || git rebase --abort || true
+            done
+          }
+
+          # Guarda lo pendiente también si el bucle falla o se cancela.
+          trap 'save_changes || true' EXIT
+
           END=$((SECONDS + 20400))
           while [ $SECONDS -lt $END ]; do
             # Mantener la copia local sincronizada antes de procesar.
-            git pull --rebase origin "$GITHUB_REF_NAME"
+            git pull --rebase --autostash origin "$GITHUB_REF_NAME"
 
             if ! python koncorde_alert.py; then
               echo "::error::Falló una ejecución de koncorde_alert.py"
@@ -58,22 +77,20 @@ jobs:
             fi
             test -f state.json || printf '{}\n' > state.json
             touch signals_history.jsonl
-            git add state.json signals_history.jsonl
-            if ! git diff --staged --quiet; then
-              git commit -m "Update alert state and signal history [skip ci]"
-              for attempt in 1 2 3 4 5; do
-                git push origin "HEAD:$GITHUB_REF_NAME" && break
-                if (( attempt == 5 )); then
-                  echo "::error::No se pudo subir el estado tras 5 intentos"
-                  exit 1
-                fi
-                sleep $((attempt * 5))
-                git pull --rebase origin "$GITHUB_REF_NAME" || git rebase --abort || true
-              done
+
+            # Guardar al momento si hay algo relevante; si no, una vez por hora.
+            relevant=$(git diff -U0 signals_history.jsonl | grep '^+{' \
+              | grep -v '"record_type": *"bot_cycle"' \
+              | grep -vE '"kind": *"closed_bar_classification".*"telegram_sent": *false' || true)
+            last_saved=$(git log -1 --format=%ct -- state.json)
+            if [[ -n "$relevant" ]] || (( $(date +%s) - last_saved >= 3600 )); then
+              save_changes
             fi
 
             sleep 300
           done
+
+          save_changes
 
       - name: Relanzar o reintentar el siguiente ciclo
         if: ${{ always() && !cancelled() }}
@@ -94,7 +111,7 @@ jobs:
             NEXT_ATTEMPT=0
           else
             if (( RETRY_ATTEMPT >= MAX_RETRIES )); then
-              echo "::error::Se agotaron los $MAX_RETRIES reintentos automáticos. Se detiene la cadena; queda el cron diario o un lanzamiento manual."
+              echo "::error::Se agotaron los $MAX_RETRIES reintentos automáticos. Se detiene la cadena; queda el cron horario o un lanzamiento manual."
               exit 1
             fi
             NEXT_ATTEMPT=$((RETRY_ATTEMPT + 1))

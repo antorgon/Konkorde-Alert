@@ -332,3 +332,8 @@ Revisión de indicadores de esta entrega: `xmf` ya sigue la fórmula del Pine Bi
 
 Este repositorio no incluye una suite de pruebas automatizadas ni una prueba que envíe mensajes de Telegram por sí sola. La validación de la entrega se revisa en los resultados del workflow y en los registros de confirmación.
 
+
+## Reintentos de avisos y frecuencia de guardado
+
+- Si Telegram no confirma un aviso de señal, queda en cola y se reintenta en los ciclos siguientes, en orden y durante un máximo de 24 horas.
+- El estado se sube al momento cuando hay algo relevante y, si no, una vez por hora y al terminar el bucle. Si la máquina se cae de golpe, puede perderse hasta una hora de registros rutinarios.

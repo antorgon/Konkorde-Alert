@@ -1148,6 +1148,38 @@ def _format_event_id(eid: str) -> str:
     return eid[:8].upper()
 
 
+SIGNAL_ALERT_MAX_AGE_MS = 24 * 60 * 60 * 1000
+
+
+def _send_or_queue(state: dict, message: str) -> bool:
+    """Envía un aviso de señal; si no se puede, lo guarda para reintentarlo.
+
+    Devuelve True solo si Telegram lo ha confirmado. Si ya hay señales en cola,
+    el aviso nuevo se encola detrás para conservar el orden.
+    """
+    pending = state.get("pending_telegram_alerts")
+    if not isinstance(pending, list):
+        pending = []
+    if not any(isinstance(a, dict) and a.get("context") == "signal" for a in pending):
+        try:
+            send_telegram(message)
+            return True
+        except Exception as exc:
+            print(f"[TELEGRAM signal] [ERROR] {str(exc)[:500]}")
+    now_ms = _utc_now_ms()
+    event_id = f"signal:{now_ms}:{len(pending)}"
+    pending.append({
+        "event_id": event_id, "context": "signal", "created_ms": now_ms,
+        "attempts": 0, "message": message,
+    })
+    state["pending_telegram_alerts"] = pending
+    _append_history({
+        "record_type": "telegram_alert_queued", "context": "signal",
+        "event_id": event_id, "event_time_ms": now_ms,
+    })
+    return False
+
+
 def _send_transition(system: str, interval: str, label: str, old: str,
                      new: str, row, indicators: dict, state: dict,
                      kind: str, status: str, event_ms: int | None = None,
@@ -1197,12 +1229,12 @@ def _send_transition(system: str, interval: str, label: str, old: str,
                  f"{k}: {v:.2f}" if isinstance(v, (float, np.floating)) else f"{k}: {v}")
                 for k, v in visible_indicators
             )
-    send_telegram(block)
-    _record_event(
-        state, system=system, interval=interval, kind="telegram_sent",
-        signal=f"{new}:{eid}", price=price, event_time_ms=event_ms,
-        status=status, indicators={"source_event_id": eid}, telegram_sent=True,
-    )
+    if _send_or_queue(state, block):
+        _record_event(
+            state, system=system, interval=interval, kind="telegram_sent",
+            signal=f"{new}:{eid}", price=price, event_time_ms=event_ms,
+            status=status, indicators={"source_event_id": eid}, telegram_sent=True,
+        )
 
     # Registrar únicamente señales direccionales para el seguimiento posterior.
     if direction is None:
@@ -1309,7 +1341,7 @@ def _resolve_pending(system: str, interval: str, row, state: dict,
                 f"<b>{outcome_line}</b>\n"
                 f"{detail}\nPrecio de cierre: <b>{float(row['close']):.2f}</b>"
             )
-        send_telegram(block)
+        sent = _send_or_queue(state, block)
         _record_event(
             state, system=system, interval=interval, kind="candle_resolution",
             signal=outcome, price=float(row["close"]), event_time_ms=event_ms,
@@ -1319,7 +1351,7 @@ def _resolve_pending(system: str, interval: str, row, state: dict,
                 "final_signal": final_signal,
                 **(_koncorde_audit_indicators(row) if system == "koncorde" else {}),
             },
-            telegram_sent=True,
+            telegram_sent=sent,
         )
     state.pop(key, None)
 
@@ -1395,7 +1427,8 @@ def _process_bitman(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFram
             title = "SEÑAL RETIRADA" if old_pending else "CAMBIO DE ESTADO"
             detail = (f"La señal provisional {old_pending.get('signal')} vuelve a ESPERAR."
                       if old_pending else f"El estado {previous} pasa a ESPERAR.")
-            send_telegram(
+            sent = _send_or_queue(
+                state,
                 f"<b>BITMAN {SYMBOL} {interval.upper()}</b>\n"
                 f"<b>{title}</b> · {previous} → ESPERAR\n{detail}\n"
                 f"Precio: <b>{float(row['close']):.2f}</b>"
@@ -1404,7 +1437,7 @@ def _process_bitman(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFram
                 state, system="bitman", interval=interval, kind=event_kind,
                 signal="ESPERAR", price=float(row["close"]), event_time_ms=_utc_now_ms(),
                 status="withdrawn" if old_pending else "state_change",
-                indicators={"source_event_id": eid or None}, telegram_sent=True,
+                indicators={"source_event_id": eid or None}, telegram_sent=sent,
             )
             if old_pending:
                 state[key]["candidate"] = None
@@ -1700,13 +1733,13 @@ def _process_ml_rsi(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFram
             if (prior_signal in ("verde", "rojo")
                     and closed_signal == "gris"
                     and not pending_for_this_close):
-                send_telegram(
+                closed_alert_sent = _send_or_queue(
+                    state,
                     f"<b>ML RSI {SYMBOL} {interval.upper()}</b>\n"
                     f"<b>CAMBIO DE ESTADO A GRIS</b> · "
                     f"{prior_signal.upper()} → GRIS\n"
                     f"Precio de cierre: <b>{float(closed_row['close']):.2f}</b>"
                 )
-                closed_alert_sent = True
             else:
                 closed_alert_sent = False
 
@@ -1811,7 +1844,8 @@ def _process_ml_rsi(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFram
                 "SEÑAL PROVISIONAL RETIRADA" if pending
                 else "CAMBIO DE ESTADO"
             )
-            send_telegram(
+            sent = _send_or_queue(
+                state,
                 f"<b>ML RSI {SYMBOL} {interval.upper()}</b>\n"
                 f"<b>{message_type}</b> · {previous} → GRIS\n"
                 f"Precio: <b>{float(row['close']):.2f}</b>"
@@ -1825,7 +1859,7 @@ def _process_ml_rsi(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFram
                 kind="signal_withdrawn" if pending else "neutral_state_change",
                 signal="gris", price=float(row["close"]), event_time_ms=event_ms,
                 status="withdrawn" if pending else "neutral",
-                indicators=indicators, telegram_sent=True,
+                indicators=indicators, telegram_sent=sent,
             )
         state[live_key] = signal
 
@@ -1880,12 +1914,27 @@ def _flush_pending_telegram_alerts(state: dict, now_ms: int):
         return
 
     remaining = []
+    signal_blocked = False
     for alert in pending:
         if not isinstance(alert, dict) or not alert.get("message"):
             continue
         context = str(alert.get("context", "unknown"))
+        message = str(alert["message"])
+        if context == "signal":
+            created_ms = int(alert.get("created_ms", now_ms))
+            if now_ms - created_ms > SIGNAL_ALERT_MAX_AGE_MS:
+                _append_history({
+                    "record_type": "telegram_alert_expired", "context": context,
+                    "event_id": alert.get("event_id"), "event_time_ms": now_ms,
+                })
+                continue
+            if signal_blocked:
+                remaining.append(alert)
+                continue
+            if alert.get("attempts") or now_ms - created_ms > 2 * 60 * 1000:
+                message = f"⏱ Aviso retrasado, generado {_iso_utc(created_ms)}\n{message}"
         try:
-            send_telegram(str(alert["message"]))
+            send_telegram(message)
         except Exception as exc:
             try:
                 attempts = int(alert.get("attempts", 0)) + 1
@@ -1903,6 +1952,7 @@ def _flush_pending_telegram_alerts(state: dict, now_ms: int):
             })
             print(f"[TELEGRAM {context}] [ERROR] {error_message[:500]}")
             remaining.append(alert)
+            signal_blocked = signal_blocked or context == "signal"
         else:
             _append_history({
                 "record_type": "telegram_delivery", "context": context,
