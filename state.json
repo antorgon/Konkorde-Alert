@@ -5431,6 +5431,12 @@
           "observation_delay_ms": 335,
           "observed_price": 48193.67,
           "return_pct": -0.523333
+        },
+        "6h": {
+          "observed_time_ms": 1798459745493,
+          "observation_delay_ms": 801,
+          "observed_price": 48187.69,
+          "return_pct": -0.535676
         }
       }
     },
@@ -5509,6 +5515,12 @@
           "observation_delay_ms": 565,
           "observed_price": 48303.64,
           "return_pct": 0.246759
+        },
+        "3h": {
+          "observed_time_ms": 1798460000125,
+          "observation_delay_ms": 1568,
+          "observed_price": 48217.17,
+          "return_pct": 0.067303
         }
       }
     },
@@ -5752,7 +5764,7 @@
       "telegram_sent_at_ms": 1794225659367
     }
   },
-  "last_cycle_ms": 1798459703261,
+  "last_cycle_ms": 1798460015654,
   "bitman_last_closed_1h": "1798459199999",
   "bitman_last_closed_4h": "1798459199999",
   "bitman_last_closed_1d": "1798415999999",
@@ -5762,11 +5774,11 @@
   "koncorde_last_closed_15m": "1794388499999",
   "koncorde_live_position_15m": "baja",
   "daily_summary_sent": "2026-12-28",
-  "last_data_ok_15m": 1798459703261,
-  "last_data_ok_1h": 1798459703261,
-  "last_data_ok_4h": 1798459703261,
-  "last_data_ok_1d": 1798459703261,
-  "last_data_ok_1w": 1798459703261,
+  "last_data_ok_15m": 1798460015654,
+  "last_data_ok_1h": 1798460015654,
+  "last_data_ok_4h": 1798460015654,
+  "last_data_ok_1d": 1798460015654,
+  "last_data_ok_1w": 1798460015654,
   "bitman_last_closed_1w": "1798415999999",
   "koncorde_last_closed_1w": "1798415999999",
   "koncorde_live_green_marron_sign_1h": -1,
@@ -5793,5 +5805,9 @@
   "koncorde_live_html_position_4h": "fuera_arriba",
   "koncorde_live_html_position_1d": "dentro",
   "koncorde_live_html_position_1w": "fuera_arriba",
-  "koncorde_live_html_position_1h": "dentro"
+  "koncorde_live_html_position_1h": "dentro",
+  "koncorde_live_std_position_1h": "dentro",
+  "koncorde_live_std_position_4h": "fuera_arriba",
+  "koncorde_live_std_position_1d": "dentro",
+  "koncorde_live_std_position_1w": "fuera_arriba"
 }
