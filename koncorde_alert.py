@@ -16,6 +16,7 @@ Variables de entorno: TELEGRAM_TOKEN y TELEGRAM_CHAT_ID.
 
 import os
 import json
+import re
 import sys
 import tempfile
 import hashlib
@@ -331,8 +332,7 @@ ADX_SMOOTHING = 14
 
 
 def compute_adx(df: pd.DataFrame, di_length: int = ADX_DI_LENGTH,
-                 adx_smoothing: int = ADX_SMOOTHING, ema_smooth: int = 0,
-                 copy: bool = True) -> pd.DataFrame:
+                 adx_smoothing: int = ADX_SMOOTHING, copy: bool = True) -> pd.DataFrame:
     """Replica el DMI/ADX del Pine: RMA Wilder(14), sin EMA adicional."""
     if copy:
         df = df.copy()
@@ -504,7 +504,6 @@ ML_RSI_SOURCE = "low"
 ML_RSI_LENGTH = 27
 ML_RSI_SMOOTH_PERIOD = 4
 ML_RSI_MAX_DATA = 3000  # Ventana inclusiva de hasta 3001 valores RSI.
-ML_RSI_MAX_ITER = 1000
 # 3001 muestras clasificables más 30 velas para iniciar RSI(27) y SMA(4).
 ML_RSI_FETCH_LIMIT = ML_RSI_MAX_DATA + 1 + ML_RSI_LENGTH + ML_RSI_SMOOTH_PERIOD - 1
 # El Pine declara minThresh=10, maxThresh=90 y step=5, pero el array
@@ -529,7 +528,6 @@ def _umbrales_percentiles(values: np.ndarray) -> np.ndarray | None:
 
 def _ml_rsi_classification(rsi_arr: np.ndarray, target_idx: int,
                            max_data: int = ML_RSI_MAX_DATA,
-                           max_iter: int = ML_RSI_MAX_ITER,
                            window_start: int | None = None) -> dict | None:
     """Clasifica una barra con el mismo inicio de ventana que usa el Pine."""
     if target_idx < 0 or target_idx >= len(rsi_arr):
@@ -567,7 +565,7 @@ def _ml_rsi_classification(rsi_arr: np.ndarray, target_idx: int,
 
 def compute_ml_rsi(df: pd.DataFrame, rsi_length: int = ML_RSI_LENGTH,
                     smooth_period: int = ML_RSI_SMOOTH_PERIOD,
-                    max_data: int = ML_RSI_MAX_DATA, max_iter: int = ML_RSI_MAX_ITER,
+                    max_data: int = ML_RSI_MAX_DATA,
                     copy: bool = True) -> pd.DataFrame:
     """RSI(27) sobre low, SMA(4) y umbrales por percentiles sin lookahead."""
     if copy:
@@ -592,7 +590,7 @@ def compute_ml_rsi(df: pd.DataFrame, rsi_length: int = ML_RSI_LENGTH,
     first_target = max(0, len(rsi_arr) - 3)
     for target_idx in range(first_target, len(rsi_arr)):
         classification = _ml_rsi_classification(
-            rsi_arr, target_idx, max_data=max_data, max_iter=max_iter,
+            rsi_arr, target_idx, max_data=max_data,
             window_start=pine_window_start
         )
         if classification is None:
@@ -921,7 +919,7 @@ def _record_event(state: dict, *, system: str, interval: str, kind: str,
             "price": float(price),
             "telegram_sent": bool(telegram_sent),
             "indicators": indicators or {},
-            "indicator_revision": state.get("indicator_revision"),
+            "indicator_revision": INDICATOR_REVISION,
         }
         _append_history(record)
         seen.append(event_id)
@@ -1692,9 +1690,7 @@ def _process_ml_rsi(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFram
 
     previous = state.get(live_key)
     if previous is None:
-        # Una migración de fórmulas usa esta primera lectura solo como línea base.
-        suppress_initial = bool(state.pop(f"ml_rsi_suppress_initial_{interval}", False))
-        if signal in ("verde", "rojo") and not suppress_initial:
+        if signal in ("verde", "rojo"):
             event_ms = _utc_now_ms()
             indicators = {
                 "RSI": _safe_float(row.get("ml_rsi")),
@@ -2102,100 +2098,19 @@ def _send_daily_summary(state: dict, now_ms: int, market: dict, current_price: f
     })
 
 
-def _migrate_indicator_state(state: dict, now_ms: int):
-    """Rebasa una sola vez las señales dependientes de fórmulas corregidas."""
-    previous_revision = state.get("indicator_revision")
-    if previous_revision == INDICATOR_REVISION:
-        return
+# Claves de versiones anteriores que ya nadie lee.
+_CLAVE_OBSOLETA = re.compile(
+    r"^(?:(?:bitman|koncorde)_provisional_|koncorde_resolved_provisional_events$|"
+    r"bitman_last_candle_|koncorde_last_candle_|koncorde_last_position_|"
+    r"koncorde_live_(?:green_marron_sign|marron_sign|html_position|position)_|"
+    r"(?:bitman_live_signal|ml_rsi_live_signal|ml_rsi_last_closed_signal)_(?:15m|1h|4h|1d|1w)$|"
+    r"last_(?:alert|confirmed|partial|live_pos|mlrsi|veredicto)_)"
+)
 
-    discarded = []
 
-    def discard_pending(system: str, interval: str):
-        key = f"pending_{system}_{interval}"
-        pending = state.pop(key, None)
-        if not pending:
-            return
-        candidate = pending.get("candidate") or {}
-        _append_history({
-            "record_type": "indicator_rebase",
-            "system": system,
-            "interval": interval,
-            "event_time_ms": int(now_ms),
-            "previous_revision": previous_revision,
-            "indicator_revision": INDICATOR_REVISION,
-            "result": "NO VERIFICABLE",
-            "reason": "La fórmula del indicador cambió antes de poder resolver la vela pendiente.",
-            "pending_candle": pending.get("candle"),
-            "previous_event_id": candidate.get("event_id"),
-            "candidate_signal": candidate.get("signal"),
-            "candidate_invalidated": bool(candidate.get("invalidated")),
-        })
-        discarded.append({
-            "system": system,
-            "interval": interval,
-            "event_id": candidate.get("event_id"),
-        })
-
-    # Un cambio exclusivo de Koncorde vuelve a baselinar sus alertas sin
-    # reiniciar BitMan ni ML RSI. El cambio RSI anterior conserva el flujo propio.
-    rsi_only_migration = (
-        previous_revision == "koncorde-verde-backquant-rsi14-close-ema4-v1"
-    )
-    koncorde_html_only_migration = (
-        previous_revision == "koncorde-verde-backquant-rsi27-low-sma4-v2"
-    )
-    if not rsi_only_migration and not koncorde_html_only_migration:
-        for interval in BITMAN_INTERVALS:
-            discard_pending("bitman", interval)
-            state.pop(f"bitman_live_signal_{interval}", None)
-            state.pop(f"bitman_live_candle_{interval}", None)
-            state.pop(f"bitman_last_signal_{interval}", None)
-
-    if not rsi_only_migration:
-        for interval in KONCORDE_INTERVALS:
-            discard_pending("koncorde", interval)
-            for key in list(state):
-                if (key.startswith("koncorde_live_")
-                        and key.endswith(f"_{interval}")
-                        and "position" in key):
-                    state.pop(key, None)
-            state.pop(f"koncorde_live_marron_sign_{interval}", None)
-
-    if not koncorde_html_only_migration:
-        for interval in ML_RSI_INTERVALS:
-            had_ml_baseline = any(
-                key in state for key in (
-                    f"ml_rsi_live_signal_{interval}",
-                    f"ml_rsi_last_closed_signal_{interval}",
-                    f"ml_rsi_last_closed_candle_{interval}",
-                    f"pending_ml_rsi_{interval}",
-                )
-            )
-            discard_pending("ml_rsi", interval)
-            state.pop(f"ml_rsi_live_signal_{interval}", None)
-            state.pop(f"ml_rsi_last_closed_signal_{interval}", None)
-            state.pop(f"ml_rsi_gray_notified_candle_{interval}", None)
-            if previous_revision is not None or had_ml_baseline:
-                state[f"ml_rsi_suppress_initial_{interval}"] = True
-            else:
-                state.pop(f"ml_rsi_suppress_initial_{interval}", None)
-
-    # Se conservan history_event_ids y tracked_events: la migración rebasa
-    # las referencias de señal, no borra el historial ni sus resultados.
-    state["indicator_revision"] = INDICATOR_REVISION
-    _append_history({
-        "record_type": "indicator_revision",
-        "event_time_ms": int(now_ms),
-        "previous_revision": previous_revision,
-        "indicator_revision": INDICATOR_REVISION,
-        "discarded_pending": discarded,
-        "rebase_scope": (
-            "koncorde" if koncorde_html_only_migration
-            else "ml_rsi" if rsi_only_migration
-            else "all_indicators"
-        ),
-        "tracked_events_preserved": True,
-    })
+def _limpiar_claves_obsoletas(state: dict):
+    for key in [k for k in state if _CLAVE_OBSOLETA.match(k)]:
+        del state[key]
 
 
 def main():
@@ -2210,7 +2125,7 @@ def main():
         state["history_retention_day"] = retention_day
         print(f"[HISTORY] Retención de 30 días; eliminados: {removed}")
     _restore_history_event_ids(state)
-    _migrate_indicator_state(state, now_ms)
+    _limpiar_claves_obsoletas(state)
     previous_cycle = state.get("last_cycle_ms")
     if previous_cycle is not None and now_ms - int(previous_cycle) > 10 * 60 * 1000:
         _append_history({
