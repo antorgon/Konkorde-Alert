@@ -14,7 +14,7 @@ El bot consulta datos públicos de mercado de Binance para `BTCUSDT`, calcula in
 | Koncorde | H1, H4, D1, 1W | Avisa cuando la media entra o sale del área amarilla (verde y azul). |
 | ML RSI | 15m y 1h | Clasifica el RSI suavizado en verde, rojo o gris mediante percentiles 25 y 75. |
 
-El script separa las velas cerradas de la vela en curso usando los tiempos de Binance. Las transiciones detectadas en la vela viva pueden notificarse como provisionales y se resuelven cuando se dispone del cierre de esa vela.
+El script separa las velas cerradas de la vela en curso usando los tiempos de Binance. En BitMan y ML RSI las transiciones de la vela viva son provisionales y se resuelven al cierre; Koncorde solo avisa del cruce.
 
 ## 2. Archivos del repositorio
 
@@ -85,16 +85,7 @@ dentro = limite_inferior <= media <= limite_superior
 | Dentro → fuera por arriba | Línea verde sale del área amarilla por arriba |
 | Dentro → fuera por abajo | Línea verde sale del área amarilla por abajo |
 
-El bot evalúa la vela en curso y envía el cambio como provisional. Permanecer dentro o fuera no genera avisos repetidos. Al iniciar o migrar la fórmula, guarda una línea base sin notificar el estado que ya estaba activo.
-
-### 5.3 Oscilaciones intravela
-
-Cada vela puede crear como máximo una candidatura Koncorde. Si la curva visual vuelve a la posición anterior antes del cierre, la candidatura se marca como invalidada y no se envía otra candidatura en esa misma vela aunque vuelva a cruzar el borde.
-
-Al cerrar la vela, el bot compara el estado final con la candidatura:
-
-- **CONFIRMADA:** la línea verde mantiene al cierre la posición objetivo respecto al área amarilla.
-- **INVALIDADA:** la línea verde revierte la transición antes del cierre o termina en otra posición.
+Cada 5 minutos el bot compara la posición de la media en la vela en curso con la de la comprobación anterior. Solo avisa cuando cruza el borde del área (entrada o salida). No hay avisos provisionales, confirmaciones ni invalidaciones, ni límite por vela. La primera lectura sirve de referencia.
 - **NO VERIFICABLE:** no está disponible la vela exacta que originó el aviso.
 
 ### 5.4 Filtros e información adicional
@@ -272,10 +263,10 @@ Una alerta provisional puede invalidarse antes del cierre; no equivale a una con
 Este apartado conserva la evolución funcional y aclara qué especificación prevalece:
 
 1. **Sistemas y temporalidades:** BitMan H1/H4/D1/1W, Koncorde H1/H4/D1/1W y ML RSI M15/H1.
-2. **Disparador Koncorde:** se sigue la serie `verde` frente al área entre cero y `marron`; se avisa al entrar o salir del área amarilla.
+2. **Disparador Koncorde:** se sigue `media` frente al área `verde` y `azul`; se avisa al entrar o salir.
 3. **Filtros Koncorde:** las versiones anteriores describieron filtros y puntuaciones que el script vigente no aplica como requisito de alerta. TS, ADX/DI y BBWP son informativos.
 4. **Cambio de signo de marrón:** se mantiene la protección para evitar eventos artificiales al invertirse el lado de la montaña.
-5. **Eventos intravela:** se conserva una sola candidatura por vela; si se revierte, se invalida y no se crea otra candidatura en esa misma vela.
+5. **Eventos intravela:** Koncorde avisa de cada cruce observado, sin resolución al cierre.
 6. **Mensajes y precio:** los mensajes se simplificaron; el precio provisional corresponde a la detección y el precio de resolución al cierre de la vela.
 7. **ML RSI – clasificación y resolución:** RSI(27) sobre `low`, SMA(4) y percentiles 25/75 con `maxData=3000`; se avisa cada cambio observado a rojo, verde o gris y se clasifica bajo demanda una candidatura pendiente si su vela sigue disponible.
 8. **Seguimiento de resultados:** las señales direccionales enviadas se incorporan a `tracked_events`; estados neutros no se consideran direccionales. Cada horizonte usa el último trade agregado hasta la hora objetivo y registra su desfase.
@@ -328,5 +319,5 @@ Este repositorio no incluye una suite de pruebas automatizadas ni una prueba que
 
 ## Reglas de aviso
 
-- Koncorde compara la vela en curso con la última vela cerrada. Solo avisa si el cruce se mantiene en dos ciclos seguidos; confirma o invalida según el cierre. Un cruce que aparece al cierre sin aviso previo se notifica entonces.
+- Koncorde (H1, H4, D1, 1W) avisa solo de cruces entre dos comprobaciones consecutivas.
 - BITMAN aplica el filtro "Koncorde > media": si el valor de Koncorde queda bajo la media, el veredicto es VENDER.

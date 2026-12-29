@@ -1076,7 +1076,7 @@ def _send_transition(system: str, interval: str, label: str, old: str,
     icon = "🟢" if any(x in upper_new for x in ("COMPRAR", "VERDE", "ALZA", "ALCISTA")) else \
            "🔴" if any(x in upper_new for x in ("VENDER", "ROJO", "BAJA", "BAJISTA")) else "⚪"
     transition_title = (
-        f"{str(new).upper()} · {status.upper()}"
+        str(new).upper()
         if system == "koncorde" else f"{status.upper()} · {old} → {icon} {new}"
     )
     block = (
@@ -1354,41 +1354,6 @@ def _process_bitman(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFram
         state[key]["final_filter_count"] = 3 if signal == state[key]["candidate"].get("signal") else 0
 
 
-KONCORDE_CONFIRM_MS = 4 * 60 * 1000
-
-
-def _notify_koncorde_close_cross(interval: str, df_closed: pd.DataFrame, state: dict):
-    """Avisa de un cruce visto al cierre que no se avisó durante la vela."""
-    if len(df_closed) < 2:
-        return
-    row = df_closed.iloc[-1]
-    candle = _candle_id(row)
-    last = state.get(f"koncorde_last_closed_{interval}")
-    if last is None or last == candle:
-        return
-    before = _koncorde_estado_volumen(df_closed.iloc[-2])
-    after = _koncorde_estado_volumen(row)
-    if "sin_datos" in (before, after) or (before == "dentro") == (after == "dentro"):
-        return
-    pending = state.get(f"pending_koncorde_{interval}") or {}
-    candidate = pending.get("candidate") or {}
-    if pending.get("candle") == candle and candidate.get("signal") == after:
-        return  # ya avisado; se resolverá como confirmado
-    if after == "dentro":
-        label = f"Línea verde entra en el área amarilla {'desde arriba' if before == 'fuera_arriba' else 'desde abajo'}"
-    else:
-        label = f"Línea verde sale del área amarilla {'por arriba' if after == 'fuera_arriba' else 'por abajo'}"
-    sent = _send_or_queue(state, f"<b>KONCORDE {SYMBOL} {interval.upper()}</b>\n"
-                          f"<b>{label} · confirmado al cierre</b>\n"
-                          f"Precio de cierre: <b>{float(row['close']):.2f} USDT</b>")
-    _record_event(
-        state, system="koncorde", interval=interval, kind="close_cross", signal=label,
-        price=float(row["close"]),
-        event_time_ms=int(pd.Timestamp(row["close_time"]).timestamp() * 1000),
-        status="closed", indicators=_koncorde_audit_indicators(row), telegram_sent=sent,
-    )
-
-
 def _process_koncorde(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFrame,
                       state: dict):
     """Detecta entradas/salidas de la media en el área amarilla."""
@@ -1396,29 +1361,12 @@ def _process_koncorde(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFr
         return
 
     row = df_live.iloc[-1]
-    candle = _candle_id(row)
-    key = f"pending_koncorde_{interval}"
     # Como en el gráfico: la línea es la media y el área amarilla agrupa
     # verde y azul desde cero (la marrón está oculta).
     pos_key = f"koncorde_live_std_position_{interval}"
-    confirm_key = f"koncorde_confirm_{interval}"
-    # Sin referencia con esta fórmula: descartar candidaturas de la anterior.
-    if pos_key not in state:
-        state.pop(key, None)
-
     current_position = _koncorde_estado_volumen(row)
 
-    # Resolver la candidatura de la vela anterior al disponer de su cierre.
     if not df_closed.empty:
-        _notify_koncorde_close_cross(interval, df_closed, state)
-        pending_close, pending_valid = _pending_close_row("koncorde", interval, df_closed, state)
-        if pending_close is not None:
-            close_position = _koncorde_estado_volumen(pending_close)
-            _resolve_pending(
-                "koncorde", interval, pending_close, state,
-                close_position, pending_valid and close_position != "sin_datos"
-            )
-
         closed_row = df_closed.iloc[-1]
         closed_position = _koncorde_estado_volumen(closed_row)
         closed_key = f"koncorde_last_closed_{interval}"
@@ -1439,70 +1387,28 @@ def _process_koncorde(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFr
             )
 
     if current_position == "sin_datos":
-        state.pop(pos_key, None)
         print(f"[KONCORDE {interval}] Media sin dato; se omite esta pasada.")
         return
 
-    # La referencia es siempre la última vela cerrada, no la lectura anterior.
-    previous_position = (_koncorde_estado_volumen(df_closed.iloc[-1])
-                         if not df_closed.empty else "sin_datos")
-    if previous_position == "sin_datos":
-        return
+    # Solo se avisa del cruce: se compara con la comprobación anterior.
+    previous_position = state.get(pos_key)
     state[pos_key] = current_position
-
-    # Una sola candidatura por vela: si ya se avisó, solo se anota la reversión;
-    # el resultado lo decide el cierre.
-    pending = state.get(key)
-    pending_candidate = (
-        pending.get("candidate")
-        if pending and pending.get("candle") == candle else None
-    )
-    if pending_candidate:
-        if current_position != pending_candidate.get("signal") and not pending_candidate.get("invalidated"):
-            pending_candidate["invalidated"] = True
-            _record_event(
-                state, system="koncorde", interval=interval,
-                kind="candidate_invalidated",
-                signal=f"reversion_{current_position}",
-                price=float(row["close"]), event_time_ms=_utc_now_ms(),
-                status="invalidated",
-                indicators={
-                    "previous_event_id": pending_candidate.get("event_id"),
-                    "candidate_position": pending_candidate.get("signal"),
-                    "current_position": current_position,
-                    "reason": "La media volvió al estado anterior antes del cierre.",
-                },
-                telegram_sent=False,
-            )
+    if previous_position is None or previous_position == current_position:
         return
 
-    # Solo hay evento al cambiar entre dentro y fuera respecto al cierre.
-    was_inside = previous_position == "dentro"
-    is_inside = current_position == "dentro"
-    if was_inside == is_inside:
-        state.pop(confirm_key, None)
-        return
-
-    # Confirmación intravela: el cruce debe verse en dos ciclos seguidos.
-    seen = state.get(confirm_key)
-    now_ms = _utc_now_ms()
-    if not seen or seen.get("candle") != candle or seen.get("position") != current_position:
-        state[confirm_key] = {"candle": candle, "position": current_position, "seen_ms": now_ms}
-        return
-    if now_ms - int(seen.get("seen_ms", now_ms)) < KONCORDE_CONFIRM_MS:
-        return
-    state.pop(confirm_key, None)
-
-    if not was_inside and is_inside:
+    if current_position == "dentro":
         event_type = "entrada"
         side = "desde arriba" if previous_position == "fuera_arriba" else "desde abajo"
-        direction = "baja" if previous_position == "fuera_arriba" else "alza"
+        bullish = previous_position == "fuera_abajo"
         event_label = f"Línea verde entra en el área amarilla {side}"
-    else:
+    elif previous_position == "dentro":
         event_type = "salida"
-        side = "por arriba" if current_position == "fuera_arriba" else "por abajo"
-        direction = "alza" if current_position == "fuera_arriba" else "baja"
-        event_label = f"Línea verde sale del área amarilla {side}"
+        bullish = current_position == "fuera_arriba"
+        event_label = f"Línea verde sale del área amarilla {'por arriba' if bullish else 'por abajo'}"
+    else:
+        event_type = "salto"
+        bullish = current_position == "fuera_arriba"
+        event_label = f"Línea verde atraviesa el área amarilla hacia {'arriba' if bullish else 'abajo'}"
 
     event_ms = _utc_now_ms()
     tsa_bullish = bool(row.get("tsa_bullish"))
@@ -1514,45 +1420,17 @@ def _process_koncorde(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFr
         row.get("adx"), row.get("di_plus"), row.get("di_minus")
     )
 
-    _record_event(
-        state, system="koncorde", interval=interval, kind=f"intrabar_{event_type}",
-        signal=f"{event_type}_{side.replace(' ', '_')}",
-        price=float(row["close"]), event_time_ms=event_ms,
-        status="candidate",
-        indicators={
-            **_indicators_for_history(row),
-            **_koncorde_audit_indicators(row),
-            "event": event_type,
-            "side": side,
-            "informative": {"ts": ts_text, "adx": adx_value,
-                            "di_plus": di_plus, "di_minus": di_minus},
-        },
-        telegram_sent=False,
-    )
-
     indicators = {
         "Volatilidad": _volatilidad_resumen(row.get("bbwp")),
         "TS": ts_text,
         "Tendencia": adx_text,
     }
-    new_eid = _send_transition(
+    _send_transition(
         "koncorde", interval, "KONCORDE", previous_position,
         event_label, row, indicators, state,
-        f"intrabar_{event_type}", "provisional", event_ms,
-        direction="bullish" if direction == "alza" else "bearish",
+        f"cross_{event_type}", "cruce", event_ms,
+        direction="bullish" if bullish else "bearish",
     )
-    state[key] = {
-        "candle": candle,
-        "candidate": {
-            # signal es el estado objetivo al cierre: dentro/fuera.
-            "signal": current_position,
-            "event": event_type,
-            "side": side,
-            "direction": direction,
-            "event_id": new_eid,
-            "detected_ms": event_ms,
-        },
-    }
 
 
 def _process_ml_rsi(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFrame,
@@ -2100,7 +1978,7 @@ def _send_daily_summary(state: dict, now_ms: int, market: dict, current_price: f
 
 # Claves de versiones anteriores que ya nadie lee.
 _CLAVE_OBSOLETA = re.compile(
-    r"^(?:(?:bitman|koncorde)_provisional_|koncorde_resolved_provisional_events$|"
+    r"^(?:pending_koncorde_|koncorde_confirm_|(?:bitman|koncorde)_provisional_|koncorde_resolved_provisional_events$|"
     r"bitman_last_candle_|koncorde_last_candle_|koncorde_last_position_|"
     r"koncorde_live_(?:green_marron_sign|marron_sign|html_position|position)_|"
     r"(?:bitman_live_signal|ml_rsi_live_signal|ml_rsi_last_closed_signal)_(?:15m|1h|4h|1d|1w)$|"
