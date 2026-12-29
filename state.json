@@ -1,8 +1,6 @@
 {
   "ml_rsi_last_closed_candle_1h": "1798559999999",
   "history_event_ids": [
-    "5f16a404ff931d4f2bcc18a2",
-    "a9e83a158e42651a21086dec",
     "d7c94caffe78b1f1e57fad2c",
     "4c1d1eea30c25c6d95b09676",
     "ffa09ea98737dd72f8bb9354",
@@ -5000,7 +4998,9 @@
     "5af5c5ec684b3528bf22cd47",
     "dbeab442a31683e5a90af77a",
     "4cec7617a203d2d7c16dca75",
-    "62ab69ccf11e05648340988a"
+    "62ab69ccf11e05648340988a",
+    "3c181ea6fb805048322f33a0",
+    "0aac6e1256a5e7623796487b"
   ],
   "ml_rsi_last_closed_candle_1d": "1793836799999",
   "tracked_events": {
@@ -5175,11 +5175,17 @@
           "observation_delay_ms": 265,
           "observed_price": 48212.5,
           "return_pct": -0.28457
+        },
+        "6h": {
+          "observed_time_ms": 1798562855733,
+          "observation_delay_ms": 248,
+          "observed_price": 48230.36,
+          "return_pct": -0.247631
         }
       }
     }
   },
-  "last_cycle_ms": 1798561240725,
+  "last_cycle_ms": 1798563065784,
   "bitman_last_closed_1h": "1798559999999",
   "bitman_last_closed_4h": "1798559999999",
   "bitman_last_closed_1d": "1798502399999",
@@ -5188,14 +5194,14 @@
   "koncorde_last_closed_1d": "1798502399999",
   "koncorde_last_closed_15m": "1794388499999",
   "daily_summary_sent": "2026-12-29",
-  "last_data_ok_15m": 1798561240725,
-  "last_data_ok_1h": 1798561240725,
-  "last_data_ok_4h": 1798561240725,
-  "last_data_ok_1d": 1798561240725,
-  "last_data_ok_1w": 1798561240725,
+  "last_data_ok_15m": 1798563065784,
+  "last_data_ok_1h": 1798563065784,
+  "last_data_ok_4h": 1798563065784,
+  "last_data_ok_1d": 1798563065784,
+  "last_data_ok_1w": 1798563065784,
   "bitman_last_closed_1w": "1798415999999",
   "koncorde_last_closed_1w": "1798415999999",
-  "ml_rsi_last_closed_candle_15m": "1798560899999",
+  "ml_rsi_last_closed_candle_15m": "1798562699999",
   "history_retention_day": "2026-12-29",
   "indicator_revision": "koncorde-html-media-yellow-union-rsi27-low-sma4-v3",
   "bitman_live_candle_1h": "1798563599999",
