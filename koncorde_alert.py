@@ -467,6 +467,8 @@ def compute_veredicto(df: pd.DataFrame, copy: bool = True) -> pd.DataFrame:
     es_compra = (df["ao_estado"] == "alcista") & adx_subiendo & ko_bull
     es_venta = (df["ao_estado"] == "bajista") & adx_subiendo & ko_bear
     df["veredicto"] = np.select([es_compra, es_venta], ["COMPRAR", "VENDER"], default="ESPERAR")
+    # Filtro "Koncorde > media": por debajo de la media el veredicto es VENDER.
+    df.loc[df["kon_val"] < df["media"], "veredicto"] = "VENDER"
     return df
 
 
@@ -1206,10 +1208,9 @@ def _resolve_pending(system: str, interval: str, row, state: dict,
         return
     candidate = pending.get("candidate")
     if candidate:
-        if candidate.get("invalidated") or (valid and final_signal != candidate.get("signal")):
+        if valid and final_signal != candidate.get("signal"):
             outcome = "INVALIDADA"
-            detail = ("El evento provisional se revirtió antes del cierre o la línea verde "
-                      "no terminó en la posición esperada respecto al área amarilla." if system == "koncorde" else
+            detail = ("La línea verde no terminó en la posición esperada respecto al área amarilla." if system == "koncorde" else
                       "La señal provisional dejó de cumplirse antes del cierre.")
         elif not valid:
             outcome = "NO VERIFICABLE"
@@ -1297,7 +1298,10 @@ def _process_bitman(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFram
     row = df_live.iloc[-1]
     candle = _candle_id(row)
     key = f"pending_bitman_{interval}"
-    last_key = f"bitman_live_signal_{interval}"
+    # v2: referencia nueva al añadir el filtro, sin avisos por el cambio de regla.
+    last_key = f"bitman_live_signal_v2_{interval}"
+    if last_key not in state:
+        state.pop(key, None)
     previous = state.get(last_key)
     signal = str(row["veredicto"])
 
@@ -1386,6 +1390,41 @@ def _process_bitman(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFram
         state[key]["final_filter_count"] = 3 if signal == state[key]["candidate"].get("signal") else 0
 
 
+KONCORDE_CONFIRM_MS = 4 * 60 * 1000
+
+
+def _notify_koncorde_close_cross(interval: str, df_closed: pd.DataFrame, state: dict):
+    """Avisa de un cruce visto al cierre que no se avisó durante la vela."""
+    if len(df_closed) < 2:
+        return
+    row = df_closed.iloc[-1]
+    candle = _candle_id(row)
+    last = state.get(f"koncorde_last_closed_{interval}")
+    if last is None or last == candle:
+        return
+    before = _koncorde_estado_volumen(df_closed.iloc[-2])
+    after = _koncorde_estado_volumen(row)
+    if "sin_datos" in (before, after) or (before == "dentro") == (after == "dentro"):
+        return
+    pending = state.get(f"pending_koncorde_{interval}") or {}
+    candidate = pending.get("candidate") or {}
+    if pending.get("candle") == candle and candidate.get("signal") == after:
+        return  # ya avisado; se resolverá como confirmado
+    if after == "dentro":
+        label = f"Línea verde entra en el área amarilla {'desde arriba' if before == 'fuera_arriba' else 'desde abajo'}"
+    else:
+        label = f"Línea verde sale del área amarilla {'por arriba' if after == 'fuera_arriba' else 'por abajo'}"
+    sent = _send_or_queue(state, f"<b>KONCORDE {SYMBOL} {interval.upper()}</b>\n"
+                          f"<b>{label} · confirmado al cierre</b>\n"
+                          f"Precio de cierre: <b>{float(row['close']):.2f} USDT</b>")
+    _record_event(
+        state, system="koncorde", interval=interval, kind="close_cross", signal=label,
+        price=float(row["close"]),
+        event_time_ms=int(pd.Timestamp(row["close_time"]).timestamp() * 1000),
+        status="closed", indicators=_koncorde_audit_indicators(row), telegram_sent=sent,
+    )
+
+
 def _process_koncorde(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFrame,
                       state: dict):
     """Detecta entradas/salidas de la media en el área amarilla."""
@@ -1398,6 +1437,7 @@ def _process_koncorde(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFr
     # Como en el gráfico: la línea es la media y el área amarilla agrupa
     # verde y azul desde cero (la marrón está oculta).
     pos_key = f"koncorde_live_std_position_{interval}"
+    confirm_key = f"koncorde_confirm_{interval}"
     # Sin referencia con esta fórmula: descartar candidaturas de la anterior.
     if pos_key not in state:
         state.pop(key, None)
@@ -1406,6 +1446,7 @@ def _process_koncorde(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFr
 
     # Resolver la candidatura de la vela anterior al disponer de su cierre.
     if not df_closed.empty:
+        _notify_koncorde_close_cross(interval, df_closed, state)
         pending_close, pending_valid = _pending_close_row("koncorde", interval, df_closed, state)
         if pending_close is not None:
             close_position = _koncorde_estado_volumen(pending_close)
@@ -1438,24 +1479,15 @@ def _process_koncorde(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFr
         print(f"[KONCORDE {interval}] Media sin dato; se omite esta pasada.")
         return
 
-    previous_position = state.get(pos_key)
-
-    # Primera lectura: establecer referencia sin generar alerta.
-    if previous_position is None:
-        state[pos_key] = current_position
-        # No se arrastra una candidatura antigua al iniciar una línea base nueva.
-        state.pop(key, None)
-        print(
-            f"[KONCORDE {interval}] Línea base verde: "
-            f"{current_position}; sin aviso inicial."
-        )
+    # La referencia es siempre la última vela cerrada, no la lectura anterior.
+    previous_position = (_koncorde_estado_volumen(df_closed.iloc[-1])
+                         if not df_closed.empty else "sin_datos")
+    if previous_position == "sin_datos":
         return
+    state[pos_key] = current_position
 
-    # Una vela solo puede generar una candidatura de evento. La posición viva
-    # puede oscilar alrededor del límite (especialmente si marrón se mueve) en
-    # los ciclos de 5 minutos. Si la primera transición se revierte, se invalida
-    # esa candidatura y no se permite una segunda entrada/salida en la misma
-    # vela. Así evitamos avisos repetidos por el mismo vaivén intravela.
+    # Una sola candidatura por vela: si ya se avisó, solo se anota la reversión;
+    # el resultado lo decide el cierre.
     pending = state.get(key)
     pending_candidate = (
         pending.get("candidate")
@@ -1478,16 +1510,24 @@ def _process_koncorde(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFr
                 },
                 telegram_sent=False,
             )
-        state[pos_key] = current_position
         return
 
-    # Solo hay evento al cambiar entre dentro y fuera. Cambiar de fuera-arriba
-    # a fuera-abajo sin pasar por dentro no genera entrada/salida.
+    # Solo hay evento al cambiar entre dentro y fuera respecto al cierre.
     was_inside = previous_position == "dentro"
     is_inside = current_position == "dentro"
     if was_inside == is_inside:
-        state[pos_key] = current_position
+        state.pop(confirm_key, None)
         return
+
+    # Confirmación intravela: el cruce debe verse en dos ciclos seguidos.
+    seen = state.get(confirm_key)
+    now_ms = _utc_now_ms()
+    if not seen or seen.get("candle") != candle or seen.get("position") != current_position:
+        state[confirm_key] = {"candle": candle, "position": current_position, "seen_ms": now_ms}
+        return
+    if now_ms - int(seen.get("seen_ms", now_ms)) < KONCORDE_CONFIRM_MS:
+        return
+    state.pop(confirm_key, None)
 
     if not was_inside and is_inside:
         event_type = "entrada"
@@ -1549,7 +1589,6 @@ def _process_koncorde(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFr
             "detected_ms": event_ms,
         },
     }
-    state[pos_key] = current_position
 
 
 def _process_ml_rsi(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFrame,

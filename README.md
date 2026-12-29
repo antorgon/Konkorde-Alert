@@ -325,3 +325,8 @@ Este repositorio no incluye una suite de pruebas automatizadas ni una prueba que
 
 - Si Telegram no confirma un aviso de señal, queda en cola y se reintenta en los ciclos siguientes, en orden y durante un máximo de 24 horas.
 - El estado se sube al momento cuando hay algo relevante y, si no, una vez por hora y al terminar el bucle. Si la máquina se cae de golpe, puede perderse hasta una hora de registros rutinarios.
+
+## Reglas de aviso
+
+- Koncorde compara la vela en curso con la última vela cerrada. Solo avisa si el cruce se mantiene en dos ciclos seguidos; confirma o invalida según el cierre. Un cruce que aparece al cierre sin aviso previo se notifica entonces.
+- BITMAN aplica el filtro "Koncorde > media": si el valor de Koncorde queda bajo la media, el veredicto es VENDER.
