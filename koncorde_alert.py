@@ -492,7 +492,7 @@ def motivo_espera(row) -> str:
 
 # --------------------------- SISTEMA 3: ML RSI (BackQuant) ---------------------------
 # Algoritmo BackQuant con los parámetros indicados para el bot:
-# RSI(27) sobre low, SMA(4), K-means 1D y maxData=3000 (3001 valores).
+# RSI(27) sobre low, SMA(4), percentiles 25/75 y maxData=3000 (3001 valores).
 # Se corrige el defecto de arrays del Pine y se mantienen centroides robustos.
 # Se corrige el uso de array.new_float(3) + array.push() del Pine:
 # las distancias y centroides se construyen con exactamente tres elementos.
@@ -514,51 +514,17 @@ ML_RSI_FETCH_LIMIT = ML_RSI_MAX_DATA + 1 + ML_RSI_LENGTH + ML_RSI_SMOOTH_PERIOD 
 # rojo bajo centroids[0] y gris entre ambos.
 
 
-def _kmeans_1d_3(values: np.ndarray, max_iter: int = ML_RSI_MAX_ITER) -> np.ndarray | None:
-    """
-    K-means 1D de tres grupos, siguiendo la lógica prevista por BackQuant.
+def _umbrales_percentiles(values: np.ndarray) -> np.ndarray | None:
+    """Umbrales como percentiles 25/50/75 de la ventana.
 
-    - Semillas: percentiles lineales 25/50/75.
-    - Distancia absoluta y desempate a favor del primer centroide.
-    - Centroide nuevo: media de los miembros del grupo.
-    - Grupo vacío: conserva su centroide previo (protección frente a NaN).
-    - Comparación exacta de centroides y bucle inclusivo 0..max_iter.
-
-    En el Pine recibido, `array.new_float(3)` seguido de `array.push()`
-    crea primero tres elementos NA y después añade los valores calculados.
-    Aquí se usan listas/arrays vacíos para que los índices 0, 1 y 2
-    correspondan realmente a los tres centroides/distancias.
+    Reproduce lo que dibuja el indicador ML RSI de BackQuant en TradingView,
+    donde el ajuste K-means no llega a modificar los percentiles iniciales.
     """
     values = np.asarray(values, dtype=np.float64)
     values = values[np.isfinite(values)]
     if values.size < 4:
         return None
-
-    centroids = np.percentile(values, [25.0, 50.0, 75.0], method="linear")
-    if centroids.size != 3 or not np.isfinite(centroids).all():
-        return None
-
-    for _ in range(int(max_iter) + 1):
-        # np.argmin devuelve la primera posición en caso de empate,
-        # igual que array.indexof(array.min(...)) en Pine.
-        distances = np.abs(values[:, None] - centroids[None, :])
-        assignments = np.argmin(distances, axis=1)
-
-        updated = centroids.copy()
-        for cluster_idx in range(3):
-            members = values[assignments == cluster_idx]
-            if members.size:
-                updated[cluster_idx] = float(np.mean(members))
-
-        if not np.isfinite(updated).all():
-            return None
-        if np.array_equal(updated, centroids):
-            break
-        centroids = updated
-
-    # Los centroides permanecen ordenados al estar los grupos definidos
-    # por semillas ordenadas y asignación por distancia en una dimensión.
-    return np.sort(centroids)
+    return np.percentile(values, [25.0, 50.0, 75.0], method="linear")
 
 
 def _ml_rsi_classification(rsi_arr: np.ndarray, target_idx: int,
@@ -581,7 +547,7 @@ def _ml_rsi_classification(rsi_arr: np.ndarray, target_idx: int,
     if len(window) < 4:
         return None
 
-    centroids = _kmeans_1d_3(window, max_iter)
+    centroids = _umbrales_percentiles(window)
     if centroids is None or len(centroids) != 3:
         return None
 
@@ -603,7 +569,7 @@ def compute_ml_rsi(df: pd.DataFrame, rsi_length: int = ML_RSI_LENGTH,
                     smooth_period: int = ML_RSI_SMOOTH_PERIOD,
                     max_data: int = ML_RSI_MAX_DATA, max_iter: int = ML_RSI_MAX_ITER,
                     copy: bool = True) -> pd.DataFrame:
-    """RSI(27) sobre low, SMA(4) y clasificación K-means sin lookahead."""
+    """RSI(27) sobre low, SMA(4) y umbrales por percentiles sin lookahead."""
     if copy:
         df = df.copy()
     rsi = _rsi_wilder(df[ML_RSI_SOURCE], rsi_length)
@@ -1608,7 +1574,9 @@ def _process_ml_rsi(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFram
 
     candle = _candle_id(row)
     key = f"pending_ml_rsi_{interval}"
-    live_key = f"ml_rsi_live_signal_{interval}"
+    live_key = f"ml_rsi_live_signal_p_{interval}"
+    if live_key not in state:
+        state.pop(key, None)
     gray_notified_key = f"ml_rsi_gray_notified_candle_{interval}"
 
     # Resolver la candidatura de la vela que realmente estaba pendiente.
@@ -1667,7 +1635,7 @@ def _process_ml_rsi(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFram
         closed_key = f"ml_rsi_last_closed_candle_{interval}"
         closed_candle = _candle_id(closed_row)
         if state.get(closed_key) != closed_candle:
-            closed_state_key = f"ml_rsi_last_closed_signal_{interval}"
+            closed_state_key = f"ml_rsi_last_closed_signal_p_{interval}"
             previous_closed_signal = state.get(closed_state_key)
             pending_for_this_close = (
                 pending_for_resolved_candle

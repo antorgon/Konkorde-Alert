@@ -12,7 +12,7 @@ El bot consulta datos públicos de mercado de Binance para `BTCUSDT`, calcula in
 |---|---|---|
 | BitMan | H1, H4, D1, 1W | Veredicto `COMPRAR`, `VENDER` o `ESPERAR`. |
 | Koncorde | H1, H4, D1, 1W | Avisa cuando la media entra o sale del área amarilla (verde y azul). |
-| ML RSI | 15m y 1h | Clasifica el RSI suavizado en verde, rojo o gris mediante K-means 1D. |
+| ML RSI | 15m y 1h | Clasifica el RSI suavizado en verde, rojo o gris mediante percentiles 25 y 75. |
 
 El script separa las velas cerradas de la vela en curso usando los tiempos de Binance. Las transiciones detectadas en la vela viva pueden notificarse como provisionales y se resuelven cuando se dispone del cierre de esa vela.
 
@@ -171,7 +171,7 @@ BBWP es informativo; no determina dirección ni bloquea las señales.
 ML RSI se ejecuta en 15m y 1h con los parámetros que has indicado:
 
 - Fuente `low`, RSI Wilder(27), suavizado SMA(4). El Pine adjunto trae otros valores por defecto, pero el bot usa estos parámetros.
-- K-means unidimensional de tres grupos, con semillas en los percentiles 25, 50 y 75.
+- Umbrales: percentiles 25 y 75 de la ventana (como los dibuja TradingView), sin ajuste K-means.
 - `maxData=3000`: hasta 3001 valores RSI, incluyendo la barra clasificada; `maxIter=1000`, con el límite inclusivo del bucle Pine.
 - RSI por encima del centroide superior: `verde`; por debajo del inferior: `rojo`; entre ambos: `gris`.
 
@@ -277,7 +277,7 @@ Este apartado conserva la evolución funcional y aclara qué especificación pre
 4. **Cambio de signo de marrón:** se mantiene la protección para evitar eventos artificiales al invertirse el lado de la montaña.
 5. **Eventos intravela:** se conserva una sola candidatura por vela; si se revierte, se invalida y no se crea otra candidatura en esa misma vela.
 6. **Mensajes y precio:** los mensajes se simplificaron; el precio provisional corresponde a la detección y el precio de resolución al cierre de la vela.
-7. **ML RSI – clasificación y resolución:** RSI(27) sobre `low`, SMA(4) y K-means con `maxData=3000`; se avisa cada cambio observado a rojo, verde o gris y se clasifica bajo demanda una candidatura pendiente si su vela sigue disponible.
+7. **ML RSI – clasificación y resolución:** RSI(27) sobre `low`, SMA(4) y percentiles 25/75 con `maxData=3000`; se avisa cada cambio observado a rojo, verde o gris y se clasifica bajo demanda una candidatura pendiente si su vela sigue disponible.
 8. **Seguimiento de resultados:** las señales direccionales enviadas se incorporan a `tracked_events`; estados neutros no se consideran direccionales. Cada horizonte usa el último trade agregado hasta la hora objetivo y registra su desfase.
 9. **Confirmación Telegram:** faltan secretos o una respuesta distinta de `ok: true` ya no se tratan como envío correcto.
 10. **Protección del token:** los errores ya no guardan la URL completa del bot en los logs o en el JSONL.
