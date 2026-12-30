@@ -1,7 +1,6 @@
 {
   "ml_rsi_last_closed_candle_1h": "1798671599999",
   "history_event_ids": [
-    "273fd00621551f89ad7a3ad9",
     "72425655a0cb7db789b8e961",
     "963ad5b4fd83414efda4d0a6",
     "21d023393c9be95a5b7339c5",
@@ -5000,7 +4999,8 @@
     "99bbea0dfdba01107cceb837",
     "b14bdb64c3fa5d2300fe1d5c",
     "2d9c912062f4248997d76e9a",
-    "4f76251585ef8b0bb5bd7765"
+    "4f76251585ef8b0bb5bd7765",
+    "e7a371b7ad2dda97328e8d2d"
   ],
   "ml_rsi_last_closed_candle_1d": "1793836799999",
   "tracked_events": {
@@ -5376,7 +5376,14 @@
       "event_time_ms": 1798669019688,
       "price": 49840.27,
       "direction": "bullish",
-      "outcomes": {}
+      "outcomes": {
+        "1h": {
+          "observed_time_ms": 1798672619555,
+          "observation_delay_ms": 133,
+          "observed_price": 49864.44,
+          "return_pct": 0.048495
+        }
+      }
     },
     "2d9c912062f4248997d76e9a": {
       "system": "ml_rsi",
@@ -5387,7 +5394,7 @@
       "outcomes": {}
     }
   },
-  "last_cycle_ms": 1798671767283,
+  "last_cycle_ms": 1798672685399,
   "bitman_last_closed_1h": "1798671599999",
   "bitman_last_closed_4h": "1798660799999",
   "bitman_last_closed_1d": "1798588799999",
@@ -5396,14 +5403,14 @@
   "koncorde_last_closed_1d": "1798588799999",
   "koncorde_last_closed_15m": "1794388499999",
   "daily_summary_sent": "2026-12-30",
-  "last_data_ok_15m": 1798671767283,
-  "last_data_ok_1h": 1798671767283,
-  "last_data_ok_4h": 1798671767283,
-  "last_data_ok_1d": 1798671767283,
-  "last_data_ok_1w": 1798671767283,
+  "last_data_ok_15m": 1798672685399,
+  "last_data_ok_1h": 1798672685399,
+  "last_data_ok_4h": 1798672685399,
+  "last_data_ok_1d": 1798672685399,
+  "last_data_ok_1w": 1798672685399,
   "bitman_last_closed_1w": "1798415999999",
   "koncorde_last_closed_1w": "1798415999999",
-  "ml_rsi_last_closed_candle_15m": "1798671599999",
+  "ml_rsi_last_closed_candle_15m": "1798672499999",
   "history_retention_day": "2026-12-30",
   "indicator_revision": "koncorde-html-media-yellow-union-rsi27-low-sma4-v3",
   "bitman_live_candle_1h": "1798675199999",
