@@ -1,8 +1,6 @@
 {
   "ml_rsi_last_closed_candle_1h": "1798610399999",
   "history_event_ids": [
-    "0017a60b8f6f65e963c13185",
-    "ee91414e6c3fb4fd7db65d30",
     "0a97ca0388654894a82c8738",
     "822feae76825689ae58a64e1",
     "d4e79a755e6393ee07830352",
@@ -5000,7 +4998,9 @@
     "b41be7497dad96ef9a93bb36",
     "ae068a95f7b8448745faf349",
     "6cb75ada12441cbe81639af2",
-    "41eafb8d0dfaec99590d3ce3"
+    "41eafb8d0dfaec99590d3ce3",
+    "4e996a3d414c7875f8302b10",
+    "db543bb4330d3dbbb8d79c77"
   ],
   "ml_rsi_last_closed_candle_1d": "1793836799999",
   "tracked_events": {
@@ -5228,7 +5228,7 @@
       "outcomes": {}
     }
   },
-  "last_cycle_ms": 1798610693246,
+  "last_cycle_ms": 1798611306366,
   "bitman_last_closed_1h": "1798610399999",
   "bitman_last_closed_4h": "1798603199999",
   "bitman_last_closed_1d": "1798588799999",
@@ -5237,14 +5237,14 @@
   "koncorde_last_closed_1d": "1798588799999",
   "koncorde_last_closed_15m": "1794388499999",
   "daily_summary_sent": "2026-12-29",
-  "last_data_ok_15m": 1798610693246,
-  "last_data_ok_1h": 1798610693246,
-  "last_data_ok_4h": 1798610693246,
-  "last_data_ok_1d": 1798610693246,
-  "last_data_ok_1w": 1798610693246,
+  "last_data_ok_15m": 1798611306366,
+  "last_data_ok_1h": 1798611306366,
+  "last_data_ok_4h": 1798611306366,
+  "last_data_ok_1d": 1798611306366,
+  "last_data_ok_1w": 1798611306366,
   "bitman_last_closed_1w": "1798415999999",
   "koncorde_last_closed_1w": "1798415999999",
-  "ml_rsi_last_closed_candle_15m": "1798610399999",
+  "ml_rsi_last_closed_candle_15m": "1798611299999",
   "history_retention_day": "2026-12-30",
   "indicator_revision": "koncorde-html-media-yellow-union-rsi27-low-sma4-v3",
   "bitman_live_candle_1h": "1798613999999",
@@ -5263,14 +5263,6 @@
   "bitman_live_signal_v2_1w": "VENDER",
   "ml_rsi_live_signal_p_15m": "verde",
   "ml_rsi_live_signal_p_1h": "gris",
-  "ml_rsi_last_closed_signal_p_15m": "gris",
-  "ml_rsi_last_closed_signal_p_1h": "rojo",
-  "pending_ml_rsi_15m": {
-    "candle": "1798611299999",
-    "candidate": {
-      "signal": "verde",
-      "event_id": "b41be7497dad96ef9a93bb36",
-      "detected_ms": 1798610697957
-    }
-  }
+  "ml_rsi_last_closed_signal_p_15m": "verde",
+  "ml_rsi_last_closed_signal_p_1h": "rojo"
 }
