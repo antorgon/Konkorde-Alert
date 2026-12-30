@@ -1,13 +1,6 @@
 {
-  "ml_rsi_last_closed_candle_1h": "1798606799999",
+  "ml_rsi_last_closed_candle_1h": "1798610399999",
   "history_event_ids": [
-    "32bdc797f992e6ee5e6fac58",
-    "43f8e51bef319a3294852d36",
-    "8dde5f8bdd70e3487a26fde2",
-    "30ddac5fae51f760ef1ba3f0",
-    "4b229c982d7d22200f7890a9",
-    "ea864cc18a892ff01e1a1fcd",
-    "bad156af33bc7846d9a78e68",
     "0017a60b8f6f65e963c13185",
     "ee91414e6c3fb4fd7db65d30",
     "0a97ca0388654894a82c8738",
@@ -5000,7 +4993,14 @@
     "478f5ab46e5cf437ca8aa5be",
     "bd76150d475f67073a3b69cc",
     "10324ac55d3af8a0cf7b0ef6",
-    "95c6dca3ac2660a663c209ef"
+    "95c6dca3ac2660a663c209ef",
+    "f2b16f69916e4f510fe1702b",
+    "1030ec45a4d98390d3eaee9c",
+    "2954663a0d040c754a4eadbd",
+    "b41be7497dad96ef9a93bb36",
+    "ae068a95f7b8448745faf349",
+    "6cb75ada12441cbe81639af2",
+    "41eafb8d0dfaec99590d3ce3"
   ],
   "ml_rsi_last_closed_candle_1d": "1793836799999",
   "tracked_events": {
@@ -5160,6 +5160,12 @@
           "observation_delay_ms": 688,
           "observed_price": 48125.0,
           "return_pct": 0.253482
+        },
+        "12h": {
+          "observed_time_ms": 1798610532001,
+          "observation_delay_ms": 290,
+          "observed_price": 48729.72,
+          "return_pct": 1.513229
         }
       }
     },
@@ -5212,33 +5218,41 @@
       "price": 48708.99,
       "direction": "bearish",
       "outcomes": {}
+    },
+    "b41be7497dad96ef9a93bb36": {
+      "system": "ml_rsi",
+      "interval": "15m",
+      "event_time_ms": 1798610697957,
+      "price": 48785.1,
+      "direction": "bullish",
+      "outcomes": {}
     }
   },
-  "last_cycle_ms": 1798609777557,
-  "bitman_last_closed_1h": "1798606799999",
+  "last_cycle_ms": 1798610693246,
+  "bitman_last_closed_1h": "1798610399999",
   "bitman_last_closed_4h": "1798603199999",
   "bitman_last_closed_1d": "1798588799999",
-  "koncorde_last_closed_1h": "1798606799999",
+  "koncorde_last_closed_1h": "1798610399999",
   "koncorde_last_closed_4h": "1798603199999",
   "koncorde_last_closed_1d": "1798588799999",
   "koncorde_last_closed_15m": "1794388499999",
   "daily_summary_sent": "2026-12-29",
-  "last_data_ok_15m": 1798609777557,
-  "last_data_ok_1h": 1798609777557,
-  "last_data_ok_4h": 1798609777557,
-  "last_data_ok_1d": 1798609777557,
-  "last_data_ok_1w": 1798609777557,
+  "last_data_ok_15m": 1798610693246,
+  "last_data_ok_1h": 1798610693246,
+  "last_data_ok_4h": 1798610693246,
+  "last_data_ok_1d": 1798610693246,
+  "last_data_ok_1w": 1798610693246,
   "bitman_last_closed_1w": "1798415999999",
   "koncorde_last_closed_1w": "1798415999999",
-  "ml_rsi_last_closed_candle_15m": "1798609499999",
+  "ml_rsi_last_closed_candle_15m": "1798610399999",
   "history_retention_day": "2026-12-30",
   "indicator_revision": "koncorde-html-media-yellow-union-rsi27-low-sma4-v3",
-  "bitman_live_candle_1h": "1798610399999",
+  "bitman_live_candle_1h": "1798613999999",
   "bitman_live_candle_4h": "1798617599999",
   "bitman_live_candle_1d": "1798675199999",
   "bitman_live_candle_1w": "1799020799999",
   "ml_rsi_gray_notified_candle_15m": "1798578899999",
-  "ml_rsi_gray_notified_candle_1h": "1798588799999",
+  "ml_rsi_gray_notified_candle_1h": "1798613999999",
   "koncorde_live_std_position_1h": "dentro",
   "koncorde_live_std_position_4h": "dentro",
   "koncorde_live_std_position_1d": "dentro",
@@ -5247,8 +5261,16 @@
   "bitman_live_signal_v2_4h": "ESPERAR",
   "bitman_live_signal_v2_1d": "ESPERAR",
   "bitman_live_signal_v2_1w": "VENDER",
-  "ml_rsi_live_signal_p_15m": "gris",
-  "ml_rsi_live_signal_p_1h": "rojo",
+  "ml_rsi_live_signal_p_15m": "verde",
+  "ml_rsi_live_signal_p_1h": "gris",
   "ml_rsi_last_closed_signal_p_15m": "gris",
-  "ml_rsi_last_closed_signal_p_1h": "rojo"
+  "ml_rsi_last_closed_signal_p_1h": "rojo",
+  "pending_ml_rsi_15m": {
+    "candle": "1798611299999",
+    "candidate": {
+      "signal": "verde",
+      "event_id": "b41be7497dad96ef9a93bb36",
+      "detected_ms": 1798610697957
+    }
+  }
 }
