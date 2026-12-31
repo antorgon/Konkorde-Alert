@@ -1,8 +1,6 @@
 {
   "ml_rsi_last_closed_candle_1h": "1798678799999",
   "history_event_ids": [
-    "3f6fdcc38b93240e40d5cc95",
-    "e3a242c15803f6e7c1c961d2",
     "be1b050a33c896e27607948b",
     "b308b1bca51c7cea21d8fea4",
     "c8de7af694203d047daecbd3",
@@ -5000,7 +4998,9 @@
     "1080604453aa97623d02ab18",
     "0312b8f6ca531ad841c93490",
     "b4e2e1ee3a5923196e5e89a9",
-    "1e08e417601edb86da5d45bb"
+    "1e08e417601edb86da5d45bb",
+    "f11d934bbee79f2466f49061",
+    "c935dd2cf5f8e17e0b6e5d17"
   ],
   "ml_rsi_last_closed_candle_1d": "1793836799999",
   "tracked_events": {
@@ -5446,9 +5446,17 @@
       "price": 51689.5,
       "direction": "bearish",
       "outcomes": {}
+    },
+    "f11d934bbee79f2466f49061": {
+      "system": "koncorde",
+      "interval": "1w",
+      "event_time_ms": 1798679420421,
+      "price": 51504.48,
+      "direction": "bullish",
+      "outcomes": {}
     }
   },
-  "last_cycle_ms": 1798679108321,
+  "last_cycle_ms": 1798679415864,
   "bitman_last_closed_1h": "1798678799999",
   "bitman_last_closed_4h": "1798675199999",
   "bitman_last_closed_1d": "1798675199999",
@@ -5457,11 +5465,11 @@
   "koncorde_last_closed_1d": "1798675199999",
   "koncorde_last_closed_15m": "1794388499999",
   "daily_summary_sent": "2026-12-30",
-  "last_data_ok_15m": 1798679108321,
-  "last_data_ok_1h": 1798679108321,
-  "last_data_ok_4h": 1798679108321,
-  "last_data_ok_1d": 1798679108321,
-  "last_data_ok_1w": 1798679108321,
+  "last_data_ok_15m": 1798679415864,
+  "last_data_ok_1h": 1798679415864,
+  "last_data_ok_4h": 1798679415864,
+  "last_data_ok_1d": 1798679415864,
+  "last_data_ok_1w": 1798679415864,
   "bitman_last_closed_1w": "1798415999999",
   "koncorde_last_closed_1w": "1798415999999",
   "ml_rsi_last_closed_candle_15m": "1798678799999",
@@ -5476,7 +5484,7 @@
   "koncorde_live_std_position_1h": "dentro",
   "koncorde_live_std_position_4h": "dentro",
   "koncorde_live_std_position_1d": "dentro",
-  "koncorde_live_std_position_1w": "dentro",
+  "koncorde_live_std_position_1w": "fuera_arriba",
   "bitman_live_signal_v2_1h": "COMPRAR",
   "bitman_live_signal_v2_4h": "COMPRAR",
   "bitman_live_signal_v2_1d": "ESPERAR",
