@@ -1448,58 +1448,9 @@ def _process_ml_rsi(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFram
         print(f"[ML RSI {interval}] Indicadores incompletos; se omite esta pasada.")
         return
 
-    candle = _candle_id(row)
-    key = f"pending_ml_rsi_{interval}"
     live_key = f"ml_rsi_live_signal_p_{interval}"
-    if live_key not in state:
-        state.pop(key, None)
-    gray_notified_key = f"ml_rsi_gray_notified_candle_{interval}"
 
-    # Resolver la candidatura de la vela que realmente estaba pendiente.
-    # Si el bot perdió varias ejecuciones, no se debe comparar una candidatura
-    # antigua con la última vela cerrada de forma indiscriminada.
     if not df_closed.empty:
-        pending_close, pending_valid = _pending_close_row(
-            "ml_rsi", interval, df_closed, state
-        )
-        if (pending_close is not None and pending_valid
-                and pending_close.get("ml_señal") not in ("verde", "rojo", "gris")):
-            pending_id = _candle_id(pending_close)
-            target_idx = next((
-                i for i, close_time in enumerate(df_live["close_time"])
-                if str(int(pd.Timestamp(close_time).timestamp() * 1000)) == pending_id
-            ), None)
-            if target_idx is not None:
-                live_rsi = df_live["ml_rsi"].to_numpy(dtype=float)
-                classification = _ml_rsi_classification(
-                    live_rsi, target_idx,
-                    window_start=max(0, len(live_rsi) - 1 - ML_RSI_MAX_DATA)
-                )
-                if classification is not None:
-                    pending_close = pending_close.copy()
-                    pending_close["ml_señal"] = classification["signal"]
-                    pending_close["ml_short_s"] = classification["short"]
-                    pending_close["ml_mid_s"] = classification["mid"]
-                    pending_close["ml_high_s"] = classification["high"]
-                    pending_close["ml_long_s"] = classification["high"]
-
-        pending_item_before_resolve = state.get(key) or {}
-        pending_for_resolved_candle = bool(
-            pending_close is not None
-            and pending_valid
-            and pending_item_before_resolve.get("candle") == _candle_id(pending_close)
-        )
-        if pending_close is not None:
-            closed_signal_value = pending_close.get("ml_señal")
-            closed_signal = (
-                str(closed_signal_value)
-                if closed_signal_value in ("verde", "rojo", "gris") else None
-            )
-            _resolve_pending(
-                "ml_rsi", interval, pending_close, state,
-                closed_signal, pending_valid and closed_signal is not None
-            )
-
         # Registrar la última vela cerrada una sola vez, con su clasificación
         # calculada usando exclusivamente el histórico disponible hasta ella.
         closed_row = df_closed.iloc[-1]
@@ -1511,35 +1462,6 @@ def _process_ml_rsi(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFram
         closed_key = f"ml_rsi_last_closed_candle_{interval}"
         closed_candle = _candle_id(closed_row)
         if state.get(closed_key) != closed_candle:
-            closed_state_key = f"ml_rsi_last_closed_signal_p_{interval}"
-            previous_closed_signal = state.get(closed_state_key)
-            pending_for_this_close = (
-                pending_for_resolved_candle
-                or state.get(gray_notified_key) == closed_candle
-            )
-
-            prior_signal = previous_closed_signal
-            if prior_signal is None and len(df_closed) >= 2:
-                prior_value = df_closed.iloc[-2].get("ml_señal")
-                if prior_value in ("verde", "rojo", "gris"):
-                    prior_signal = str(prior_value)
-
-            if (prior_signal in ("verde", "rojo")
-                    and closed_signal == "gris"
-                    and not pending_for_this_close):
-                closed_alert_sent = _send_or_queue(
-                    state,
-                    f"<b>ML RSI {SYMBOL} {interval.upper()}</b>\n"
-                    f"<b>CAMBIO DE ESTADO A GRIS</b> · "
-                    f"{prior_signal.upper()} → GRIS\n"
-                    f"Precio de cierre: <b>{float(closed_row['close']):.2f}</b>"
-                )
-            else:
-                closed_alert_sent = False
-
-            if closed_signal in ("verde", "rojo", "gris"):
-                state[closed_state_key] = closed_signal
-
             _record_event(
                 state, system="ml_rsi", interval=interval,
                 kind="closed_bar_classification",
@@ -1548,7 +1470,7 @@ def _process_ml_rsi(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFram
                 event_time_ms=int(pd.Timestamp(closed_row["close_time"]).timestamp()*1000),
                 status="closed" if closed_signal else "classification_unavailable",
                 indicators=_indicators_for_history(closed_row),
-                telegram_sent=closed_alert_sent,
+                telegram_sent=False,
             )
             state[closed_key] = closed_candle
             print(
@@ -1566,94 +1488,33 @@ def _process_ml_rsi(interval: str, df_live: pd.DataFrame, df_closed: pd.DataFram
         f"umbral_verde={_safe_float(row.get('ml_long_s')):.2f}"
     )
 
+    # Solo se avisa del cambio de color respecto a la comprobación anterior.
     previous = state.get(live_key)
-    if previous is None:
-        if signal in ("verde", "rojo"):
-            event_ms = _utc_now_ms()
-            indicators = {
-                "RSI": _safe_float(row.get("ml_rsi")),
-                "Umbral rojo": _safe_float(row.get("ml_short_s")),
-                "Umbral verde": _safe_float(row.get("ml_long_s")),
-                "Centroide medio": _safe_float(row.get("ml_mid_s")),
-                "Centroide superior": _safe_float(row.get("ml_high_s")),
-            }
-            eid = _send_transition(
-                "ml_rsi", interval, "ML RSI", "INICIO",
-                signal.upper(), row, indicators, state,
-                "initial_classification", "provisional", event_ms,
-            )
-            state[key] = {"candle": candle, "candidate": {
-                "signal": signal, "event_id": eid, "detected_ms": event_ms
-            }}
-        state[live_key] = signal
+    state[live_key] = signal
+    if previous is None or previous == signal:
         return
 
-    if previous != signal:
-        event_ms = _utc_now_ms()
-        if signal in ("verde", "rojo"):
-            indicators = {
-                "RSI": _safe_float(row.get("ml_rsi")),
-                "Umbral rojo": _safe_float(row.get("ml_short_s")),
-                "Umbral verde": _safe_float(row.get("ml_long_s")),
-                "Centroide medio": _safe_float(row.get("ml_mid_s")),
-                "Centroide superior": _safe_float(row.get("ml_high_s")),
-            }
-            eid = _send_transition(
-                "ml_rsi", interval, "ML RSI", previous,
-                signal.upper(), row, indicators, state,
-                "intrabar_transition", "provisional", event_ms,
-            )
-            previous_candidate = state.get(key, {}).get("candidate")
-            if previous_candidate:
-                _record_event(
-                    state, system="ml_rsi", interval=interval,
-                    kind="candidate_superseded", signal=signal,
-                    price=float(row["close"]), event_time_ms=event_ms,
-                    status="superseded", indicators={
-                        "previous_event_id": previous_candidate.get("event_id"),
-                        "new_event_id": eid,
-                    }, telegram_sent=False,
-                )
-            state[key] = {"candle": candle, "candidate": {
-                "signal": signal, "event_id": eid, "detected_ms": event_ms
-            }}
-        elif signal == "gris":
-            pending = state.get(key, {}).get("candidate")
-            eid = pending.get("event_id", "") if pending else ""
-            indicators = {
-                "RSI": _safe_float(row.get("ml_rsi")),
-                "Umbral rojo": _safe_float(row.get("ml_short_s")),
-                "Umbral verde": _safe_float(row.get("ml_long_s")),
-                "source_event_id": eid or None,
-                "previous_signal": previous,
-                "new_signal": "gris",
-            }
-
-            # El cambio a gris también es un cambio de estado que el usuario
-            # debe recibir, aunque no exista una candidatura provisional activa.
-            # Si había candidatura, se retira; en cualquier caso se notifica.
-            message_type = (
-                "SEÑAL PROVISIONAL RETIRADA" if pending
-                else "CAMBIO DE ESTADO"
-            )
-            sent = _send_or_queue(
-                state,
-                f"<b>ML RSI {SYMBOL} {interval.upper()}</b>\n"
-                f"<b>{message_type}</b> · {previous} → GRIS\n"
-                f"Precio: <b>{float(row['close']):.2f}</b>"
-            )
-            state[gray_notified_key] = candle
-            if pending:
-                state[key]["candidate"] = None
-
-            _record_event(
-                state, system="ml_rsi", interval=interval,
-                kind="signal_withdrawn" if pending else "neutral_state_change",
-                signal="gris", price=float(row["close"]), event_time_ms=event_ms,
-                status="withdrawn" if pending else "neutral",
-                indicators=indicators, telegram_sent=sent,
-            )
-        state[live_key] = signal
+    etiquetas = {"verde": "🟢 VERDE", "rojo": "🔴 ROJO", "gris": "⚪ GRIS"}
+    event_ms = _utc_now_ms()
+    price = float(row["close"])
+    sent = _send_or_queue(
+        state,
+        f"<b>ML RSI {SYMBOL} {interval.upper()}</b>\n"
+        f"<b>{etiquetas[previous]} → {etiquetas[signal]}</b>\n"
+        f"Precio: <b>{price:.2f}</b>"
+    )
+    eid = _record_event(
+        state, system="ml_rsi", interval=interval, kind="cross", signal=signal,
+        price=price, event_time_ms=event_ms, status="cruce",
+        indicators={**_indicators_for_history(row), "previous_signal": previous},
+        telegram_sent=sent,
+    )
+    if signal in ("verde", "rojo"):
+        state.setdefault("tracked_events", {}).setdefault(eid, {
+            "system": "ml_rsi", "interval": interval, "event_time_ms": event_ms,
+            "price": price, "direction": "bullish" if signal == "verde" else "bearish",
+            "outcomes": {},
+        })
 
 
 def _log_data_error(state: dict, interval: str, exc: Exception, now_ms: int):
@@ -1978,7 +1839,7 @@ def _send_daily_summary(state: dict, now_ms: int, market: dict, current_price: f
 
 # Claves de versiones anteriores que ya nadie lee.
 _CLAVE_OBSOLETA = re.compile(
-    r"^(?:pending_koncorde_|koncorde_confirm_|(?:bitman|koncorde)_provisional_|koncorde_resolved_provisional_events$|"
+    r"^(?:pending_ml_rsi_|ml_rsi_gray_notified_candle_|ml_rsi_last_closed_signal_p_|pending_koncorde_|koncorde_confirm_|(?:bitman|koncorde)_provisional_|koncorde_resolved_provisional_events$|"
     r"bitman_last_candle_|koncorde_last_candle_|koncorde_last_position_|"
     r"koncorde_live_(?:green_marron_sign|marron_sign|html_position|position)_|"
     r"(?:bitman_live_signal|ml_rsi_live_signal|ml_rsi_last_closed_signal)_(?:15m|1h|4h|1d|1w)$|"

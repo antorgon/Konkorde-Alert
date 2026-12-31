@@ -14,7 +14,7 @@ El bot consulta datos públicos de mercado de Binance para `BTCUSDT`, calcula in
 | Koncorde | H1, H4, D1, 1W | Avisa cuando la media entra o sale del área amarilla (verde y azul). |
 | ML RSI | 15m y 1h | Clasifica el RSI suavizado en verde, rojo o gris mediante percentiles 25 y 75. |
 
-El script separa las velas cerradas de la vela en curso usando los tiempos de Binance. En BitMan y ML RSI las transiciones de la vela viva son provisionales y se resuelven al cierre; Koncorde solo avisa del cruce.
+El script separa las velas cerradas de la vela en curso usando los tiempos de Binance. En BitMan las transiciones de la vela viva son provisionales y se resuelven al cierre; Koncorde y ML RSI solo avisan del cambio entre comprobaciones.
 
 ## 2. Archivos del repositorio
 
@@ -321,3 +321,4 @@ Este repositorio no incluye una suite de pruebas automatizadas ni una prueba que
 
 - Koncorde (H1, H4, D1, 1W) avisa solo de cruces entre dos comprobaciones consecutivas.
 - BITMAN aplica el filtro "Koncorde > media": si el valor de Koncorde queda bajo la media, el veredicto es VENDER.
+- ML RSI (15m, 1h) avisa de cada cambio de color entre verde, rojo y gris, sin provisionales ni confirmaciones.
