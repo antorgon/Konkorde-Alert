@@ -1,8 +1,6 @@
 {
   "ml_rsi_last_closed_candle_1h": "1798707599999",
   "history_event_ids": [
-    "8fc885582dc3f58af54636e8",
-    "ac5f3856ef7f2901409a38d0",
     "9d875ef8ce062330945ab4ae",
     "e782fd0f837cfd7d13dfec50",
     "c1ce2a50990d527fc009365a",
@@ -5000,7 +4998,9 @@
     "046c214f58a9cc4d2c69d45e",
     "d57a9a9950134cfed9446984",
     "26b2623f2f1ac6759ecceabd",
-    "c3db90bfbde9410b8bc6955c"
+    "c3db90bfbde9410b8bc6955c",
+    "f055e4cd750cfe27f28d3103",
+    "daf2d083be5cf2964ac622ba"
   ],
   "ml_rsi_last_closed_candle_1d": "1793836799999",
   "tracked_events": {
@@ -5292,6 +5292,12 @@
           "observation_delay_ms": 148,
           "observed_price": 50860.94,
           "return_pct": 4.082449
+        },
+        "12h": {
+          "observed_time_ms": 1798709463017,
+          "observation_delay_ms": 13,
+          "observed_price": 50724.71,
+          "return_pct": 3.803666
         }
       }
     },
@@ -5458,7 +5464,7 @@
       }
     }
   },
-  "last_cycle_ms": 1798708031584,
+  "last_cycle_ms": 1798709553420,
   "bitman_last_closed_1h": "1798707599999",
   "bitman_last_closed_4h": "1798703999999",
   "bitman_last_closed_1d": "1798675199999",
@@ -5467,14 +5473,14 @@
   "koncorde_last_closed_1d": "1798675199999",
   "koncorde_last_closed_15m": "1794388499999",
   "daily_summary_sent": "2026-12-31",
-  "last_data_ok_15m": 1798708031584,
-  "last_data_ok_1h": 1798708031584,
-  "last_data_ok_4h": 1798708031584,
-  "last_data_ok_1d": 1798708031584,
-  "last_data_ok_1w": 1798708031584,
+  "last_data_ok_15m": 1798709553420,
+  "last_data_ok_1h": 1798709553420,
+  "last_data_ok_4h": 1798709553420,
+  "last_data_ok_1d": 1798709553420,
+  "last_data_ok_1w": 1798709553420,
   "bitman_last_closed_1w": "1798415999999",
   "koncorde_last_closed_1w": "1798415999999",
-  "ml_rsi_last_closed_candle_15m": "1798707599999",
+  "ml_rsi_last_closed_candle_15m": "1798709399999",
   "history_retention_day": "2026-12-31",
   "indicator_revision": "koncorde-html-media-yellow-union-rsi27-low-sma4-v3",
   "bitman_live_candle_1h": "1798711199999",
