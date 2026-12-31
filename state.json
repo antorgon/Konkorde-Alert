@@ -1,9 +1,6 @@
 {
   "ml_rsi_last_closed_candle_1h": "1798718399999",
   "history_event_ids": [
-    "ec621bbe15247518c77aa2ef",
-    "b293c15d2c8637fcc5e3ccf9",
-    "8ba47213a26b3fc7a64b4906",
     "4d8748b13187daec71340b45",
     "5b0fb5b3631ede4458946ab7",
     "f0cd48836521d0cf7accb431",
@@ -5000,7 +4997,10 @@
     "41ba9c23b80431734c087b45",
     "cfe1bbe2cdf88dc35ad7e9e5",
     "0412cc6370113d39e9fd2a06",
-    "d0a7372048d7d4d7552991bc"
+    "d0a7372048d7d4d7552991bc",
+    "07a44e77b6eb3deaabe98499",
+    "b159ae8fd3e74257f78e2a7f",
+    "07c13b44f0323df721b1e80f"
   ],
   "ml_rsi_last_closed_candle_1d": "1793836799999",
   "tracked_events": {
@@ -5496,7 +5496,7 @@
       "outcomes": {}
     }
   },
-  "last_cycle_ms": 1798718686755,
+  "last_cycle_ms": 1798720209931,
   "bitman_last_closed_1h": "1798718399999",
   "bitman_last_closed_4h": "1798718399999",
   "bitman_last_closed_1d": "1798675199999",
@@ -5505,14 +5505,14 @@
   "koncorde_last_closed_1d": "1798675199999",
   "koncorde_last_closed_15m": "1794388499999",
   "daily_summary_sent": "2026-12-31",
-  "last_data_ok_15m": 1798718686755,
-  "last_data_ok_1h": 1798718686755,
-  "last_data_ok_4h": 1798718686755,
-  "last_data_ok_1d": 1798718686755,
-  "last_data_ok_1w": 1798718686755,
+  "last_data_ok_15m": 1798720209931,
+  "last_data_ok_1h": 1798720209931,
+  "last_data_ok_4h": 1798720209931,
+  "last_data_ok_1d": 1798720209931,
+  "last_data_ok_1w": 1798720209931,
   "bitman_last_closed_1w": "1798415999999",
   "koncorde_last_closed_1w": "1798415999999",
-  "ml_rsi_last_closed_candle_15m": "1798718399999",
+  "ml_rsi_last_closed_candle_15m": "1798720199999",
   "history_retention_day": "2026-12-31",
   "indicator_revision": "koncorde-html-media-yellow-union-rsi27-low-sma4-v3",
   "bitman_live_candle_1h": "1798721999999",
@@ -5527,6 +5527,6 @@
   "bitman_live_signal_v2_4h": "COMPRAR",
   "bitman_live_signal_v2_1d": "ESPERAR",
   "bitman_live_signal_v2_1w": "VENDER",
-  "ml_rsi_live_signal_p_15m": "verde",
+  "ml_rsi_live_signal_p_15m": "gris",
   "ml_rsi_live_signal_p_1h": "verde"
 }
