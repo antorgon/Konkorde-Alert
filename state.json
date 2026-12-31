@@ -1,8 +1,6 @@
 {
   "ml_rsi_last_closed_candle_1h": "1798750799999",
   "history_event_ids": [
-    "4a0fe74f34884bb575d368fe",
-    "a663aa651ec78c9b8a6ec758",
     "3cb7994050a1d30ab2153a7a",
     "8a4253a67238664b0e0b51ae",
     "b4a432ae662d3ec77dce951b",
@@ -5000,43 +4998,12 @@
     "c1da7101f3433344b16d82d5",
     "80d9ff23b9d9ee66c346eee2",
     "f4a4bb7b1802a07a709fae45",
-    "9dfe8dd8020a31e1c9c9bcb6"
+    "9dfe8dd8020a31e1c9c9bcb6",
+    "33fa55549566a8f666f83e47",
+    "d6e4c510265712a8dd8b72c8"
   ],
   "ml_rsi_last_closed_candle_1d": "1793836799999",
   "tracked_events": {
-    "29680c3184a464869c9fe245": {
-      "system": "koncorde",
-      "interval": "1h",
-      "event_time_ms": 1798666263030,
-      "price": 48866.01,
-      "direction": "bearish",
-      "outcomes": {
-        "1h": {
-          "observed_time_ms": 1798669862999,
-          "observation_delay_ms": 31,
-          "observed_price": 49620.36,
-          "return_pct": 1.543711
-        },
-        "3h": {
-          "observed_time_ms": 1798677062952,
-          "observation_delay_ms": 78,
-          "observed_price": 50752.41,
-          "return_pct": 3.860352
-        },
-        "6h": {
-          "observed_time_ms": 1798687862882,
-          "observation_delay_ms": 148,
-          "observed_price": 50860.94,
-          "return_pct": 4.082449
-        },
-        "12h": {
-          "observed_time_ms": 1798709463017,
-          "observation_delay_ms": 13,
-          "observed_price": 50724.71,
-          "return_pct": 3.803666
-        }
-      }
-    },
     "ef925e76092cc5211ef8aa35": {
       "system": "bitman",
       "interval": "1h",
@@ -5338,7 +5305,7 @@
       }
     }
   },
-  "last_cycle_ms": 1798750823957,
+  "last_cycle_ms": 1798752962203,
   "bitman_last_closed_1h": "1798750799999",
   "bitman_last_closed_4h": "1798747199999",
   "bitman_last_closed_1d": "1798675199999",
@@ -5347,14 +5314,14 @@
   "koncorde_last_closed_1d": "1798675199999",
   "koncorde_last_closed_15m": "1794388499999",
   "daily_summary_sent": "2026-12-31",
-  "last_data_ok_15m": 1798750823957,
-  "last_data_ok_1h": 1798750823957,
-  "last_data_ok_4h": 1798750823957,
-  "last_data_ok_1d": 1798750823957,
-  "last_data_ok_1w": 1798750823957,
+  "last_data_ok_15m": 1798752962203,
+  "last_data_ok_1h": 1798752962203,
+  "last_data_ok_4h": 1798752962203,
+  "last_data_ok_1d": 1798752962203,
+  "last_data_ok_1w": 1798752962203,
   "bitman_last_closed_1w": "1798415999999",
   "koncorde_last_closed_1w": "1798415999999",
-  "ml_rsi_last_closed_candle_15m": "1798750799999",
+  "ml_rsi_last_closed_candle_15m": "1798752599999",
   "history_retention_day": "2026-12-31",
   "indicator_revision": "koncorde-html-media-yellow-union-rsi27-low-sma4-v3",
   "bitman_live_candle_1h": "1798754399999",
