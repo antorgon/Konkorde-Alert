@@ -1,8 +1,6 @@
 {
   "ml_rsi_last_closed_candle_1h": "1798729199999",
   "history_event_ids": [
-    "6d0d9ab4633072f2a3bcf0a6",
-    "ed2e229528ecd1eb22547ea8",
     "da2377ff66940f2c7155f363",
     "96d0e08111455ad2c7281898",
     "3cc5e25d783c6c24fd2dff09",
@@ -5000,7 +4998,9 @@
     "fed43ab1423be61491c7a3a2",
     "822f890b80157e53d9d02432",
     "5cb683ca9d130e65032b7637",
-    "e5cb8af1797205a4f48bf957"
+    "e5cb8af1797205a4f48bf957",
+    "8a26a2b17c2a33d8bf47f3e2",
+    "2d8931a2b0a8998a6d6f30c4"
   ],
   "ml_rsi_last_closed_candle_1d": "1793836799999",
   "tracked_events": {
@@ -5394,7 +5394,7 @@
       "outcomes": {}
     }
   },
-  "last_cycle_ms": 1798731842862,
+  "last_cycle_ms": 1798732453838,
   "bitman_last_closed_1h": "1798729199999",
   "bitman_last_closed_4h": "1798718399999",
   "bitman_last_closed_1d": "1798675199999",
@@ -5403,14 +5403,14 @@
   "koncorde_last_closed_1d": "1798675199999",
   "koncorde_last_closed_15m": "1794388499999",
   "daily_summary_sent": "2026-12-31",
-  "last_data_ok_15m": 1798731842862,
-  "last_data_ok_1h": 1798731842862,
-  "last_data_ok_4h": 1798731842862,
-  "last_data_ok_1d": 1798731842862,
-  "last_data_ok_1w": 1798731842862,
+  "last_data_ok_15m": 1798732453838,
+  "last_data_ok_1h": 1798732453838,
+  "last_data_ok_4h": 1798732453838,
+  "last_data_ok_1d": 1798732453838,
+  "last_data_ok_1w": 1798732453838,
   "bitman_last_closed_1w": "1798415999999",
   "koncorde_last_closed_1w": "1798415999999",
-  "ml_rsi_last_closed_candle_15m": "1798730999999",
+  "ml_rsi_last_closed_candle_15m": "1798731899999",
   "history_retention_day": "2026-12-31",
   "indicator_revision": "koncorde-html-media-yellow-union-rsi27-low-sma4-v3",
   "bitman_live_candle_1h": "1798732799999",
@@ -5422,7 +5422,7 @@
   "koncorde_live_std_position_1d": "dentro",
   "koncorde_live_std_position_1w": "fuera_arriba",
   "bitman_live_signal_v2_1h": "VENDER",
-  "bitman_live_signal_v2_4h": "COMPRAR",
+  "bitman_live_signal_v2_4h": "ESPERAR",
   "bitman_live_signal_v2_1d": "ESPERAR",
   "bitman_live_signal_v2_1w": "VENDER",
   "ml_rsi_live_signal_p_15m": "rojo",
