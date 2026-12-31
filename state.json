@@ -1,11 +1,6 @@
 {
-  "ml_rsi_last_closed_candle_1h": "1798732799999",
+  "ml_rsi_last_closed_candle_1h": "1798736399999",
   "history_event_ids": [
-    "3de6eca41ced401ef4541cac",
-    "6e3959c9477f904e19e79292",
-    "38092220fd55c853f60d86d1",
-    "3ca56b493f39ac0302051326",
-    "a069f5e9f772b1d2c6054cfb",
     "9421a2abff881ffc4b2899a6",
     "aa8e6b5cac793cf55a8a471e",
     "1279fb8948aabb44f36eede4",
@@ -5000,7 +4995,12 @@
     "de1934ea588041d79f8a7c72",
     "33c38995ccce2184bde5fb51",
     "19c429c1a7d00e08f75665de",
-    "5aac95e92376e3cd28328b6f"
+    "5aac95e92376e3cd28328b6f",
+    "2c39023a66d3705478590ef2",
+    "1f99a5ca6b5caf200424dfd3",
+    "e3c1541f21fff4a17c7ed772",
+    "4c1dd2408d27f7188be4c23d",
+    "5ff6769d06c297e26f5e59f4"
   ],
   "ml_rsi_last_closed_candle_1d": "1793836799999",
   "tracked_events": {
@@ -5380,26 +5380,26 @@
       }
     }
   },
-  "last_cycle_ms": 1798735501070,
-  "bitman_last_closed_1h": "1798732799999",
+  "last_cycle_ms": 1798736417648,
+  "bitman_last_closed_1h": "1798736399999",
   "bitman_last_closed_4h": "1798732799999",
   "bitman_last_closed_1d": "1798675199999",
-  "koncorde_last_closed_1h": "1798732799999",
+  "koncorde_last_closed_1h": "1798736399999",
   "koncorde_last_closed_4h": "1798732799999",
   "koncorde_last_closed_1d": "1798675199999",
   "koncorde_last_closed_15m": "1794388499999",
   "daily_summary_sent": "2026-12-31",
-  "last_data_ok_15m": 1798735501070,
-  "last_data_ok_1h": 1798735501070,
-  "last_data_ok_4h": 1798735501070,
-  "last_data_ok_1d": 1798735501070,
-  "last_data_ok_1w": 1798735501070,
+  "last_data_ok_15m": 1798736417648,
+  "last_data_ok_1h": 1798736417648,
+  "last_data_ok_4h": 1798736417648,
+  "last_data_ok_1d": 1798736417648,
+  "last_data_ok_1w": 1798736417648,
   "bitman_last_closed_1w": "1798415999999",
   "koncorde_last_closed_1w": "1798415999999",
-  "ml_rsi_last_closed_candle_15m": "1798735499999",
+  "ml_rsi_last_closed_candle_15m": "1798736399999",
   "history_retention_day": "2026-12-31",
   "indicator_revision": "koncorde-html-media-yellow-union-rsi27-low-sma4-v3",
-  "bitman_live_candle_1h": "1798736399999",
+  "bitman_live_candle_1h": "1798739999999",
   "bitman_live_candle_4h": "1798747199999",
   "bitman_live_candle_1d": "1798761599999",
   "bitman_live_candle_1w": "1799020799999",
@@ -5412,5 +5412,5 @@
   "bitman_live_signal_v2_1d": "ESPERAR",
   "bitman_live_signal_v2_1w": "VENDER",
   "ml_rsi_live_signal_p_15m": "rojo",
-  "ml_rsi_live_signal_p_1h": "verde"
+  "ml_rsi_live_signal_p_1h": "gris"
 }
