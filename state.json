@@ -1,7 +1,6 @@
 {
   "ml_rsi_last_closed_candle_1h": "1798675199999",
   "history_event_ids": [
-    "7f63ad7847ca3c4e156d51e6",
     "e11dbd97b389bdedbed53f93",
     "cc2f1764098ffb1dccf5ff51",
     "c0a7ca81e080df00ddeae599",
@@ -5000,7 +4999,8 @@
     "e67caf3b6c017a41f8aa927b",
     "b949e84dd43d9c5955267770",
     "9c860e5c9f1261c66d506e8f",
-    "bfc604be76c1a18b98301ab6"
+    "bfc604be76c1a18b98301ab6",
+    "5df57675c3dc64429975a37f"
   ],
   "ml_rsi_last_closed_candle_1d": "1793836799999",
   "tracked_events": {
@@ -5316,6 +5316,12 @@
           "observation_delay_ms": 34,
           "observed_price": 48773.5,
           "return_pct": 0.878972
+        },
+        "6h": {
+          "observed_time_ms": 1798678592546,
+          "observation_delay_ms": 0,
+          "observed_price": 51034.94,
+          "return_pct": 5.556343
         }
       }
     },
@@ -5337,6 +5343,12 @@
           "observation_delay_ms": 200,
           "observed_price": 48777.46,
           "return_pct": 0.887162
+        },
+        "6h": {
+          "observed_time_ms": 1798678592897,
+          "observation_delay_ms": 151,
+          "observed_price": 51024.27,
+          "return_pct": 5.534274
         }
       }
     },
@@ -5415,7 +5427,7 @@
       "outcomes": {}
     }
   },
-  "last_cycle_ms": 1798677268989,
+  "last_cycle_ms": 1798678796868,
   "bitman_last_closed_1h": "1798675199999",
   "bitman_last_closed_4h": "1798675199999",
   "bitman_last_closed_1d": "1798675199999",
@@ -5424,14 +5436,14 @@
   "koncorde_last_closed_1d": "1798675199999",
   "koncorde_last_closed_15m": "1794388499999",
   "daily_summary_sent": "2026-12-30",
-  "last_data_ok_15m": 1798677268989,
-  "last_data_ok_1h": 1798677268989,
-  "last_data_ok_4h": 1798677268989,
-  "last_data_ok_1d": 1798677268989,
-  "last_data_ok_1w": 1798677268989,
+  "last_data_ok_15m": 1798678796868,
+  "last_data_ok_1h": 1798678796868,
+  "last_data_ok_4h": 1798678796868,
+  "last_data_ok_1d": 1798678796868,
+  "last_data_ok_1w": 1798678491650,
   "bitman_last_closed_1w": "1798415999999",
   "koncorde_last_closed_1w": "1798415999999",
-  "ml_rsi_last_closed_candle_15m": "1798676999999",
+  "ml_rsi_last_closed_candle_15m": "1798677899999",
   "history_retention_day": "2026-12-31",
   "indicator_revision": "koncorde-html-media-yellow-union-rsi27-low-sma4-v3",
   "bitman_live_candle_1h": "1798678799999",
@@ -5460,5 +5472,12 @@
       "detected_ms": 1798675440071
     },
     "final_filter_count": 3
+  },
+  "data_error_1w": {
+    "first_ms": 1798678796868,
+    "last_ms": 1798678796868,
+    "count": 1,
+    "message": "500 Server Error: Internal Server Error for url: https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1w&limit=1000",
+    "telegram_alert_sent": false
   }
 }
