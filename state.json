@@ -1,8 +1,6 @@
 {
   "ml_rsi_last_closed_candle_1h": "1798682399999",
   "history_event_ids": [
-    "e1c074262c89f7fff19324d1",
-    "37f2f89fb2f5dcc9d8fcaa9d",
     "d475d60bc8f94db24ee9914b",
     "8a82aafc6cdae5f7678073a0",
     "6eabc29b46b04c711a9e98d3",
@@ -5000,7 +4998,9 @@
     "edc4f630941a02fb8e863761",
     "bac414d7b40e5e2dc5d075f0",
     "0cb5f6c0f69d472df6d9faef",
-    "04f35bc266ad15607fafe78d"
+    "04f35bc266ad15607fafe78d",
+    "21dd4981137774cc69ba8fa6",
+    "02bace65e549185d9bbdaf4b"
   ],
   "ml_rsi_last_closed_candle_1d": "1793836799999",
   "tracked_events": {
@@ -5193,6 +5193,12 @@
           "observation_delay_ms": 3,
           "observed_price": 48361.5,
           "return_pct": -1.087857
+        },
+        "12h": {
+          "observed_time_ms": 1798684476695,
+          "observation_delay_ms": 147,
+          "observed_price": 50950.0,
+          "return_pct": 4.206315
         }
       }
     },
@@ -5488,7 +5494,7 @@
       }
     }
   },
-  "last_cycle_ms": 1798683087714,
+  "last_cycle_ms": 1798684615887,
   "bitman_last_closed_1h": "1798682399999",
   "bitman_last_closed_4h": "1798675199999",
   "bitman_last_closed_1d": "1798675199999",
@@ -5497,14 +5503,14 @@
   "koncorde_last_closed_1d": "1798675199999",
   "koncorde_last_closed_15m": "1794388499999",
   "daily_summary_sent": "2026-12-30",
-  "last_data_ok_15m": 1798683087714,
-  "last_data_ok_1h": 1798683087714,
-  "last_data_ok_4h": 1798683087714,
-  "last_data_ok_1d": 1798683087714,
-  "last_data_ok_1w": 1798683087714,
+  "last_data_ok_15m": 1798684615887,
+  "last_data_ok_1h": 1798684615887,
+  "last_data_ok_4h": 1798684615887,
+  "last_data_ok_1d": 1798684615887,
+  "last_data_ok_1w": 1798684615887,
   "bitman_last_closed_1w": "1798415999999",
   "koncorde_last_closed_1w": "1798415999999",
-  "ml_rsi_last_closed_candle_15m": "1798682399999",
+  "ml_rsi_last_closed_candle_15m": "1798684199999",
   "history_retention_day": "2026-12-31",
   "indicator_revision": "koncorde-html-media-yellow-union-rsi27-low-sma4-v3",
   "bitman_live_candle_1h": "1798685999999",
