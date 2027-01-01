@@ -1,9 +1,6 @@
 {
   "ml_rsi_last_closed_candle_1h": "1798793999999",
   "history_event_ids": [
-    "7f495dfc253a8cde7dd15298",
-    "27480f9c99d7189eef83d578",
-    "cbdc484f4a4dd2d7e0aa7680",
     "467ff0c87c2f59690f5ee8fd",
     "57381deaeb7d8e549c5e326e",
     "414b7bf3b2d7cdcf675c7515",
@@ -5000,7 +4997,10 @@
     "013815d086c2ab826556ceed",
     "22d1d17835494b23ad59b9ed",
     "74379f88f1b7da47bc514b5a",
-    "370433aa22d66ca897847c21"
+    "370433aa22d66ca897847c21",
+    "9b3669526a79dfedfed3d2f7",
+    "057b4330a6af04d6782cf5b3",
+    "062984e522f28d710b5b6a11"
   ],
   "ml_rsi_last_closed_candle_1d": "1793836799999",
   "tracked_events": {
@@ -5429,9 +5429,17 @@
           "return_pct": 0.032331
         }
       }
+    },
+    "057b4330a6af04d6782cf5b3": {
+      "system": "koncorde",
+      "interval": "4h",
+      "event_time_ms": 1798794750088,
+      "price": 49510.77,
+      "direction": "bearish",
+      "outcomes": {}
     }
   },
-  "last_cycle_ms": 1798794134767,
+  "last_cycle_ms": 1798794745477,
   "bitman_last_closed_1h": "1798793999999",
   "bitman_last_closed_4h": "1798790399999",
   "bitman_last_closed_1d": "1798761599999",
@@ -5440,11 +5448,11 @@
   "koncorde_last_closed_1d": "1798761599999",
   "koncorde_last_closed_15m": "1794388499999",
   "daily_summary_sent": "2027-01-01",
-  "last_data_ok_15m": 1798794134767,
-  "last_data_ok_1h": 1798794134767,
-  "last_data_ok_4h": 1798794134767,
-  "last_data_ok_1d": 1798794134767,
-  "last_data_ok_1w": 1798794134767,
+  "last_data_ok_15m": 1798794745477,
+  "last_data_ok_1h": 1798794745477,
+  "last_data_ok_4h": 1798794745477,
+  "last_data_ok_1d": 1798794745477,
+  "last_data_ok_1w": 1798794745477,
   "bitman_last_closed_1w": "1798415999999",
   "koncorde_last_closed_1w": "1798415999999",
   "ml_rsi_last_closed_candle_15m": "1798793999999",
@@ -5455,11 +5463,11 @@
   "bitman_live_candle_1d": "1798847999999",
   "bitman_live_candle_1w": "1799020799999",
   "koncorde_live_std_position_1h": "dentro",
-  "koncorde_live_std_position_4h": "fuera_arriba",
+  "koncorde_live_std_position_4h": "dentro",
   "koncorde_live_std_position_1d": "dentro",
   "koncorde_live_std_position_1w": "fuera_arriba",
   "bitman_live_signal_v2_1h": "ESPERAR",
-  "bitman_live_signal_v2_4h": "VENDER",
+  "bitman_live_signal_v2_4h": "ESPERAR",
   "bitman_live_signal_v2_1d": "ESPERAR",
   "bitman_live_signal_v2_1w": "VENDER",
   "ml_rsi_live_signal_p_15m": "gris",
