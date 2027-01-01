@@ -1,9 +1,6 @@
 {
   "ml_rsi_last_closed_candle_1h": "1798783199999",
   "history_event_ids": [
-    "77de8d9523d4f541d204d2b9",
-    "5ac7b8c81cebd3b2b2586db5",
-    "f71ecd899616a7e4627324f6",
     "8261eb519b5392aeae54d017",
     "c9a0bb94e943d808797902d8",
     "ba32bed12e34411f087d3053",
@@ -5000,7 +4997,10 @@
     "9c6eb8799595c1ad5dc92e62",
     "307532dcdbb54683391a0a94",
     "1457bb30d8da7fafc8dee9a3",
-    "8a6006c052f04e72d7d4447c"
+    "8a6006c052f04e72d7d4447c",
+    "7ec2d8e8dedd967b1aaa2895",
+    "47839ab3aef7e8ae32698d5e",
+    "d74b0b01e83db96b6f403528"
   ],
   "ml_rsi_last_closed_candle_1d": "1793836799999",
   "tracked_events": {
@@ -5354,9 +5354,17 @@
           "return_pct": -0.060002
         }
       }
+    },
+    "47839ab3aef7e8ae32698d5e": {
+      "system": "koncorde",
+      "interval": "1h",
+      "event_time_ms": 1798784901097,
+      "price": 49302.03,
+      "direction": "bearish",
+      "outcomes": {}
     }
   },
-  "last_cycle_ms": 1798783363950,
+  "last_cycle_ms": 1798784895648,
   "bitman_last_closed_1h": "1798783199999",
   "bitman_last_closed_4h": "1798775999999",
   "bitman_last_closed_1d": "1798761599999",
@@ -5365,21 +5373,21 @@
   "koncorde_last_closed_1d": "1798761599999",
   "koncorde_last_closed_15m": "1794388499999",
   "daily_summary_sent": "2026-12-31",
-  "last_data_ok_15m": 1798783363950,
-  "last_data_ok_1h": 1798783363950,
-  "last_data_ok_4h": 1798783363950,
-  "last_data_ok_1d": 1798783363950,
-  "last_data_ok_1w": 1798783363950,
+  "last_data_ok_15m": 1798784895648,
+  "last_data_ok_1h": 1798784895648,
+  "last_data_ok_4h": 1798784895648,
+  "last_data_ok_1d": 1798784895648,
+  "last_data_ok_1w": 1798784895648,
   "bitman_last_closed_1w": "1798415999999",
   "koncorde_last_closed_1w": "1798415999999",
-  "ml_rsi_last_closed_candle_15m": "1798783199999",
+  "ml_rsi_last_closed_candle_15m": "1798784099999",
   "history_retention_day": "2027-01-01",
   "indicator_revision": "koncorde-html-media-yellow-union-rsi27-low-sma4-v3",
   "bitman_live_candle_1h": "1798786799999",
   "bitman_live_candle_4h": "1798790399999",
   "bitman_live_candle_1d": "1798847999999",
   "bitman_live_candle_1w": "1799020799999",
-  "koncorde_live_std_position_1h": "fuera_arriba",
+  "koncorde_live_std_position_1h": "dentro",
   "koncorde_live_std_position_4h": "fuera_arriba",
   "koncorde_live_std_position_1d": "dentro",
   "koncorde_live_std_position_1w": "fuera_arriba",
