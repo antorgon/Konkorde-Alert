@@ -1,9 +1,6 @@
 {
   "ml_rsi_last_closed_candle_1h": "1798775999999",
   "history_event_ids": [
-    "27dfb0316190da28e7c784a4",
-    "631f5e311984a2d97f4fb959",
-    "51061e2e990768ab0632819b",
     "15908f3e4a850521f052e390",
     "97fb4811b89bab08feb637d7",
     "fa6d211987d7009cf770925e",
@@ -5000,7 +4997,10 @@
     "39528c4dab3439755695b659",
     "dab5a2b9245a4c29c9753b30",
     "1a57d9ddcf3e24eed5981fb2",
-    "c77d7f603452d10ccdf5c7fc"
+    "c77d7f603452d10ccdf5c7fc",
+    "982e2b223ef04c997092a4e8",
+    "16172b82e6d51ed444088b5e",
+    "b435cfda7ad2e68aaf0b5867"
   ],
   "ml_rsi_last_closed_candle_1d": "1793836799999",
   "tracked_events": {
@@ -5283,9 +5283,17 @@
       "price": 49273.27,
       "direction": "bullish",
       "outcomes": {}
+    },
+    "b435cfda7ad2e68aaf0b5867": {
+      "system": "ml_rsi",
+      "interval": "15m",
+      "event_time_ms": 1798778156751,
+      "price": 49198.48,
+      "direction": "bearish",
+      "outcomes": {}
     }
   },
-  "last_cycle_ms": 1798776004436,
+  "last_cycle_ms": 1798778151568,
   "bitman_last_closed_1h": "1798775999999",
   "bitman_last_closed_4h": "1798775999999",
   "bitman_last_closed_1d": "1798761599999",
@@ -5294,14 +5302,14 @@
   "koncorde_last_closed_1d": "1798761599999",
   "koncorde_last_closed_15m": "1794388499999",
   "daily_summary_sent": "2026-12-31",
-  "last_data_ok_15m": 1798776004436,
-  "last_data_ok_1h": 1798776004436,
-  "last_data_ok_4h": 1798776004436,
-  "last_data_ok_1d": 1798776004436,
-  "last_data_ok_1w": 1798776004436,
+  "last_data_ok_15m": 1798778151568,
+  "last_data_ok_1h": 1798778151568,
+  "last_data_ok_4h": 1798778151568,
+  "last_data_ok_1d": 1798778151568,
+  "last_data_ok_1w": 1798778151568,
   "bitman_last_closed_1w": "1798415999999",
   "koncorde_last_closed_1w": "1798415999999",
-  "ml_rsi_last_closed_candle_15m": "1798775999999",
+  "ml_rsi_last_closed_candle_15m": "1798777799999",
   "history_retention_day": "2027-01-01",
   "indicator_revision": "koncorde-html-media-yellow-union-rsi27-low-sma4-v3",
   "bitman_live_candle_1h": "1798779599999",
@@ -5316,6 +5324,6 @@
   "bitman_live_signal_v2_4h": "VENDER",
   "bitman_live_signal_v2_1d": "ESPERAR",
   "bitman_live_signal_v2_1w": "VENDER",
-  "ml_rsi_live_signal_p_15m": "gris",
+  "ml_rsi_live_signal_p_15m": "rojo",
   "ml_rsi_live_signal_p_1h": "gris"
 }
