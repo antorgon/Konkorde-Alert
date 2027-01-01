@@ -1,12 +1,6 @@
 {
-  "ml_rsi_last_closed_candle_1h": "1798811999999",
+  "ml_rsi_last_closed_candle_1h": "1798815599999",
   "history_event_ids": [
-    "01808efa9fad7e626b0061e4",
-    "a56e42c2ffcb59bac74ca0d3",
-    "287a15a72996e3e89c37003c",
-    "bb3c767915f69bdd6ed061ee",
-    "88f530c54ad4ed8e82851588",
-    "bd57bdffddbe1a1a0e7b9e04",
     "e3f1b3c02a4c515b2ac03303",
     "08a8661069f00c6e84d863c1",
     "24577d020e36a1a64b5628c1",
@@ -5000,7 +4994,13 @@
     "5f70057eca56d5795688655a",
     "17d6f678c3029e28c3fb1eec",
     "513d119cb7fcf8c79a496ebf",
-    "40978c9446cfebfe5824e724"
+    "40978c9446cfebfe5824e724",
+    "ab227a02e3cc1e3976a3f85c",
+    "84e7303213c3b46fa56ecf1d",
+    "f178233021d4bdf52c6dc393",
+    "921c83ab550dede2f4be6194",
+    "e7ddbc685f40d9a852cb0ecb",
+    "b1cfd02d7b626acf31852a16"
   ],
   "ml_rsi_last_closed_candle_1d": "1793836799999",
   "tracked_events": {
@@ -5442,6 +5442,12 @@
           "observation_delay_ms": 144,
           "observed_price": 49382.35,
           "return_pct": -0.189344
+        },
+        "3h": {
+          "observed_time_ms": 1798815623064,
+          "observation_delay_ms": 150,
+          "observed_price": 49031.33,
+          "return_pct": -0.898819
         }
       }
     },
@@ -5457,6 +5463,12 @@
           "observation_delay_ms": 565,
           "observed_price": 49382.35,
           "return_pct": -0.189344
+        },
+        "3h": {
+          "observed_time_ms": 1798815623268,
+          "observation_delay_ms": 367,
+          "observed_price": 49026.11,
+          "return_pct": -0.90937
         }
       }
     },
@@ -5475,28 +5487,36 @@
       "price": 48900.56,
       "direction": "bearish",
       "outcomes": {}
+    },
+    "84e7303213c3b46fa56ecf1d": {
+      "system": "bitman",
+      "interval": "1h",
+      "event_time_ms": 1798815861508,
+      "price": 49065.3,
+      "direction": "bearish",
+      "outcomes": {}
     }
   },
-  "last_cycle_ms": 1798815248683,
-  "bitman_last_closed_1h": "1798811999999",
+  "last_cycle_ms": 1798815858139,
+  "bitman_last_closed_1h": "1798815599999",
   "bitman_last_closed_4h": "1798804799999",
   "bitman_last_closed_1d": "1798761599999",
-  "koncorde_last_closed_1h": "1798811999999",
+  "koncorde_last_closed_1h": "1798815599999",
   "koncorde_last_closed_4h": "1798804799999",
   "koncorde_last_closed_1d": "1798761599999",
   "koncorde_last_closed_15m": "1794388499999",
   "daily_summary_sent": "2027-01-01",
-  "last_data_ok_15m": 1798815248683,
-  "last_data_ok_1h": 1798815248683,
-  "last_data_ok_4h": 1798815248683,
-  "last_data_ok_1d": 1798815248683,
-  "last_data_ok_1w": 1798815248683,
+  "last_data_ok_15m": 1798815858139,
+  "last_data_ok_1h": 1798815858139,
+  "last_data_ok_4h": 1798815858139,
+  "last_data_ok_1d": 1798815858139,
+  "last_data_ok_1w": 1798815858139,
   "bitman_last_closed_1w": "1798415999999",
   "koncorde_last_closed_1w": "1798415999999",
-  "ml_rsi_last_closed_candle_15m": "1798814699999",
+  "ml_rsi_last_closed_candle_15m": "1798815599999",
   "history_retention_day": "2027-01-01",
   "indicator_revision": "koncorde-html-media-yellow-union-rsi27-low-sma4-v3",
-  "bitman_live_candle_1h": "1798815599999",
+  "bitman_live_candle_1h": "1798819199999",
   "bitman_live_candle_4h": "1798819199999",
   "bitman_live_candle_1d": "1798847999999",
   "bitman_live_candle_1w": "1799020799999",
@@ -5504,7 +5524,7 @@
   "koncorde_live_std_position_4h": "fuera_arriba",
   "koncorde_live_std_position_1d": "dentro",
   "koncorde_live_std_position_1w": "fuera_arriba",
-  "bitman_live_signal_v2_1h": "ESPERAR",
+  "bitman_live_signal_v2_1h": "VENDER",
   "bitman_live_signal_v2_4h": "VENDER",
   "bitman_live_signal_v2_1d": "ESPERAR",
   "bitman_live_signal_v2_1w": "VENDER",
@@ -5516,6 +5536,15 @@
       "signal": "VENDER",
       "event_id": "71c6fc1db4261587294fc5c9",
       "detected_ms": 1798804823633
+    },
+    "final_filter_count": 3
+  },
+  "pending_bitman_1h": {
+    "candle": "1798819199999",
+    "candidate": {
+      "signal": "VENDER",
+      "event_id": "84e7303213c3b46fa56ecf1d",
+      "detected_ms": 1798815862215
     },
     "final_filter_count": 3
   }
