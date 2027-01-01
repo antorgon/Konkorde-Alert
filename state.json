@@ -1,8 +1,6 @@
 {
   "ml_rsi_last_closed_candle_1h": "1798765199999",
   "history_event_ids": [
-    "0d8a055ebe2d4b8b1110a19f",
-    "659d93eb0e3eda9adb304bad",
     "3107413463ee5547dbaf8f1c",
     "9826e065b037aeb1c24acd08",
     "fd050da005a2b25a19ab8ac0",
@@ -5000,7 +4998,9 @@
     "1dc2d66de603bb1cf1c4aac5",
     "60e1a53616480936fe990696",
     "db69f0ea0a22801f76db0bff",
-    "5d6425663315b8cac959a1c0"
+    "5d6425663315b8cac959a1c0",
+    "d1cff57b9a1441300a1efd49",
+    "372041f71670a3143b27dc53"
   ],
   "ml_rsi_last_closed_candle_1d": "1793836799999",
   "tracked_events": {
@@ -5151,10 +5151,17 @@
       "event_time_ms": 1798764281572,
       "price": 49232.33,
       "direction": "bearish",
-      "outcomes": {}
+      "outcomes": {
+        "1h": {
+          "observed_time_ms": 1798767881192,
+          "observation_delay_ms": 380,
+          "observed_price": 49130.17,
+          "return_pct": -0.207506
+        }
+      }
     }
   },
-  "last_cycle_ms": 1798766727714,
+  "last_cycle_ms": 1798768028690,
   "bitman_last_closed_1h": "1798765199999",
   "bitman_last_closed_4h": "1798761599999",
   "bitman_last_closed_1d": "1798761599999",
@@ -5163,14 +5170,14 @@
   "koncorde_last_closed_1d": "1798761599999",
   "koncorde_last_closed_15m": "1794388499999",
   "daily_summary_sent": "2026-12-31",
-  "last_data_ok_15m": 1798766727714,
-  "last_data_ok_1h": 1798766727714,
-  "last_data_ok_4h": 1798766727714,
-  "last_data_ok_1d": 1798766727714,
-  "last_data_ok_1w": 1798766727714,
+  "last_data_ok_15m": 1798768028690,
+  "last_data_ok_1h": 1798768028690,
+  "last_data_ok_4h": 1798768028690,
+  "last_data_ok_1d": 1798768028690,
+  "last_data_ok_1w": 1798768028690,
   "bitman_last_closed_1w": "1798415999999",
   "koncorde_last_closed_1w": "1798415999999",
-  "ml_rsi_last_closed_candle_15m": "1798766099999",
+  "ml_rsi_last_closed_candle_15m": "1798767899999",
   "history_retention_day": "2027-01-01",
   "indicator_revision": "koncorde-html-media-yellow-union-rsi27-low-sma4-v3",
   "bitman_live_candle_1h": "1798768799999",
