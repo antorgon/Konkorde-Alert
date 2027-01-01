@@ -1,8 +1,6 @@
 {
   "ml_rsi_last_closed_candle_1h": "1798826399999",
   "history_event_ids": [
-    "66acf1ffb9416dc1836c3ab2",
-    "ef7d180547c200b14c9bc75e",
     "3be266c0c5156a18be1ccf9b",
     "0963d6e31b1f84ac268fb64f",
     "5d58a905e145eefa21c8a5e0",
@@ -5000,7 +4998,9 @@
     "c5609b30845ca66eef40be99",
     "c41bfdc49393d4c68fc3c267",
     "64f4a619f18778b6e06a6df1",
-    "75a3d59c724bf109a762ee16"
+    "75a3d59c724bf109a762ee16",
+    "19794572e71c2fec52df92c4",
+    "088fc837d1132db34cf5a7b2"
   ],
   "ml_rsi_last_closed_candle_1d": "1793836799999",
   "tracked_events": {
@@ -5589,9 +5589,17 @@
       "price": 49057.47,
       "direction": "bearish",
       "outcomes": {}
+    },
+    "19794572e71c2fec52df92c4": {
+      "system": "bitman",
+      "interval": "1h",
+      "event_time_ms": 1798828724825,
+      "price": 49092.98,
+      "direction": "bearish",
+      "outcomes": {}
     }
   },
-  "last_cycle_ms": 1798828364799,
+  "last_cycle_ms": 1798828721399,
   "bitman_last_closed_1h": "1798826399999",
   "bitman_last_closed_4h": "1798819199999",
   "bitman_last_closed_1d": "1798761599999",
@@ -5600,11 +5608,11 @@
   "koncorde_last_closed_1d": "1798761599999",
   "koncorde_last_closed_15m": "1794388499999",
   "daily_summary_sent": "2027-01-01",
-  "last_data_ok_15m": 1798828364799,
-  "last_data_ok_1h": 1798828364799,
-  "last_data_ok_4h": 1798828364799,
-  "last_data_ok_1d": 1798828364799,
-  "last_data_ok_1w": 1798828364799,
+  "last_data_ok_15m": 1798828721399,
+  "last_data_ok_1h": 1798828721399,
+  "last_data_ok_4h": 1798828721399,
+  "last_data_ok_1d": 1798828721399,
+  "last_data_ok_1w": 1798828721399,
   "bitman_last_closed_1w": "1798415999999",
   "koncorde_last_closed_1w": "1798415999999",
   "ml_rsi_last_closed_candle_15m": "1798828199999",
@@ -5618,7 +5626,7 @@
   "koncorde_live_std_position_4h": "fuera_arriba",
   "koncorde_live_std_position_1d": "dentro",
   "koncorde_live_std_position_1w": "fuera_arriba",
-  "bitman_live_signal_v2_1h": "ESPERAR",
+  "bitman_live_signal_v2_1h": "VENDER",
   "bitman_live_signal_v2_4h": "VENDER",
   "bitman_live_signal_v2_1d": "ESPERAR",
   "bitman_live_signal_v2_1w": "VENDER",
@@ -5626,7 +5634,11 @@
   "ml_rsi_live_signal_p_1h": "gris",
   "pending_bitman_1h": {
     "candle": "1798829999999",
-    "candidate": null,
+    "candidate": {
+      "signal": "VENDER",
+      "event_id": "19794572e71c2fec52df92c4",
+      "detected_ms": 1798828725957
+    },
     "final_filter_count": 3
   }
 }
