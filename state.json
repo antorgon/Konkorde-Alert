@@ -1,8 +1,6 @@
 {
   "ml_rsi_last_closed_candle_1h": "1798786799999",
   "history_event_ids": [
-    "450923e9692ecfedd7415071",
-    "f66898a0bd0cc61d8a3ae440",
     "3c9f0d4a0c755f5247724c25",
     "910ecbc8a33fc29ab13d0bb1",
     "e3869025b25626c775133ec8",
@@ -5000,7 +4998,9 @@
     "889646a2a585544bba655259",
     "e8c16b6664bd06adfbde578c",
     "62dc038dcf0f8702edc43ae5",
-    "cd451d4c4a4a9243fc13b2ea"
+    "cd451d4c4a4a9243fc13b2ea",
+    "65e9557e0c01ff2682dcc372",
+    "de6f2277408ad999e9ed2f70"
   ],
   "ml_rsi_last_closed_candle_1d": "1793836799999",
   "tracked_events": {
@@ -5379,10 +5379,17 @@
       "event_time_ms": 1798784901097,
       "price": 49302.03,
       "direction": "bearish",
-      "outcomes": {}
+      "outcomes": {
+        "1h": {
+          "observed_time_ms": 1798788501065,
+          "observation_delay_ms": 32,
+          "observed_price": 49317.97,
+          "return_pct": 0.032331
+        }
+      }
     }
   },
-  "last_cycle_ms": 1798787351221,
+  "last_cycle_ms": 1798788637416,
   "bitman_last_closed_1h": "1798786799999",
   "bitman_last_closed_4h": "1798775999999",
   "bitman_last_closed_1d": "1798761599999",
@@ -5391,14 +5398,14 @@
   "koncorde_last_closed_1d": "1798761599999",
   "koncorde_last_closed_15m": "1794388499999",
   "daily_summary_sent": "2027-01-01",
-  "last_data_ok_15m": 1798787351221,
-  "last_data_ok_1h": 1798787351221,
-  "last_data_ok_4h": 1798787351221,
-  "last_data_ok_1d": 1798787351221,
-  "last_data_ok_1w": 1798787351221,
+  "last_data_ok_15m": 1798788637416,
+  "last_data_ok_1h": 1798788637416,
+  "last_data_ok_4h": 1798788637416,
+  "last_data_ok_1d": 1798788637416,
+  "last_data_ok_1w": 1798788637416,
   "bitman_last_closed_1w": "1798415999999",
   "koncorde_last_closed_1w": "1798415999999",
-  "ml_rsi_last_closed_candle_15m": "1798786799999",
+  "ml_rsi_last_closed_candle_15m": "1798788599999",
   "history_retention_day": "2027-01-01",
   "indicator_revision": "koncorde-html-media-yellow-union-rsi27-low-sma4-v3",
   "bitman_live_candle_1h": "1798790399999",
