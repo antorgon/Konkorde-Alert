@@ -1,8 +1,6 @@
 {
   "ml_rsi_last_closed_candle_1h": "1798876799999",
   "history_event_ids": [
-    "6f5dc0bce96b873dfb3260e5",
-    "48bed1f72c9bbb9796590295",
     "e02c8bf50aabfe40dcfc4fbf",
     "b8ad0add8ff63ae46c5b5bb6",
     "e8fad0b83fa97eba01f9a3f8",
@@ -5000,7 +4998,9 @@
     "57d9764c9784d2bcfdeafcc6",
     "08893b40ec5dadcf3c6f927f",
     "1504bb57095117001557abc5",
-    "b33bfca319d60894249fbe09"
+    "b33bfca319d60894249fbe09",
+    "472f3c36067b300dfb53834a",
+    "b347b8d5bd164f5c0c047e8f"
   ],
   "ml_rsi_last_closed_candle_1d": "1793836799999",
   "tracked_events": {
@@ -6084,9 +6084,17 @@
       "price": 46843.8,
       "direction": "bullish",
       "outcomes": {}
+    },
+    "472f3c36067b300dfb53834a": {
+      "system": "koncorde",
+      "interval": "1h",
+      "event_time_ms": 1798877164712,
+      "price": 46933.02,
+      "direction": "bearish",
+      "outcomes": {}
     }
   },
-  "last_cycle_ms": 1798876852445,
+  "last_cycle_ms": 1798877159649,
   "bitman_last_closed_1h": "1798876799999",
   "bitman_last_closed_4h": "1798876799999",
   "bitman_last_closed_1d": "1798847999999",
@@ -6095,11 +6103,11 @@
   "koncorde_last_closed_1d": "1798847999999",
   "koncorde_last_closed_15m": "1794388499999",
   "daily_summary_sent": "2027-01-02",
-  "last_data_ok_15m": 1798876852445,
-  "last_data_ok_1h": 1798876852445,
-  "last_data_ok_4h": 1798876852445,
-  "last_data_ok_1d": 1798876852445,
-  "last_data_ok_1w": 1798876852445,
+  "last_data_ok_15m": 1798877159649,
+  "last_data_ok_1h": 1798877159649,
+  "last_data_ok_4h": 1798877159649,
+  "last_data_ok_1d": 1798877159649,
+  "last_data_ok_1w": 1798877159649,
   "bitman_last_closed_1w": "1798415999999",
   "koncorde_last_closed_1w": "1798415999999",
   "ml_rsi_last_closed_candle_15m": "1798876799999",
@@ -6109,7 +6117,7 @@
   "bitman_live_candle_4h": "1798891199999",
   "bitman_live_candle_1d": "1798934399999",
   "bitman_live_candle_1w": "1799020799999",
-  "koncorde_live_std_position_1h": "fuera_arriba",
+  "koncorde_live_std_position_1h": "dentro",
   "koncorde_live_std_position_4h": "fuera_arriba",
   "koncorde_live_std_position_1d": "fuera_arriba",
   "koncorde_live_std_position_1w": "fuera_arriba",
