@@ -1,13 +1,6 @@
 {
   "ml_rsi_last_closed_candle_1h": "1798869599999",
   "history_event_ids": [
-    "de0b9f96ec76b6c991a03299",
-    "8921966a4f748bdaa7e2d0de",
-    "dd82c244ff3a553ca94332ee",
-    "2e1d36c320cef87286c17f03",
-    "013403c8add78abb94625074",
-    "9af64fdd12451adcd030c5b8",
-    "176291d818c9c43b27d881b2",
     "b19d415af9a9678aebaf9245",
     "64c33e8889241ff0fca9a967",
     "313819b87af713ae75e00776",
@@ -5000,7 +4993,14 @@
     "6eecaa9dd437cfb0e1d2d1d5",
     "1361653ef93936e0dd30af51",
     "fda452a56abd0c24e0038f24",
-    "b606c424a77d1e3cd80a6f57"
+    "b606c424a77d1e3cd80a6f57",
+    "8b5427612a04465b2ada39c7",
+    "978148d5df280071fddfa03c",
+    "46a5be3c590e4032a47487f4",
+    "698970e3fccd06ada50e846f",
+    "556b8e8233c49399f7f2f8c5",
+    "4906d171ce90cefe00d1c73e",
+    "6881509e93f4fbbaf19f1a8b"
   ],
   "ml_rsi_last_closed_candle_1d": "1793836799999",
   "tracked_events": {
@@ -5775,6 +5775,12 @@
           "observation_delay_ms": 561,
           "observed_price": 47178.48,
           "return_pct": -0.309267
+        },
+        "3h": {
+          "observed_time_ms": 1798871326330,
+          "observation_delay_ms": 287,
+          "observed_price": 47011.5,
+          "return_pct": -0.662105
         }
       }
     },
@@ -5892,9 +5898,33 @@
       "price": 47014.19,
       "direction": "bearish",
       "outcomes": {}
+    },
+    "8b5427612a04465b2ada39c7": {
+      "system": "bitman",
+      "interval": "1d",
+      "event_time_ms": 1798871631230,
+      "price": 46928.6,
+      "direction": "bearish",
+      "outcomes": {}
+    },
+    "46a5be3c590e4032a47487f4": {
+      "system": "koncorde",
+      "interval": "1h",
+      "event_time_ms": 1798871631646,
+      "price": 46928.14,
+      "direction": "bullish",
+      "outcomes": {}
+    },
+    "556b8e8233c49399f7f2f8c5": {
+      "system": "koncorde",
+      "interval": "1d",
+      "event_time_ms": 1798871631837,
+      "price": 46928.6,
+      "direction": "bullish",
+      "outcomes": {}
     }
   },
-  "last_cycle_ms": 1798871317696,
+  "last_cycle_ms": 1798871626162,
   "bitman_last_closed_1h": "1798869599999",
   "bitman_last_closed_4h": "1798862399999",
   "bitman_last_closed_1d": "1798847999999",
@@ -5903,33 +5933,37 @@
   "koncorde_last_closed_1d": "1798847999999",
   "koncorde_last_closed_15m": "1794388499999",
   "daily_summary_sent": "2027-01-01",
-  "last_data_ok_15m": 1798871317696,
-  "last_data_ok_1h": 1798871317696,
-  "last_data_ok_4h": 1798871317696,
-  "last_data_ok_1d": 1798871317696,
-  "last_data_ok_1w": 1798871317696,
+  "last_data_ok_15m": 1798871626162,
+  "last_data_ok_1h": 1798871626162,
+  "last_data_ok_4h": 1798871626162,
+  "last_data_ok_1d": 1798871626162,
+  "last_data_ok_1w": 1798871626162,
   "bitman_last_closed_1w": "1798415999999",
   "koncorde_last_closed_1w": "1798415999999",
-  "ml_rsi_last_closed_candle_15m": "1798870499999",
+  "ml_rsi_last_closed_candle_15m": "1798871399999",
   "history_retention_day": "2027-01-02",
   "indicator_revision": "koncorde-html-media-yellow-union-rsi27-low-sma4-v3",
   "bitman_live_candle_1h": "1798873199999",
   "bitman_live_candle_4h": "1798876799999",
   "bitman_live_candle_1d": "1798934399999",
   "bitman_live_candle_1w": "1799020799999",
-  "koncorde_live_std_position_1h": "dentro",
+  "koncorde_live_std_position_1h": "fuera_arriba",
   "koncorde_live_std_position_4h": "fuera_arriba",
-  "koncorde_live_std_position_1d": "dentro",
+  "koncorde_live_std_position_1d": "fuera_arriba",
   "koncorde_live_std_position_1w": "fuera_arriba",
   "bitman_live_signal_v2_1h": "VENDER",
   "bitman_live_signal_v2_4h": "VENDER",
-  "bitman_live_signal_v2_1d": "ESPERAR",
+  "bitman_live_signal_v2_1d": "VENDER",
   "bitman_live_signal_v2_1w": "VENDER",
   "ml_rsi_live_signal_p_15m": "rojo",
   "ml_rsi_live_signal_p_1h": "rojo",
   "pending_bitman_1d": {
     "candle": "1798934399999",
-    "candidate": null,
+    "candidate": {
+      "signal": "VENDER",
+      "event_id": "8b5427612a04465b2ada39c7",
+      "detected_ms": 1798871631645
+    },
     "final_filter_count": 3
   }
 }
