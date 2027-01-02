@@ -1,8 +1,6 @@
 {
   "ml_rsi_last_closed_candle_1h": "1798855199999",
   "history_event_ids": [
-    "3705eead616a142b7269628e",
-    "f5837ad73132734beba9abaf",
     "6726a558b192202d48f6ab79",
     "2499b7f828114b5485c58623",
     "145a665a4e4914b951ad8aad",
@@ -5000,7 +4998,9 @@
     "a8f00c116b8d44432dd82cb4",
     "d4868275c3bad84b15891f01",
     "805f2f560ed5c1b23dd8e438",
-    "c117a214d67c5a034d27cd68"
+    "c117a214d67c5a034d27cd68",
+    "fc6b39854b5b4f964dfb9225",
+    "20d60a904dc2ccf8ee7304f6"
   ],
   "ml_rsi_last_closed_candle_1d": "1793836799999",
   "tracked_events": {
@@ -5780,9 +5780,17 @@
           "return_pct": 0.712306
         }
       }
+    },
+    "fc6b39854b5b4f964dfb9225": {
+      "system": "koncorde",
+      "interval": "1h",
+      "event_time_ms": 1798855624398,
+      "price": 47271.41,
+      "direction": "bearish",
+      "outcomes": {}
     }
   },
-  "last_cycle_ms": 1798855314303,
+  "last_cycle_ms": 1798855620388,
   "bitman_last_closed_1h": "1798855199999",
   "bitman_last_closed_4h": "1798847999999",
   "bitman_last_closed_1d": "1798847999999",
@@ -5791,11 +5799,11 @@
   "koncorde_last_closed_1d": "1798847999999",
   "koncorde_last_closed_15m": "1794388499999",
   "daily_summary_sent": "2027-01-01",
-  "last_data_ok_15m": 1798855314303,
-  "last_data_ok_1h": 1798855314303,
-  "last_data_ok_4h": 1798855314303,
-  "last_data_ok_1d": 1798855314303,
-  "last_data_ok_1w": 1798855314303,
+  "last_data_ok_15m": 1798855620388,
+  "last_data_ok_1h": 1798855620388,
+  "last_data_ok_4h": 1798855620388,
+  "last_data_ok_1d": 1798855620388,
+  "last_data_ok_1w": 1798855620388,
   "bitman_last_closed_1w": "1798415999999",
   "koncorde_last_closed_1w": "1798415999999",
   "ml_rsi_last_closed_candle_15m": "1798855199999",
@@ -5805,7 +5813,7 @@
   "bitman_live_candle_4h": "1798862399999",
   "bitman_live_candle_1d": "1798934399999",
   "bitman_live_candle_1w": "1799020799999",
-  "koncorde_live_std_position_1h": "fuera_arriba",
+  "koncorde_live_std_position_1h": "dentro",
   "koncorde_live_std_position_4h": "fuera_arriba",
   "koncorde_live_std_position_1d": "dentro",
   "koncorde_live_std_position_1w": "fuera_arriba",
