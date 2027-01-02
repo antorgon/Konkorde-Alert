@@ -1,7 +1,6 @@
 {
   "ml_rsi_last_closed_candle_1h": "1798901999999",
   "history_event_ids": [
-    "64c4d22a0c163a2ff988e107",
     "707d2c12df78fe7c24ee5e21",
     "eeeab79b3499f95c2a5f4ed2",
     "09e8d2af9adb87e6f53b7071",
@@ -5000,7 +4999,8 @@
     "be8bf6415c946c46a183ae15",
     "757d825686fc17e28b702382",
     "b8f2f3e15dd9e0eb334072f1",
-    "94118f64dab3485a2ecae6ad"
+    "94118f64dab3485a2ecae6ad",
+    "711e810f366ddac967319e9d"
   ],
   "ml_rsi_last_closed_candle_1d": "1793836799999",
   "tracked_events": {
@@ -5721,6 +5721,12 @@
           "observation_delay_ms": 256,
           "observed_price": 47000.01,
           "return_pct": -0.64324
+        },
+        "12h": {
+          "observed_time_ms": 1798902807115,
+          "observation_delay_ms": 1665,
+          "observed_price": 46716.15,
+          "return_pct": -1.243312
         }
       }
     },
@@ -6630,7 +6636,14 @@
       "event_time_ms": 1798899373147,
       "price": 46676.27,
       "direction": "bullish",
-      "outcomes": {}
+      "outcomes": {
+        "1h": {
+          "observed_time_ms": 1798902972995,
+          "observation_delay_ms": 152,
+          "observed_price": 46725.93,
+          "return_pct": 0.106392
+        }
+      }
     },
     "7791bd66e1b2ccb55d183ef5": {
       "system": "koncorde",
@@ -6649,7 +6662,7 @@
       "outcomes": {}
     }
   },
-  "last_cycle_ms": 1798902753713,
+  "last_cycle_ms": 1798903061122,
   "bitman_last_closed_1h": "1798901999999",
   "bitman_last_closed_4h": "1798891199999",
   "bitman_last_closed_1d": "1798847999999",
@@ -6658,14 +6671,14 @@
   "koncorde_last_closed_1d": "1798847999999",
   "koncorde_last_closed_15m": "1794388499999",
   "daily_summary_sent": "2027-01-02",
-  "last_data_ok_15m": 1798902753713,
-  "last_data_ok_1h": 1798902753713,
-  "last_data_ok_4h": 1798902753713,
-  "last_data_ok_1d": 1798902753713,
-  "last_data_ok_1w": 1798902753713,
+  "last_data_ok_15m": 1798903061122,
+  "last_data_ok_1h": 1798903061122,
+  "last_data_ok_4h": 1798903061122,
+  "last_data_ok_1d": 1798903061122,
+  "last_data_ok_1w": 1798903061122,
   "bitman_last_closed_1w": "1798415999999",
   "koncorde_last_closed_1w": "1798415999999",
-  "ml_rsi_last_closed_candle_15m": "1798901999999",
+  "ml_rsi_last_closed_candle_15m": "1798902899999",
   "history_retention_day": "2027-01-02",
   "indicator_revision": "koncorde-html-media-yellow-union-rsi27-low-sma4-v3",
   "bitman_live_candle_1h": "1798905599999",
