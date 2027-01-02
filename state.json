@@ -1,10 +1,6 @@
 {
   "ml_rsi_last_closed_candle_1h": "1798891199999",
   "history_event_ids": [
-    "783a1de36568bb3e2141c66f",
-    "5f256f526ba5b2f146f3370f",
-    "c0c74ca7d40e2881b5c72971",
-    "4928652a2a54f4569f7a359e",
     "73e8b2cb4af989f9f4a1f408",
     "239569428ecaeaff8ff38ec0",
     "3fe457bd5696d4461d70318c",
@@ -5000,7 +4996,11 @@
     "d40887b4601ce03aa5334cad",
     "3315687ec7e98b717540a943",
     "8e1ad9781f456295dae6565b",
-    "0d2278789fdda63e6417355f"
+    "0d2278789fdda63e6417355f",
+    "bcd5e380cdb1b582870b291e",
+    "06b90d1810e7762df10cf08c",
+    "656571fb18b05431bf6f7f90",
+    "a666d2cf39353a9b4bef1434"
   ],
   "ml_rsi_last_closed_candle_1d": "1793836799999",
   "tracked_events": {
@@ -5358,6 +5358,12 @@
           "observation_delay_ms": 416,
           "observed_price": 46961.69,
           "return_pct": 0.810101
+        },
+        "12h": {
+          "observed_time_ms": 1798892712062,
+          "observation_delay_ms": 94,
+          "observed_price": 47188.74,
+          "return_pct": 1.297497
         }
       }
     },
@@ -5385,6 +5391,12 @@
           "observation_delay_ms": 931,
           "observed_price": 46961.69,
           "return_pct": 0.810101
+        },
+        "12h": {
+          "observed_time_ms": 1798892712062,
+          "observation_delay_ms": 609,
+          "observed_price": 47188.74,
+          "return_pct": 1.297497
         }
       }
     },
@@ -6000,6 +6012,12 @@
           "observation_delay_ms": 388,
           "observed_price": 47010.39,
           "return_pct": 0.090466
+        },
+        "6h": {
+          "observed_time_ms": 1798892613644,
+          "observation_delay_ms": 878,
+          "observed_price": 47176.67,
+          "return_pct": 0.444495
         }
       }
     },
@@ -6021,6 +6039,12 @@
           "observation_delay_ms": 821,
           "observed_price": 47010.39,
           "return_pct": 0.090466
+        },
+        "6h": {
+          "observed_time_ms": 1798892614628,
+          "observation_delay_ms": 327,
+          "observed_price": 47176.66,
+          "return_pct": 0.444474
         }
       }
     },
@@ -6449,9 +6473,25 @@
           "return_pct": -0.040631
         }
       }
+    },
+    "bcd5e380cdb1b582870b291e": {
+      "system": "bitman",
+      "interval": "1d",
+      "event_time_ms": 1798892912701,
+      "price": 47071.75,
+      "direction": "bearish",
+      "outcomes": {}
+    },
+    "656571fb18b05431bf6f7f90": {
+      "system": "koncorde",
+      "interval": "1d",
+      "event_time_ms": 1798892913149,
+      "price": 47071.75,
+      "direction": "bullish",
+      "outcomes": {}
     }
   },
-  "last_cycle_ms": 1798892293863,
+  "last_cycle_ms": 1798892907371,
   "bitman_last_closed_1h": "1798891199999",
   "bitman_last_closed_4h": "1798891199999",
   "bitman_last_closed_1d": "1798847999999",
@@ -6460,11 +6500,11 @@
   "koncorde_last_closed_1d": "1798847999999",
   "koncorde_last_closed_15m": "1794388499999",
   "daily_summary_sent": "2027-01-02",
-  "last_data_ok_15m": 1798892293863,
-  "last_data_ok_1h": 1798892293863,
-  "last_data_ok_4h": 1798892293863,
-  "last_data_ok_1d": 1798892293863,
-  "last_data_ok_1w": 1798892293863,
+  "last_data_ok_15m": 1798892907371,
+  "last_data_ok_1h": 1798892907371,
+  "last_data_ok_4h": 1798892907371,
+  "last_data_ok_1d": 1798892907371,
+  "last_data_ok_1w": 1798892907371,
   "bitman_last_closed_1w": "1798415999999",
   "koncorde_last_closed_1w": "1798415999999",
   "ml_rsi_last_closed_candle_15m": "1798892099999",
@@ -6476,17 +6516,21 @@
   "bitman_live_candle_1w": "1799020799999",
   "koncorde_live_std_position_1h": "dentro",
   "koncorde_live_std_position_4h": "fuera_arriba",
-  "koncorde_live_std_position_1d": "dentro",
+  "koncorde_live_std_position_1d": "fuera_arriba",
   "koncorde_live_std_position_1w": "fuera_arriba",
   "bitman_live_signal_v2_1h": "ESPERAR",
   "bitman_live_signal_v2_4h": "VENDER",
-  "bitman_live_signal_v2_1d": "ESPERAR",
+  "bitman_live_signal_v2_1d": "VENDER",
   "bitman_live_signal_v2_1w": "VENDER",
   "ml_rsi_live_signal_p_15m": "gris",
   "ml_rsi_live_signal_p_1h": "rojo",
   "pending_bitman_1d": {
     "candle": "1798934399999",
-    "candidate": null,
+    "candidate": {
+      "signal": "VENDER",
+      "event_id": "bcd5e380cdb1b582870b291e",
+      "detected_ms": 1798892913149
+    },
     "final_filter_count": 3
   }
 }
