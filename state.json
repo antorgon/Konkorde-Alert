@@ -1,12 +1,6 @@
 {
   "ml_rsi_last_closed_candle_1h": "1798880399999",
   "history_event_ids": [
-    "dea9a7819bb95c2579f2c184",
-    "00d939ebec1a2f7c3b69b7ce",
-    "69e61d3c47c31688b20c2567",
-    "2f53d30b0104ea1c9271f317",
-    "5c49d02133279b36ccd2f9e5",
-    "7af3bbd18a3218119ff1c528",
     "04389c961df49d10a083b07d",
     "7f6ca83c63c2ce73a6feb35f",
     "21f508ceb67455e997b99b16",
@@ -5000,7 +4994,13 @@
     "dffed08c212d43ba40e221ae",
     "bbd67e392018a56dcf56517a",
     "acaddd71a70799da0beb844b",
-    "47a4858cb46ff1d1d75a2a55"
+    "47a4858cb46ff1d1d75a2a55",
+    "a959840b4ab26870293e1b2b",
+    "1e742933bac46d90baec734a",
+    "1f4b228bdb464c6e4d05cacf",
+    "8b1845a9cfc6611884f3724b",
+    "c738b6974ef898ba610f0be9",
+    "5933e11a06429f82263efc46"
   ],
   "ml_rsi_last_closed_candle_1d": "1793836799999",
   "tracked_events": {
@@ -5877,6 +5877,12 @@
           "observation_delay_ms": 800,
           "observed_price": 46918.72,
           "return_pct": -0.870743
+        },
+        "6h": {
+          "observed_time_ms": 1798883044590,
+          "observation_delay_ms": 398,
+          "observed_price": 47031.23,
+          "return_pct": -0.633033
         }
       }
     },
@@ -6273,7 +6279,14 @@
       "event_time_ms": 1798879625346,
       "price": 46847.01,
       "direction": "bearish",
-      "outcomes": {}
+      "outcomes": {
+        "1h": {
+          "observed_time_ms": 1798883223899,
+          "observation_delay_ms": 1447,
+          "observed_price": 46993.74,
+          "return_pct": 0.313211
+        }
+      }
     },
     "b9a770e478eb4a72e0c55320": {
       "system": "koncorde",
@@ -6298,9 +6311,25 @@
       "price": 47067.95,
       "direction": "bearish",
       "outcomes": {}
+    },
+    "a959840b4ab26870293e1b2b": {
+      "system": "bitman",
+      "interval": "1d",
+      "event_time_ms": 1798883316719,
+      "price": 47020.99,
+      "direction": "bearish",
+      "outcomes": {}
+    },
+    "1f4b228bdb464c6e4d05cacf": {
+      "system": "koncorde",
+      "interval": "1d",
+      "event_time_ms": 1798883317144,
+      "price": 47020.99,
+      "direction": "bullish",
+      "outcomes": {}
     }
   },
-  "last_cycle_ms": 1798883003866,
+  "last_cycle_ms": 1798883311697,
   "bitman_last_closed_1h": "1798880399999",
   "bitman_last_closed_4h": "1798876799999",
   "bitman_last_closed_1d": "1798847999999",
@@ -6309,14 +6338,14 @@
   "koncorde_last_closed_1d": "1798847999999",
   "koncorde_last_closed_15m": "1794388499999",
   "daily_summary_sent": "2027-01-02",
-  "last_data_ok_15m": 1798883003866,
-  "last_data_ok_1h": 1798883003866,
-  "last_data_ok_4h": 1798883003866,
-  "last_data_ok_1d": 1798883003866,
-  "last_data_ok_1w": 1798883003866,
+  "last_data_ok_15m": 1798883311697,
+  "last_data_ok_1h": 1798883311697,
+  "last_data_ok_4h": 1798883311697,
+  "last_data_ok_1d": 1798883311697,
+  "last_data_ok_1w": 1798883311697,
   "bitman_last_closed_1w": "1798415999999",
   "koncorde_last_closed_1w": "1798415999999",
-  "ml_rsi_last_closed_candle_15m": "1798882199999",
+  "ml_rsi_last_closed_candle_15m": "1798883099999",
   "history_retention_day": "2027-01-02",
   "indicator_revision": "koncorde-html-media-yellow-union-rsi27-low-sma4-v3",
   "bitman_live_candle_1h": "1798883999999",
@@ -6325,17 +6354,21 @@
   "bitman_live_candle_1w": "1799020799999",
   "koncorde_live_std_position_1h": "dentro",
   "koncorde_live_std_position_4h": "fuera_arriba",
-  "koncorde_live_std_position_1d": "dentro",
+  "koncorde_live_std_position_1d": "fuera_arriba",
   "koncorde_live_std_position_1w": "fuera_arriba",
   "bitman_live_signal_v2_1h": "ESPERAR",
   "bitman_live_signal_v2_4h": "VENDER",
-  "bitman_live_signal_v2_1d": "ESPERAR",
+  "bitman_live_signal_v2_1d": "VENDER",
   "bitman_live_signal_v2_1w": "VENDER",
-  "ml_rsi_live_signal_p_15m": "rojo",
+  "ml_rsi_live_signal_p_15m": "gris",
   "ml_rsi_live_signal_p_1h": "rojo",
   "pending_bitman_1d": {
     "candle": "1798934399999",
-    "candidate": null,
+    "candidate": {
+      "signal": "VENDER",
+      "event_id": "a959840b4ab26870293e1b2b",
+      "detected_ms": 1798883317143
+    },
     "final_filter_count": 3
   }
 }
