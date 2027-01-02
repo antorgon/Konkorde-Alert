@@ -5004,39 +5004,6 @@
   ],
   "ml_rsi_last_closed_candle_1d": "1793836799999",
   "tracked_events": {
-    "5f70057eca56d5795688655a": {
-      "system": "koncorde",
-      "interval": "1h",
-      "event_time_ms": 1798814335675,
-      "price": 48881.52,
-      "direction": "bullish",
-      "outcomes": {
-        "1h": {
-          "observed_time_ms": 1798817934607,
-          "observation_delay_ms": 1068,
-          "observed_price": 48943.16,
-          "return_pct": 0.126101
-        },
-        "3h": {
-          "observed_time_ms": 1798825135115,
-          "observation_delay_ms": 560,
-          "observed_price": 49289.36,
-          "return_pct": 0.834344
-        },
-        "6h": {
-          "observed_time_ms": 1798835935028,
-          "observation_delay_ms": 647,
-          "observed_price": 48944.03,
-          "return_pct": 0.127881
-        },
-        "12h": {
-          "observed_time_ms": 1798857534879,
-          "observation_delay_ms": 796,
-          "observed_price": 47292.45,
-          "return_pct": -3.25086
-        }
-      }
-    },
     "40978c9446cfebfe5824e724": {
       "system": "ml_rsi",
       "interval": "15m",
@@ -6691,7 +6658,7 @@
       "outcomes": {}
     }
   },
-  "last_cycle_ms": 1798900599629,
+  "last_cycle_ms": 1798900907060,
   "bitman_last_closed_1h": "1798898399999",
   "bitman_last_closed_4h": "1798891199999",
   "bitman_last_closed_1d": "1798847999999",
@@ -6700,11 +6667,11 @@
   "koncorde_last_closed_1d": "1798847999999",
   "koncorde_last_closed_15m": "1794388499999",
   "daily_summary_sent": "2027-01-02",
-  "last_data_ok_15m": 1798900599629,
-  "last_data_ok_1h": 1798900599629,
-  "last_data_ok_4h": 1798900599629,
-  "last_data_ok_1d": 1798900599629,
-  "last_data_ok_1w": 1798900599629,
+  "last_data_ok_15m": 1798900907060,
+  "last_data_ok_1h": 1798900907060,
+  "last_data_ok_4h": 1798900907060,
+  "last_data_ok_1d": 1798900907060,
+  "last_data_ok_1w": 1798900907060,
   "bitman_last_closed_1w": "1798415999999",
   "koncorde_last_closed_1w": "1798415999999",
   "ml_rsi_last_closed_candle_15m": "1798900199999",
